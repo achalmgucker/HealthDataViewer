@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Herz mit Pulslinie innerhalb der Sicherheitszone des Adaptive Icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M54,78 L33.5,58.2 C27.5,52.4 27.2,43.6 32.6,38.4 C37.6,33.6 45.6,34 50.6,39.2 L54,42.8 L57.4,39.2 C62.4,34 70.4,33.6 75.4,38.4 C80.8,43.6 80.5,52.4 74.5,58.2 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFC62828"
+        android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M31,52 L44,52 L48,44 L53,60 L58,47 L61,52 L77,52" />
+</vector>

@@ -1,0 +1,239 @@
+package de.achalmgucker.healthdataviewer.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import de.achalmgucker.healthdataviewer.R
+import de.achalmgucker.healthdataviewer.data.DataPoint
+import de.achalmgucker.healthdataviewer.data.DayRange
+import de.achalmgucker.healthdataviewer.data.GapSplitter
+import de.achalmgucker.healthdataviewer.data.HealthMetric
+import de.achalmgucker.healthdataviewer.data.MetricData
+import de.achalmgucker.healthdataviewer.data.Series
+import de.achalmgucker.healthdataviewer.data.SleepInterval
+import de.achalmgucker.healthdataviewer.data.Stats
+import de.achalmgucker.healthdataviewer.ui.theme.HealthDataViewerTheme
+import de.achalmgucker.healthdataviewer.util.Formatters
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** Karte mit den Daten eines Datentyps für den gewählten Tag. */
+@Composable
+fun MetricCard(data: MetricData, day: DayRange, modifier: Modifier = Modifier) {
+    Card(modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(data.metric.labelRes), style = MaterialTheme.typography.titleMedium)
+            when (data) {
+                is MetricData.Samples -> SamplesContent(data, day)
+                is MetricData.Cumulative -> CumulativeContent(data, day)
+                is MetricData.Sleep -> SleepContent(data, day)
+            }
+        }
+    }
+}
+
+/** Farben der Messreihen: erste Reihe Primärfarbe, zweite Reihe Tertiärfarbe. */
+@Composable
+private fun seriesColor(index: Int): Color =
+    if (index == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
+
+@Composable
+private fun SamplesContent(data: MetricData.Samples, day: DayRange) {
+    val metric = data.metric
+    val unit = stringResource(metric.unitRes)
+    fun fmt(v: Double) = Formatters.number(v, metric.decimals)
+
+    if (data.pointCount == 1) {
+        // Genau ein Messwert: nur als Text.
+        val time = Formatters.time(data.series.first().points.first().time, day.zone)
+        val text = if (data.series.size >= 2) {
+            stringResource(
+                R.string.bp_value_at_time,
+                fmt(data.series[0].points.first().value), fmt(data.series[1].points.first().value), unit, time,
+            )
+        } else {
+            stringResource(R.string.value_at_time, fmt(data.series.first().points.first().value), unit, time)
+        }
+        Text(text, style = MaterialTheme.typography.headlineSmall)
+        return
+    }
+
+    // Mehrere Messwerte: Kennzahlen + Diagramm.
+    Text(
+        pluralStringResource(R.plurals.measurement_count, data.pointCount, data.pointCount),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    data.series.forEachIndexed { index, series ->
+        val stats = Stats.of(series.points.map { it.value }) ?: return@forEachIndexed
+        val line = if (series.nameRes != null) {
+            stringResource(
+                R.string.stat_line_named, stringResource(series.nameRes),
+                fmt(stats.min), fmt(stats.average), fmt(stats.max), unit,
+            )
+        } else {
+            stringResource(R.string.stat_line, fmt(stats.min), fmt(stats.average), fmt(stats.max), unit)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (data.series.size > 1) {
+                LegendDot(seriesColor(index))
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(line, style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+    DayChart(data.series, day, contentDescription = stringResource(metric.labelRes))
+}
+
+@Composable
+private fun CumulativeContent(data: MetricData.Cumulative, day: DayRange) {
+    val metric = data.metric
+    val unit = stringResource(metric.unitRes)
+    Text(
+        stringResource(R.string.total_value, Formatters.number(data.total, metric.decimals), unit),
+        style = MaterialTheme.typography.headlineSmall,
+    )
+    if (data.activeHours >= 2) {
+        Text(
+            stringResource(R.string.hourly_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        DayChart(listOf(Series(data.hourly)), day, contentDescription = stringResource(metric.labelRes))
+    }
+}
+
+@Composable
+private fun SleepContent(data: MetricData.Sleep, day: DayRange) {
+    Text(
+        stringResource(R.string.sleep_total, durationText(data.total)),
+        style = MaterialTheme.typography.headlineSmall,
+    )
+    data.sessions.forEach { session ->
+        Text(
+            stringResource(
+                R.string.sleep_session,
+                Formatters.timeOnDay(session.start, day.date, day.zone),
+                Formatters.timeOnDay(session.end, day.date, day.zone),
+                durationText(session.duration),
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+}
+
+@Composable
+private fun durationText(duration: Duration): String {
+    val (h, m) = Formatters.hoursAndMinutes(duration)
+    return stringResource(R.string.duration_hm, h, m)
+}
+
+@Composable
+private fun DayChart(series: List<Series>, day: DayRange, contentDescription: String) {
+    LineChart(
+        series = series.mapIndexed { index, s ->
+            ChartSeries(
+                segments = GapSplitter.split(s.points)
+                    .map { segment -> segment.map { day.fractionOf(it.time) to it.value } },
+                color = seriesColor(index),
+            )
+        },
+        xLabels = defaultHourLabels { hour -> day.fractionOf(day.instantAtLocalHour(hour)) },
+        contentDescription = contentDescription,
+        modifier = Modifier.padding(top = 8.dp),
+    )
+}
+
+@Composable
+private fun LegendDot(color: Color) {
+    Box(
+        Modifier
+            .size(10.dp)
+            .background(color, CircleShape)
+    )
+}
+
+// ---------- Previews mit Beispieldaten ----------
+
+private val previewDay = DayRange.of(LocalDate.of(2026, 11, 15), ZoneId.of("Europe/Berlin"))
+
+private fun previewPoints(count: Int, base: Double, amplitude: Double): List<DataPoint> =
+    (0 until count).map { i ->
+        DataPoint(
+            previewDay.start.plus(Duration.ofMinutes(30L + i * (1380L / count))),
+            base + amplitude * kotlin.math.sin(i / 3.0),
+        )
+    }
+
+@Preview(showBackground = true, widthDp = 380)
+@Composable
+private fun HeartRateCardPreview() {
+    HealthDataViewerTheme(darkTheme = false) {
+        MetricCard(
+            MetricData.Samples(HealthMetric.HEART_RATE, listOf(Series(previewPoints(40, 72.0, 14.0)))),
+            previewDay,
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 380)
+@Composable
+private fun BloodPressureCardPreview() {
+    HealthDataViewerTheme(darkTheme = true) {
+        MetricCard(
+            MetricData.Samples(
+                HealthMetric.BLOOD_PRESSURE,
+                listOf(
+                    Series(previewPoints(4, 125.0, 8.0), R.string.series_systolic),
+                    Series(previewPoints(4, 82.0, 5.0), R.string.series_diastolic),
+                ),
+            ),
+            previewDay,
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 380)
+@Composable
+private fun SingleValueAndSleepPreview() {
+    HealthDataViewerTheme(darkTheme = false) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            MetricCard(
+                MetricData.Samples(HealthMetric.WEIGHT, listOf(Series(previewPoints(1, 78.4, 0.0)))),
+                previewDay,
+            )
+            MetricCard(
+                MetricData.Sleep(
+                    HealthMetric.SLEEP,
+                    listOf(
+                        SleepInterval(
+                            previewDay.start.minus(Duration.ofMinutes(55)),
+                            previewDay.start.plus(Duration.ofHours(6).plusMinutes(40)),
+                        )
+                    ),
+                ),
+                previewDay,
+            )
+        }
+    }
+}

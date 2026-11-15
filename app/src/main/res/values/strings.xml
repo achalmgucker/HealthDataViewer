@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">HealthDataViewer</string>
+
+    <!-- Kopfzeile / Datumsauswahl -->
+    <string name="previous_day">Vorheriger Tag</string>
+    <string name="next_day">Nächster Tag</string>
+    <string name="choose_date">Datum auswählen</string>
+    <string name="refresh">Aktualisieren</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="privacy_policy">Datenschutz</string>
+
+    <!-- Zustände -->
+    <string name="loading">Daten werden geladen …</string>
+    <string name="error_title">Fehler beim Laden der Daten</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="hc_unavailable_title">Health Connect ist nicht verfügbar</string>
+    <string name="hc_unavailable_text">Dieses Gerät unterstützt Health Connect nicht.</string>
+    <string name="hc_install_title">Health Connect wird benötigt</string>
+    <string name="hc_install_text">Bitte installiere oder aktualisiere die App „Health Connect“ aus dem Play Store und öffne danach HealthDataViewer erneut.</string>
+    <string name="hc_install_button">Im Play Store öffnen</string>
+    <string name="no_permissions_title">Keine Berechtigungen</string>
+    <string name="no_permissions_text">HealthDataViewer benötigt Lesezugriff auf deine Gesundheitsdaten in Health Connect, um sie anzuzeigen. Es werden keine Daten geschrieben, gespeichert oder übertragen.</string>
+    <string name="grant_permissions">Berechtigungen erteilen</string>
+    <string name="open_health_connect">Health Connect öffnen</string>
+    <string name="missing_permissions_text">Ohne Berechtigung nicht angezeigt: %1$s</string>
+    <string name="request_again">Erneut anfragen</string>
+    <string name="history_hint">Dieser Tag liegt mehr als 30 Tage zurück. Ohne die Berechtigung „Vergangene Daten lesen“ zeigt Health Connect eventuell nicht alle Daten an.</string>
+    <string name="history_unsupported_hint">Dieser Tag liegt mehr als 30 Tage zurück. Diese Health-Connect-Version erlaubt eventuell keinen Zugriff auf so alte Daten.</string>
+    <string name="request_history">Zugriff anfragen</string>
+    <string name="no_data_title">Keine Daten an diesem Tag</string>
+    <string name="no_data_for">Keine Daten: %1$s</string>
+
+    <!-- Datentypen -->
+    <string name="metric_steps">Schritte</string>
+    <string name="metric_heart_rate">Herzfrequenz</string>
+    <string name="metric_resting_heart_rate">Ruhepuls</string>
+    <string name="metric_weight">Gewicht</string>
+    <string name="metric_blood_pressure">Blutdruck</string>
+    <string name="metric_oxygen_saturation">Sauerstoffsättigung</string>
+    <string name="metric_distance">Distanz</string>
+    <string name="metric_active_calories">Aktive Kalorien</string>
+    <string name="metric_sleep">Schlaf</string>
+
+    <!-- Einheiten -->
+    <string name="unit_steps">Schritte</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_mmhg">mmHg</string>
+    <string name="unit_percent">%</string>
+    <string name="unit_km">km</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_none" />
+
+    <!-- Kartentexte -->
+    <string name="series_systolic">Systolisch</string>
+    <string name="series_diastolic">Diastolisch</string>
+    <string name="value_at_time">%1$s %2$s um %3$s</string>
+    <string name="bp_value_at_time">%1$s/%2$s %3$s um %4$s</string>
+    <string name="stat_line">Min %1$s · Ø %2$s · Max %3$s %4$s</string>
+    <string name="stat_line_named">%1$s: Min %2$s · Ø %3$s · Max %4$s %5$s</string>
+    <plurals name="measurement_count">
+        <item quantity="one">%1$d Messwert</item>
+        <item quantity="other">%1$d Messwerte</item>
+    </plurals>
+    <string name="total_value">Summe: %1$s %2$s</string>
+    <string name="hourly_hint">Verlauf pro Stunde</string>
+    <string name="sleep_total">Gesamt: %1$s</string>
+    <string name="sleep_session">%1$s – %2$s (%3$s)</string>
+    <string name="duration_hm" tools:ignore="PluralsCandidate">%1$d Std. %2$d Min.</string>
+
+    <!-- Datenschutz -->
+    <string name="rationale_title">Datenschutz &amp; Berechtigungen</string>
+    <string name="rationale_text">HealthDataViewer liest Gesundheitsdaten aus Health Connect ausschließlich, um sie auf diesem Gerät anzuzeigen.\n\n• Es werden nur Leseberechtigungen angefragt; die App schreibt keine Daten.\n• Es werden keine Gesundheitsdaten gespeichert, an Server übertragen oder mit Dritten geteilt.\n• Die App hat keinen Internetzugriff.\n\nGelesen werden: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Distanz, aktive Kalorien und Schlaf. Die Berechtigung „Vergangene Daten lesen“ ermöglicht die Anzeige von Tagen, die länger als 30 Tage zurückliegen.\n\nDu kannst die Berechtigungen jederzeit in den Health-Connect-Einstellungen widerrufen.</string>
+    <string name="close">Schließen</string>
+</resources>
