@@ -7,17 +7,27 @@ import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.request.AggregateGroupByDurationRequest
+import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import de.achalmgucker.healthdataviewer.R
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
+import java.time.Period
+import java.time.YearMonth
+import java.time.ZoneId
 import kotlin.reflect.KClass
 
 /** Liest die Daten eines Datentyps für einen Tag aus Health Connect. */
 fun interface MetricReader {
     suspend fun read(client: HealthConnectClient, metric: HealthMetric, day: DayRange): MetricData
+}
+
+/** Ermittelt, an welchen Tagen eines Monats Daten eines Datentyps vorliegen (für den Kalender). */
+fun interface PresenceReader {
+    suspend fun daysWithData(client: HealthConnectClient, month: YearMonth, zone: ZoneId): Set<LocalDate>
 }
 
 /** Wiederverwendbare Lesefunktionen für die verschiedenen Arten von Health-Connect-Daten. */
@@ -111,6 +121,39 @@ internal object MetricReaders {
             .distinct()
             .sortedBy { it.start }
         MetricData.Sleep(metric, sessions)
+    }
+
+    /**
+     * Tage mit Daten über ein tageweise gruppiertes Aggregat: eine einzige, günstige Abfrage
+     * pro Monat, unabhängig davon, wie viele Messwerte vorliegen.
+     */
+    fun presenceByAggregate(aggregate: AggregateMetric<*>) = PresenceReader { client, month, _ ->
+        val start = month.atDay(1).atStartOfDay()
+        val end = month.plusMonths(1).atDay(1).atStartOfDay()
+        client.aggregateGroupByPeriod(
+            AggregateGroupByPeriodRequest(setOf(aggregate), TimeRangeFilter.between(start, end), Period.ofDays(1))
+        )
+            .filter { it.result.contains(aggregate) }
+            .map { it.startTime.toLocalDate() }
+            .toSet()
+    }
+
+    /**
+     * Tage mit Daten durch Lesen der Records, für Datentypen ohne passendes Aggregat oder
+     * mit eigener Tageszuordnung (Schlaf). [lookBehind] erweitert den Lesezeitraum nach vorne.
+     */
+    fun <T : Record> presenceByRecords(
+        type: KClass<T>,
+        lookBehind: Duration = Duration.ZERO,
+        time: (T) -> Instant,
+    ) = PresenceReader { client, month, zone ->
+        val start = month.atDay(1).atStartOfDay(zone).toInstant()
+        val end = month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant()
+        readAll(client, type, TimeRangeFilter.between(start.minus(lookBehind), end))
+            .map(time)
+            .filter { !it.isBefore(start) && it.isBefore(end) }
+            .map { it.atZone(zone).toLocalDate() }
+            .toSet()
     }
 }
 

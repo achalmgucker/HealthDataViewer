@@ -19,7 +19,8 @@ import kotlin.reflect.KClass
  * Zentrale Liste aller unterstützten Datentypen.
  *
  * Um einen weiteren Datentyp zu ergänzen:
- * 1. hier einen Eintrag mit Anzeigename, Einheit, Record-Typ und Lesefunktion anlegen,
+ * 1. hier einen Eintrag mit Anzeigename, Einheit, Record-Typ, Lesefunktion und
+ *    Kalender-Abfrage (an welchen Tagen gibt es Daten?) anlegen,
  * 2. die passende `READ_*`-Berechtigung im AndroidManifest deklarieren.
  *
  * @property decimals Anzahl der Nachkommastellen für die Anzeige.
@@ -30,42 +31,56 @@ enum class HealthMetric(
     val recordType: KClass<out Record>,
     val decimals: Int,
     val reader: MetricReader,
+    val presence: PresenceReader,
 ) {
     STEPS(
         R.string.metric_steps, R.string.unit_steps, StepsRecord::class, 0,
         MetricReaders.cumulative(StepsRecord.COUNT_TOTAL) { it.toDouble() },
+        MetricReaders.presenceByAggregate(StepsRecord.COUNT_TOTAL),
     ),
     HEART_RATE(
         R.string.metric_heart_rate, R.string.unit_bpm, HeartRateRecord::class, 0,
         MetricReaders.heartRate,
+        MetricReaders.presenceByAggregate(HeartRateRecord.MEASUREMENTS_COUNT),
     ),
     RESTING_HEART_RATE(
         R.string.metric_resting_heart_rate, R.string.unit_bpm, RestingHeartRateRecord::class, 0,
         MetricReaders.instantSamples(RestingHeartRateRecord::class, { it.time }) { it.beatsPerMinute.toDouble() },
+        MetricReaders.presenceByAggregate(RestingHeartRateRecord.BPM_AVG),
     ),
     WEIGHT(
         R.string.metric_weight, R.string.unit_kg, WeightRecord::class, 1,
         MetricReaders.instantSamples(WeightRecord::class, { it.time }) { it.weight.inKilograms },
+        MetricReaders.presenceByAggregate(WeightRecord.WEIGHT_AVG),
     ),
     BLOOD_PRESSURE(
         R.string.metric_blood_pressure, R.string.unit_mmhg, BloodPressureRecord::class, 0,
         MetricReaders.bloodPressure,
+        MetricReaders.presenceByAggregate(BloodPressureRecord.SYSTOLIC_AVG),
     ),
     OXYGEN_SATURATION(
         R.string.metric_oxygen_saturation, R.string.unit_percent, OxygenSaturationRecord::class, 0,
         MetricReaders.instantSamples(OxygenSaturationRecord::class, { it.time }) { it.percentage.value },
+        // Für SpO₂ gibt es kein Aggregat; Messwerte sind aber meist spärlich.
+        MetricReaders.presenceByRecords(OxygenSaturationRecord::class) { it.time },
     ),
     DISTANCE(
         R.string.metric_distance, R.string.unit_km, DistanceRecord::class, 2,
         MetricReaders.cumulative(DistanceRecord.DISTANCE_TOTAL) { it.inKilometers },
+        MetricReaders.presenceByAggregate(DistanceRecord.DISTANCE_TOTAL),
     ),
     ACTIVE_CALORIES(
         R.string.metric_active_calories, R.string.unit_kcal, ActiveCaloriesBurnedRecord::class, 0,
         MetricReaders.cumulative(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL) { it.inKilocalories },
+        MetricReaders.presenceByAggregate(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL),
     ),
     SLEEP(
         R.string.metric_sleep, R.string.unit_none, SleepSessionRecord::class, 0,
         MetricReaders.sleep,
+        // Wie in der Tagesansicht zählt eine Schlafsitzung zu dem Tag, an dem sie endet.
+        MetricReaders.presenceByRecords(SleepSessionRecord::class, lookBehind = java.time.Duration.ofDays(1)) {
+            it.endTime.minusNanos(1)
+        },
     );
 
     /** Die Health-Connect-Leseberechtigung dieses Datentyps. */

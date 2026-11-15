@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.YearMonth
 
 /** Gesamter Zustand des Hauptbildschirms. */
 data class UiState(
@@ -41,6 +42,16 @@ data class UiState(
     val isToday: Boolean get() = date == LocalDate.now()
 }
 
+/**
+ * Markierungen für den Kalender: Tage mit Daten je Monat sowie Monate, die gerade geladen werden.
+ */
+data class CalendarState(
+    val daysWithData: Map<YearMonth, Set<LocalDate>> = emptyMap(),
+    val loadingMonths: Set<YearMonth> = emptySet(),
+) {
+    fun isKnown(month: YearMonth) = month in daysWithData || month in loadingMonths
+}
+
 class HealthViewModel(
     application: Application,
     private val savedStateHandle: SavedStateHandle,
@@ -54,7 +65,11 @@ class HealthViewModel(
     )
     val state: StateFlow<UiState> = _state.asStateFlow()
 
+    private val _calendar = MutableStateFlow(CalendarState())
+    val calendar: StateFlow<CalendarState> = _calendar.asStateFlow()
+
     private var loadJob: Job? = null
+    private val monthJobs = mutableMapOf<YearMonth, Job>()
 
     /** Alle Berechtigungen, die beim Anfragen an Health Connect übergeben werden. */
     val requestedPermissions: Set<String>
@@ -67,7 +82,7 @@ class HealthViewModel(
         val clamped = minOf(date, LocalDate.now())
         savedStateHandle[KEY_DATE] = clamped.toEpochDay()
         _state.update { it.copy(date = clamped) }
-        refresh()
+        loadDay()
     }
 
     fun previousDay() = selectDate(_state.value.date.minusDays(1))
@@ -75,10 +90,50 @@ class HealthViewModel(
     fun nextDay() = selectDate(_state.value.date.plusDays(1))
 
     /**
-     * Prüft Verfügbarkeit und Berechtigungen erneut und lädt die Daten des gewählten Tages.
-     * Wird bei jedem Fortsetzen der Activity, nach der Berechtigungsanfrage und manuell aufgerufen.
+     * Prüft Verfügbarkeit und Berechtigungen erneut, verwirft die Kalendermarkierungen und lädt
+     * die Daten des gewählten Tages. Wird bei jedem Fortsetzen der Activity, nach der
+     * Berechtigungsanfrage und manuell aufgerufen.
      */
     fun refresh() {
+        invalidateCalendar()
+        loadDay()
+    }
+
+    /**
+     * Lädt für den Kalender, an welchen Tagen des Monats Daten vorliegen (einmal pro Monat,
+     * danach aus dem Zwischenspeicher bis zum nächsten [refresh]).
+     */
+    fun loadMonth(month: YearMonth) {
+        if (_calendar.value.isKnown(month)) return
+        val metrics = _state.value.grantedMetrics
+        if (_state.value.availability != Availability.AVAILABLE || metrics.isEmpty()) {
+            _calendar.update { it.copy(daysWithData = it.daysWithData + (month to emptySet())) }
+            return
+        }
+        _calendar.update { it.copy(loadingMonths = it.loadingMonths + month) }
+        monthJobs[month] = viewModelScope.launch {
+            val days = try {
+                repository.daysWithData(metrics, month)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Ohne Markierungen weiter; ein erneuter Versuch erfolgt beim nächsten refresh().
+                emptySet()
+            }
+            _calendar.update {
+                it.copy(daysWithData = it.daysWithData + (month to days), loadingMonths = it.loadingMonths - month)
+            }
+            monthJobs.remove(month)
+        }
+    }
+
+    private fun invalidateCalendar() {
+        monthJobs.values.forEach { it.cancel() }
+        monthJobs.clear()
+        _calendar.value = CalendarState()
+    }
+
+    private fun loadDay() {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }

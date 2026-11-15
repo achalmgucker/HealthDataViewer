@@ -39,7 +39,7 @@ import de.achalmgucker.healthdataviewer.data.Availability
 import de.achalmgucker.healthdataviewer.data.DayRange
 import de.achalmgucker.healthdataviewer.data.HealthMetric
 import de.achalmgucker.healthdataviewer.ui.components.DateSelectorRow
-import de.achalmgucker.healthdataviewer.ui.components.HealthDatePickerDialog
+import de.achalmgucker.healthdataviewer.ui.components.HealthCalendarDialog
 import de.achalmgucker.healthdataviewer.ui.components.HealthTopBar
 import de.achalmgucker.healthdataviewer.ui.components.MetricCard
 
@@ -53,6 +53,7 @@ fun HealthDataScreen(
     onShowPrivacy: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val calendar by viewModel.calendar.collectAsStateWithLifecycle()
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var autoRequested by rememberSaveable { mutableStateOf(false) }
 
@@ -107,8 +108,10 @@ fun HealthDataScreen(
     }
 
     if (showDatePicker) {
-        HealthDatePickerDialog(
+        HealthCalendarDialog(
             date = state.date,
+            calendar = calendar,
+            onMonthVisible = viewModel::loadMonth,
             onDismiss = { showDatePicker = false },
             onDateSelected = viewModel::selectDate,
         )

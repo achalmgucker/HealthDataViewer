@@ -1,12 +1,17 @@
 package de.achalmgucker.healthdataviewer.data
 
 import android.content.Context
+import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
 
 /** Verfügbarkeit von Health Connect auf dem Gerät. */
 enum class Availability {
@@ -64,7 +69,33 @@ class HealthConnectRepository(private val context: Context) {
         )
     }
 
+    /**
+     * Alle Tage des Monats, an denen für mindestens einen der übergebenen Datentypen Daten
+     * vorliegen. Fehler einzelner Datentypen werden protokolliert und übersprungen, damit der
+     * Kalender trotzdem die übrigen Markierungen zeigt.
+     */
+    suspend fun daysWithData(
+        metrics: Collection<HealthMetric>,
+        month: YearMonth,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): Set<LocalDate> = coroutineScope {
+        metrics.map { metric ->
+            async {
+                try {
+                    metric.presence.daysWithData(client, month, zone)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "Kalenderabfrage für $metric im Monat $month fehlgeschlagen", e)
+                    emptySet()
+                }
+            }
+        }.awaitAll().flatten().toSet()
+    }
+
     companion object {
+        private const val TAG = "HealthConnectRepo"
+
         /** Paketname der Health-Connect-App (Android 13). */
         const val PROVIDER_PACKAGE = "com.google.android.apps.healthdata"
 
