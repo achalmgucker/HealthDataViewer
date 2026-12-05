@@ -66,7 +66,7 @@ import java.util.Locale
 private val MIN_MONTH: YearMonth = YearMonth.of(2000, 1)
 
 /**
- * Datumsauswahl im Material-3-Stil, die Tage mit vorhandenen Gesundheitsdaten markiert.
+ * Datumsauswahl im Material-3-Stil, die Tage mit mindestens einem Training markiert.
  *
  * Der Material-3-`DatePicker` erlaubt keine Dekoration einzelner Tage, daher ist die
  * Monatsansicht hier selbst gebaut. Zukünftige Tage sind nicht auswählbar.

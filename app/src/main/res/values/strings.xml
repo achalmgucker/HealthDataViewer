@@ -10,8 +10,8 @@
     <string name="today">Heute</string>
     <string name="previous_month">Vorheriger Monat</string>
     <string name="next_month">Nächster Monat</string>
-    <string name="calendar_legend">Tage mit Gesundheitsdaten</string>
-    <string name="calendar_has_data">Gesundheitsdaten vorhanden</string>
+    <string name="calendar_legend">Tage mit Training</string>
+    <string name="calendar_has_data">Training vorhanden</string>
     <string name="ok">OK</string>
     <string name="cancel">Abbrechen</string>
     <string name="privacy_policy">Datenschutz</string>

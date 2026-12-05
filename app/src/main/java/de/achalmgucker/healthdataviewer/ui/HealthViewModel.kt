@@ -49,7 +49,7 @@ data class UiState(
 }
 
 /**
- * Markierungen für den Kalender: Tage mit Daten je Monat sowie Monate, die gerade geladen werden.
+ * Markierungen für den Kalender: Tage mit Training je Monat sowie Monate, die gerade geladen werden.
  */
 data class CalendarState(
     val daysWithData: Map<YearMonth, Set<LocalDate>> = emptyMap(),
@@ -129,12 +129,12 @@ class HealthViewModel(
     }
 
     /**
-     * Lädt für den Kalender, an welchen Tagen des Monats Daten vorliegen (einmal pro Monat,
-     * danach aus dem Zwischenspeicher bis zum nächsten [refresh]).
+     * Lädt für den Kalender, an welchen Tagen des Monats mindestens ein Training vorliegt
+     * (einmal pro Monat, danach aus dem Zwischenspeicher bis zum nächsten [refresh]).
      */
     fun loadMonth(month: YearMonth) {
         if (_calendar.value.isKnown(month)) return
-        val metrics = _state.value.grantedMetrics
+        val metrics = _state.value.grantedMetrics intersect CALENDAR_METRICS
         if (_state.value.availability != Availability.AVAILABLE || metrics.isEmpty()) {
             _calendar.update { it.copy(daysWithData = it.daysWithData + (month to emptySet())) }
             return
@@ -250,5 +250,8 @@ class HealthViewModel(
 
     private companion object {
         const val KEY_DATE = "selected_date"
+
+        /** Datentypen, deren Tage im Kalender markiert werden: nur Trainings. */
+        val CALENDAR_METRICS = setOf(HealthMetric.EXERCISE)
     }
 }

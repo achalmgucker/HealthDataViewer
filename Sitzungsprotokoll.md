@@ -392,12 +392,32 @@ Die App hat keinen Internetzugriff, und der Datenschutztext sagt das zu. Zur Wah
 
 ---
 
+## 12. Kalender markiert nur Trainingstage
+
+### Angabe des Entwicklers
+
+> Der Date-Picker markiert derzeit jeden Tag, für den in Health Daten vorliegen.
+> Ändere die Bedingung für die Markierung so, dass alle Tage markiert werden, an denen mindestens eine Trainingseinheit vorhanden ist.
+
+### Umsetzung
+
+- `HealthViewModel.loadMonth` fragt nur noch die Datentypen in `CALENDAR_METRICS` ab, derzeit nur `EXERCISE`. Ohne Berechtigung für Trainings bleibt der Kalender ohne Markierungen.
+- Ein Training zählt wie in der Tagesansicht zu dem Tag, an dem es beginnt.
+- Legende „Tage mit Training“, Screenreader-Text „Training vorhanden“; README ergänzt.
+
+### Test durch den Entwickler
+
+> Funktioniert, bitte committen.
+
+---
+
 ## Stand am Ende der Sitzung
 
 ### Git-Verlauf (Branch `master`)
 
 ```
-(dieser Commit) GPS-Strecke der Trainings mit GPX-Export
+(dieser Commit) Kalender markiert nur Tage mit Training
+b07e7e3 GPS-Strecke der Trainings mit GPX-Export
 1ae6e0f Wochen- und Monatssummen der Trainingszeit
 89d72d8 Trainingsdetails mit Pulsverlauf und Pulszonen
 601fd87 Trainingseinheiten aus Health Connect anzeigen
@@ -415,7 +435,7 @@ e9e5133 Initieler Prompt
 | `testDebugUnitTest` | 45 von 45 bestanden (DayRange 6, StatsAndBuckets 7, GapSplitter 5, AxisScale 6, CalendarMath 6, ExerciseAnalysis 9, Route 6) |
 | `lintDebug` | keine Befunde zum Code; nur Hinweise auf neuere Versionen von AGP und Bibliotheken |
 | Gerätetest moto g84 (Android 17) | Start, Berechtigungen, Tagesansicht, Diagramm mit Lücken, Kalender mit Markierung: in Ordnung |
-| Gerätetest Training (OnePlus Watch 4 über OHealth) | Trainingsliste, Sportart, Quelle, Detailansicht mit Pulsverlauf und Pulszonen, Wochen- und Monatssummen, GPS-Strecke mit Freigabe und Export: in Ordnung |
+| Gerätetest Training (OnePlus Watch 4 über OHealth) | Trainingsliste, Sportart, Quelle, Detailansicht mit Pulsverlauf und Pulszonen, Wochen- und Monatssummen, GPS-Strecke mit Freigabe und Export, Kalender mit Trainingstagen: in Ordnung |
 
 ### Offene Punkte und Empfehlungen
 
