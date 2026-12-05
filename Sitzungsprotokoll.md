@@ -365,12 +365,40 @@ Ergebnis: OHealth gibt die Trainings der OnePlus Watch 4 an Health Connect weite
 
 ---
 
+## 11. GPS-Strecke der Trainings
+
+### Angabe des Entwicklers
+
+> Zeig auch die GPS-Strecke der Trainings an
+
+### Entscheidung
+
+Die App hat keinen Internetzugriff, und der Datenschutztext sagt das zu. Zur Wahl standen: Strecke ohne Karte, Strecke auf einer OpenStreetMap-Karte (braucht Internet, der Kachelserver erfährt die angezeigte Gegend) oder Strecke ohne Karte mit Export an andere Apps.
+
+> Auswahl des Entwicklers: „Ohne Karte + Export“
+
+### Umsetzung
+
+- **Lesen:** `ExerciseInterval` enthält jetzt die Record-ID. Die Detailansicht liest das Training per `readRecord` und wertet `exerciseRouteResult` aus: Strecke vorhanden, Zustimmung nötig oder keine Strecke (`RouteState`). Fehler beim Lesen der Strecke brechen die Detailansicht nicht ab.
+- **Zustimmung:** Ist die Strecke nicht freigegeben, öffnet „Strecke anzeigen“ den Health-Connect-Dialog (`ExerciseRouteRequestContract`). Für die dauerhafte Freigabe aller Strecken ist `READ_EXERCISE_ROUTES` im Manifest deklariert; die Konstante fehlt in `connect-client` 1.1.0, steht aber in der Plattform (`android.health.connect.HealthPermissions`).
+- **Darstellung** (`RouteSection.kt`): ebene Projektion um die Streckenmitte mit gleichem Maßstab in beiden Richtungen, Start als grüner Kreis, Ziel als rotes Quadrat, Maßstab (1/2/5 × 10ⁿ m), Nordpfeil. Dazu GPS-Distanz, Anstieg (Schwankungen unter 3 m ignoriert), Höhenbereich und Höhenprofil. Trainings ohne Strecke zeigen keinen Bereich.
+- **Export:** `GpxWriter` erzeugt GPX 1.1; `RouteSharing` legt die Datei im Cache ab (ältere Exporte werden gelöscht) und übergibt sie über einen `FileProvider` per `ACTION_VIEW` („In Karten-App öffnen“) oder `ACTION_SEND` („Als GPX teilen“).
+- **Datenschutztext** um Streckenanzeige und Export auf Knopfdruck ergänzt.
+- **Tests:** `RouteTest.kt` mit 6 Tests (Haversine, Streckenlänge, Projektion, Maßstab, Anstieg, GPX inkl. XML-Escaping).
+
+### Test durch den Entwickler
+
+> Funktioniert, bitte committen.
+
+---
+
 ## Stand am Ende der Sitzung
 
 ### Git-Verlauf (Branch `master`)
 
 ```
-(dieser Commit) Wochen- und Monatssummen der Trainingszeit
+(dieser Commit) GPS-Strecke der Trainings mit GPX-Export
+1ae6e0f Wochen- und Monatssummen der Trainingszeit
 89d72d8 Trainingsdetails mit Pulsverlauf und Pulszonen
 601fd87 Trainingseinheiten aus Health Connect anzeigen
 93e463f Sitzungsprotokoll ergänzt
@@ -384,10 +412,10 @@ e9e5133 Initieler Prompt
 | Prüfung | Ergebnis |
 |---|---|
 | `assembleDebug` | erfolgreich |
-| `testDebugUnitTest` | 39 von 39 bestanden (DayRange 6, StatsAndBuckets 7, GapSplitter 5, AxisScale 6, CalendarMath 6, ExerciseAnalysis 9) |
+| `testDebugUnitTest` | 45 von 45 bestanden (DayRange 6, StatsAndBuckets 7, GapSplitter 5, AxisScale 6, CalendarMath 6, ExerciseAnalysis 9, Route 6) |
 | `lintDebug` | keine Befunde zum Code; nur Hinweise auf neuere Versionen von AGP und Bibliotheken |
 | Gerätetest moto g84 (Android 17) | Start, Berechtigungen, Tagesansicht, Diagramm mit Lücken, Kalender mit Markierung: in Ordnung |
-| Gerätetest Training (OnePlus Watch 4 über OHealth) | Trainingsliste, Sportart, Quelle, Detailansicht mit Pulsverlauf und Pulszonen, Wochen- und Monatssummen: in Ordnung |
+| Gerätetest Training (OnePlus Watch 4 über OHealth) | Trainingsliste, Sportart, Quelle, Detailansicht mit Pulsverlauf und Pulszonen, Wochen- und Monatssummen, GPS-Strecke mit Freigabe und Export: in Ordnung |
 
 ### Offene Punkte und Empfehlungen
 
@@ -398,5 +426,5 @@ e9e5133 Initieler Prompt
 5. **Datei `gradle-daemon-jvm.properties`:** entscheiden, ob sie im Repository bleiben soll.
 6. **Remote-Repository:** Bei Bedarf ein Remote einrichten (z. B. GitHub) und pushen.
 7. **JDK für Gradle:** Das JBR in `Android Studio` reparieren oder Gradle dauerhaft auf ein JDK festlegen (z. B. `org.gradle.java.installations.paths` in der eigenen `gradle.properties` unter `%USERPROFILE%\.gradle`).
-8. **Training erweitern:** GPS-Strecke (`READ_EXERCISE_ROUTES`), Runden und Abschnitte.
+8. **Training erweitern:** Runden und Abschnitte.
 9. **Release:** Für eine Veröffentlichung im Play Store sind eine Signatur, gegebenenfalls Minifizierung und die Health-Connect-Deklaration in der Play Console nötig.

@@ -153,6 +153,7 @@ internal object MetricReaders {
                     exerciseType = it.exerciseType,
                     title = it.title?.takeIf(String::isNotBlank),
                     sourcePackage = it.metadata.dataOrigin.packageName,
+                    id = it.metadata.id,
                 )
             }
             .distinct()

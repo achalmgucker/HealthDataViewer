@@ -41,6 +41,7 @@ data class SleepInterval(val start: Instant, val end: Instant) {
  * @property exerciseType Sportart als `ExerciseSessionRecord.EXERCISE_TYPE_*`-Konstante.
  * @property title Optionaler Titel, den die schreibende App vergeben hat.
  * @property sourcePackage Paketname der App, die das Training in Health Connect geschrieben hat.
+ * @property id ID des Records in Health Connect (für Strecke und Zustimmungsdialog).
  */
 data class ExerciseInterval(
     val start: Instant,
@@ -48,6 +49,7 @@ data class ExerciseInterval(
     val exerciseType: Int,
     val title: String?,
     val sourcePackage: String,
+    val id: String = "",
 ) {
     val duration: Duration get() = Duration.between(start, end)
 }

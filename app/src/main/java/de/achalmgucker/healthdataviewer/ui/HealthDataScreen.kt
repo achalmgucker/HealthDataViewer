@@ -33,6 +33,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
+import androidx.health.connect.client.contracts.ExerciseRouteRequestContract
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.achalmgucker.healthdataviewer.R
 import de.achalmgucker.healthdataviewer.data.Availability
@@ -65,6 +66,8 @@ fun HealthDataScreen(
         PermissionController.createRequestPermissionResultContract()
     ) { viewModel.refresh() }
     val requestPermissions = { permissionLauncher.launch(viewModel.requestedPermissions) }
+    // Health-Connect-Dialog zur Freigabe der GPS-Strecke eines einzelnen Trainings.
+    val routeLauncher = rememberLauncherForActivityResult(ExerciseRouteRequestContract(), viewModel::onRouteConsentResult)
 
     // Beim ersten Start ohne jede Berechtigung den Health-Connect-Dialog direkt anzeigen.
     LaunchedEffect(state.permissionsChecked, state.grantedMetrics.isEmpty()) {
@@ -117,6 +120,7 @@ fun HealthDataScreen(
             state = detail,
             maxHeartRate = maxHeartRate,
             onSetMaxHeartRate = viewModel::setMaxHeartRate,
+            onRequestRoute = { if (detail.session.id.isNotBlank()) routeLauncher.launch(detail.session.id) },
             onDismiss = viewModel::closeExercise,
         )
     }

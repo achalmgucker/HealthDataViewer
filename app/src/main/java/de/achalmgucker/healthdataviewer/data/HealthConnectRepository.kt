@@ -7,6 +7,8 @@ import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseRouteResult
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -100,6 +102,7 @@ class HealthConnectRepository(private val context: Context) {
             if (metrics.isEmpty()) null
             else client.aggregate(AggregateRequest(metrics, TimeRangeFilter.between(session.start, session.end)))
         }
+        val route = async { readRoute(session) }
         val result = aggregates.await()
         ExerciseDetails(
             session = session,
@@ -108,7 +111,30 @@ class HealthConnectRepository(private val context: Context) {
             activeKcal = result?.get(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)?.inKilocalories,
             steps = result?.get(StepsRecord.COUNT_TOTAL),
             missingMetrics = DETAIL_METRICS - granted,
+            route = route.await(),
         )
+    }
+
+    /**
+     * GPS-Strecke eines Trainings. Strecken anderer Apps gibt Health Connect nur frei, wenn
+     * `READ_EXERCISE_ROUTES` erteilt ist oder der Nutzer pro Training zustimmt; sonst
+     * [RouteState.ConsentRequired]. Fehler führen nicht zum Abbruch der Detailansicht.
+     */
+    private suspend fun readRoute(session: ExerciseInterval): RouteState {
+        if (session.id.isBlank()) return RouteState.NoData
+        return try {
+            when (val result = client.readRecord(ExerciseSessionRecord::class, session.id).record.exerciseRouteResult) {
+                is ExerciseRouteResult.Data -> result.exerciseRoute.toRoutePoints()
+                    .let { if (it.size >= 2) RouteState.Data(it) else RouteState.NoData }
+                is ExerciseRouteResult.ConsentRequired -> RouteState.ConsentRequired
+                else -> RouteState.NoData
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Strecke für Training ${session.id} konnte nicht gelesen werden", e)
+            RouteState.NoData
+        }
     }
 
     /**

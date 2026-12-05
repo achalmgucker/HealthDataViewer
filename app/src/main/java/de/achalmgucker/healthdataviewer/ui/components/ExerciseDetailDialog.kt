@@ -73,6 +73,7 @@ fun ExerciseDetailDialog(
     state: ExerciseDetailState,
     maxHeartRate: Int?,
     onSetMaxHeartRate: (Int?) -> Unit,
+    onRequestRoute: () -> Unit,
     onDismiss: () -> Unit,
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
@@ -81,7 +82,7 @@ fun ExerciseDetailDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Surface(Modifier.fillMaxSize()) {
-            ExerciseDetailContent(state, maxHeartRate, onSetMaxHeartRate, onDismiss, zone)
+            ExerciseDetailContent(state, maxHeartRate, onSetMaxHeartRate, onRequestRoute, onDismiss, zone)
         }
     }
 }
@@ -91,6 +92,7 @@ private fun ExerciseDetailContent(
     state: ExerciseDetailState,
     maxHeartRate: Int?,
     onSetMaxHeartRate: (Int?) -> Unit,
+    onRequestRoute: () -> Unit,
     onDismiss: () -> Unit,
     zone: ZoneId,
 ) {
@@ -139,7 +141,11 @@ private fun ExerciseDetailContent(
                     stringResource(R.string.exercise_detail_error, state.error),
                     color = MaterialTheme.colorScheme.error,
                 )
-                state.details != null -> DetailSections(state.details, maxHeartRate, onSetMaxHeartRate)
+                state.details != null -> {
+                    DetailSections(state.details, maxHeartRate, onSetMaxHeartRate)
+                    RouteSection(session, state.details.route, state.routeConsentDenied, onRequestRoute)
+                    MissingPermissionsNote(state.details)
+                }
             }
         }
     }
@@ -155,7 +161,10 @@ private fun DetailSections(details: ExerciseDetails, maxHeartRate: Int?, onSetMa
 
     SectionCard(stringResource(R.string.exercise_heart_rate_course)) {
         if (details.heartRate.size >= 2) {
-            HeartRateChart(details.heartRate, details.session)
+            SessionChart(
+                details.heartRate, details.session, MaterialTheme.colorScheme.primary,
+                stringResource(R.string.exercise_heart_rate_course),
+            )
             Text(
                 stringResource(R.string.exercise_minutes_since_start),
                 style = MaterialTheme.typography.bodySmall,
@@ -186,17 +195,6 @@ private fun DetailSections(details: ExerciseDetails, maxHeartRate: Int?, onSetMa
         }
     }
 
-    if (details.missingMetrics.isNotEmpty()) {
-        Text(
-            stringResource(
-                R.string.missing_permissions_text,
-                details.missingMetrics.sortedBy { it.ordinal }.map { stringResource(it.labelRes) }.joinToString(", "),
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-
     if (editMaxHeartRate) {
         MaxHeartRateDialog(
             current = maxHeartRate,
@@ -210,7 +208,20 @@ private fun DetailSections(details: ExerciseDetails, maxHeartRate: Int?, onSetMa
 }
 
 @Composable
-private fun SectionCard(title: String, content: @Composable () -> Unit) {
+private fun MissingPermissionsNote(details: ExerciseDetails) {
+    if (details.missingMetrics.isEmpty()) return
+    Text(
+        stringResource(
+            R.string.missing_permissions_text,
+            details.missingMetrics.sortedBy { it.ordinal }.map { stringResource(it.labelRes) }.joinToString(", "),
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+internal fun SectionCard(title: String, content: @Composable () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
@@ -251,15 +262,16 @@ private fun SummaryRows(details: ExerciseDetails) {
 }
 
 @Composable
-private fun StatRow(label: String, value: String) {
+internal fun StatRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth()) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
+/** Verlauf von Messwerten während eines Trainings; x-Achse in Minuten seit Beginn. */
 @Composable
-private fun HeartRateChart(points: List<DataPoint>, session: ExerciseInterval) {
+internal fun SessionChart(points: List<DataPoint>, session: ExerciseInterval, color: Color, description: String) {
     val total = session.duration.toMillis().toDouble().coerceAtLeast(1.0)
     fun fraction(time: Instant) = (Duration.between(session.start, time).toMillis() / total).coerceIn(0.0, 1.0).toFloat()
     LineChart(
@@ -267,13 +279,13 @@ private fun HeartRateChart(points: List<DataPoint>, session: ExerciseInterval) {
             ChartSeries(
                 segments = GapSplitter.split(points, ExerciseAnalysis.MAX_SAMPLE_GAP)
                     .map { segment -> segment.map { fraction(it.time) to it.value } },
-                color = MaterialTheme.colorScheme.primary,
+                color = color,
             )
         ),
         xLabels = ExerciseAnalysis.axisMinutes(session.duration).map { minute ->
             XLabel(fraction(session.start.plus(Duration.ofMinutes(minute))), "$minute")
         },
-        contentDescription = stringResource(R.string.exercise_heart_rate_course),
+        contentDescription = description,
     )
 }
 
@@ -389,7 +401,7 @@ private fun ExerciseDetailPreview() {
                     session, isLoading = false,
                     details = ExerciseDetails(session, heartRate, 7.3, 512.0, 6840, missingMetrics = emptySet()),
                 ),
-                maxHeartRate = 185, onSetMaxHeartRate = {}, onDismiss = {}, zone = ZoneId.of("Europe/Berlin"),
+                maxHeartRate = 185, onSetMaxHeartRate = {}, onRequestRoute = {}, onDismiss = {}, zone = ZoneId.of("Europe/Berlin"),
             )
         }
     }

@@ -8,7 +8,10 @@ import de.achalmgucker.healthdataviewer.data.Availability
 import de.achalmgucker.healthdataviewer.data.DayRange
 import de.achalmgucker.healthdataviewer.data.ExerciseDetails
 import de.achalmgucker.healthdataviewer.data.ExerciseInterval
+import de.achalmgucker.healthdataviewer.data.RouteState
 import de.achalmgucker.healthdataviewer.data.SettingsRepository
+import de.achalmgucker.healthdataviewer.data.toRoutePoints
+import androidx.health.connect.client.records.ExerciseRoute
 import de.achalmgucker.healthdataviewer.data.HealthConnectRepository
 import de.achalmgucker.healthdataviewer.data.HealthMetric
 import de.achalmgucker.healthdataviewer.data.MetricData
@@ -61,6 +64,8 @@ data class ExerciseDetailState(
     val isLoading: Boolean = true,
     val details: ExerciseDetails? = null,
     val error: String? = null,
+    /** Der Nutzer hat die Freigabe der Strecke im Health-Connect-Dialog abgelehnt. */
+    val routeConsentDenied: Boolean = false,
 )
 
 class HealthViewModel(
@@ -165,6 +170,19 @@ class HealthViewModel(
                 _exerciseDetail.update {
                     it?.copy(isLoading = false, error = e.localizedMessage ?: e.javaClass.simpleName)
                 }
+            }
+        }
+    }
+
+    /** Ergebnis des Health-Connect-Dialogs zur Freigabe einer Strecke (`null` = abgelehnt). */
+    fun onRouteConsentResult(route: ExerciseRoute?) {
+        _exerciseDetail.update { detail ->
+            val details = detail?.details ?: return@update detail
+            val points = route?.toRoutePoints().orEmpty()
+            when {
+                route == null -> detail.copy(routeConsentDenied = true)
+                points.size >= 2 -> detail.copy(details = details.copy(route = RouteState.Data(points)), routeConsentDenied = false)
+                else -> detail.copy(details = details.copy(route = RouteState.NoData), routeConsentDenied = false)
             }
         }
     }

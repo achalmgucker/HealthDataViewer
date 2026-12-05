@@ -20,6 +20,7 @@ data class ExerciseDetails(
     val steps: Long?,
     /** Datentypen, die mangels Berechtigung nicht gelesen werden konnten. */
     val missingMetrics: Set<HealthMetric>,
+    val route: RouteState = RouteState.NoData,
 )
 
 /** Reine Auswertungslogik für Trainings (testbar ohne Health Connect). */

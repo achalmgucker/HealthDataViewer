@@ -10,6 +10,7 @@ Android-App, die die Gesundheitsdaten eines gewählten Tages aus **Health Connec
 - Trainingseinheiten werden dem Tag zugeordnet, an dem sie beginnen. Pro Training werden Sportart, Uhrzeit, Dauer und der Name der Quell-App (z. B. „OHealth“) angezeigt.
 - Ein Tipp auf ein Training öffnet die Detailansicht: Dauer, Distanz, Tempo (Laufen, Gehen, Wandern) bzw. Geschwindigkeit, aktive Kalorien, Schritte, Puls (Ø/Max), Pulsverlauf und Zeit in den Pulszonen 1–5. Für die Pulszonen gibt man einmal den Maximalpuls ein; er wird nur auf dem Gerät gespeichert.
 - Unter den Trainings des Tages stehen Trainingszeit und Anzahl der Trainings für die Woche und den Monat des gewählten Tages. Die Woche beginnt am Wochentag der Spracheinstellung (wie im Kalender).
+- GPS-Strecke in der Detailansicht: Linie ohne Kartenhintergrund mit Start, Ziel, Maßstab und Nordpfeil, dazu GPS-Distanz, Anstieg, Höhenbereich und Höhenprofil. Health Connect gibt Strecken erst nach Zustimmung frei (pro Training oder dauerhaft). Über „In Karten-App öffnen“ und „Als GPX teilen“ lässt sich die Strecke als GPX-Datei an andere Apps übergeben; die App selbst bleibt ohne Internetzugriff.
 
 ## Voraussetzungen
 
