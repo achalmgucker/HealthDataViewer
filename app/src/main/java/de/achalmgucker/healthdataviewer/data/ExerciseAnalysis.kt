@@ -88,6 +88,24 @@ object ExerciseAnalysis {
     /** Ob für diese Sportart das Tempo (min/km) statt der Geschwindigkeit (km/h) üblich ist. */
     fun usesPace(exerciseType: Int): Boolean = exerciseType in PACE_TYPES
 
+    private val OUTDOOR_TYPES = setOf(
+        E.EXERCISE_TYPE_RUNNING,
+        E.EXERCISE_TYPE_WALKING,
+        E.EXERCISE_TYPE_HIKING,
+        E.EXERCISE_TYPE_BIKING,
+        E.EXERCISE_TYPE_ROWING,
+        E.EXERCISE_TYPE_SWIMMING_OPEN_WATER,
+        E.EXERCISE_TYPE_SKIING,
+        E.EXERCISE_TYPE_SNOWBOARDING,
+        E.EXERCISE_TYPE_GOLF,
+    )
+
+    /**
+     * Ob bei dieser Sportart üblicherweise eine GPS-Strecke aufgezeichnet wird. Fehlt sie, zeigt
+     * die Detailansicht einen Hinweis, statt den Bereich „Strecke“ stillschweigend wegzulassen.
+     */
+    fun expectsRoute(exerciseType: Int): Boolean = exerciseType in OUTDOOR_TYPES
+
     /** Erster und letzter Tag der Woche, in der [date] liegt. */
     fun weekOf(date: LocalDate, firstDayOfWeek: DayOfWeek): Pair<LocalDate, LocalDate> {
         val start = date.with(TemporalAdjusters.previousOrSame(firstDayOfWeek))

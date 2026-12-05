@@ -73,6 +73,15 @@ class ExerciseAnalysisTest {
     }
 
     @Test
+    fun expectsRoute_onlyForOutdoorSports() {
+        assertTrue(ExerciseAnalysis.expectsRoute(ExerciseSessionRecord.EXERCISE_TYPE_BIKING))
+        assertTrue(ExerciseAnalysis.expectsRoute(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING))
+        assertFalse(ExerciseAnalysis.expectsRoute(ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY))
+        assertFalse(ExerciseAnalysis.expectsRoute(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL))
+        assertFalse(ExerciseAnalysis.expectsRoute(ExerciseSessionRecord.EXERCISE_TYPE_ELLIPTICAL))
+    }
+
+    @Test
     fun axisMinutes_choosesRoundStep() {
         assertEquals(listOf(0L, 10, 20, 30, 40), ExerciseAnalysis.axisMinutes(Duration.ofMinutes(46)))
         assertEquals(listOf(0L, 1, 2, 3, 4), ExerciseAnalysis.axisMinutes(Duration.ofMinutes(4)))

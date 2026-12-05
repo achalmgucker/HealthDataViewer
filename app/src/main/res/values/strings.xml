@@ -113,6 +113,7 @@
     <string name="route_title">Strecke</string>
     <string name="route_consent_text">Health Connect gibt GPS-Strecken anderer Apps nur nach deiner Zustimmung frei. Im folgenden Dialog kannst du auch alle Strecken dauerhaft freigeben.</string>
     <string name="route_consent_denied">Die Strecke wurde nicht freigegeben.</string>
+    <string name="route_not_provided">%1$s hat für dieses Training keine GPS-Strecke an Health Connect übergeben. In %1$s selbst kann sie trotzdem vorhanden sein.</string>
     <string name="route_show">Strecke anzeigen</string>
     <string name="route_gps_distance">GPS-Distanz</string>
     <string name="route_ascent">Anstieg</string>

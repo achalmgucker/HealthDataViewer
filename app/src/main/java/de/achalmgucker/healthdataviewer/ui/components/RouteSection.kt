@@ -31,11 +31,13 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import de.achalmgucker.healthdataviewer.R
 import de.achalmgucker.healthdataviewer.data.DataPoint
+import de.achalmgucker.healthdataviewer.data.ExerciseAnalysis
 import de.achalmgucker.healthdataviewer.data.ExerciseInterval
 import de.achalmgucker.healthdataviewer.data.GpxWriter
 import de.achalmgucker.healthdataviewer.data.RouteGeometry
 import de.achalmgucker.healthdataviewer.data.RoutePoint
 import de.achalmgucker.healthdataviewer.data.RouteState
+import de.achalmgucker.healthdataviewer.util.AppLabels
 import de.achalmgucker.healthdataviewer.util.Formatters
 import de.achalmgucker.healthdataviewer.util.RouteSharing
 import kotlinx.coroutines.Dispatchers
@@ -48,8 +50,8 @@ private val START_COLOR = Color(0xFF43A047)
 private val END_COLOR = Color(0xFFE53935)
 
 /**
- * Bereich „Strecke“ der Detailansicht. Wird nur angezeigt, wenn eine Strecke vorliegt oder
- * Health Connect eine Zustimmung verlangt.
+ * Bereich „Strecke“ der Detailansicht. Wird angezeigt, wenn eine Strecke vorliegt, Health
+ * Connect eine Zustimmung verlangt oder bei einer Outdoor-Sportart die Strecke fehlt.
  */
 @Composable
 fun RouteSection(
@@ -59,7 +61,12 @@ fun RouteSection(
     onRequestRoute: () -> Unit,
 ) {
     when (route) {
-        RouteState.NoData -> Unit
+        RouteState.NoData -> if (ExerciseAnalysis.expectsRoute(session.exerciseType)) {
+            SectionCard(stringResource(R.string.route_title)) {
+                val source = AppLabels.label(LocalContext.current.packageManager, session.sourcePackage)
+                Text(stringResource(R.string.route_not_provided, source), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         RouteState.ConsentRequired -> SectionCard(stringResource(R.string.route_title)) {
             Text(stringResource(R.string.route_consent_text), style = MaterialTheme.typography.bodyMedium)
             if (consentDenied) {

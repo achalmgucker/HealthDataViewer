@@ -411,12 +411,53 @@ Die App hat keinen Internetzugriff, und der Datenschutztext sagt das zu. Zur Wah
 
 ---
 
+## 13. Fehlende GPS-Strecke bei Radtrainings
+
+### Angabe des Entwicklers
+
+> Problem: Bei Fahrradtraining werden keine GPS-Informationen gezeigt, obwohl sie in der OHealth App aufgezeichnet wurden.
+> Kannst Du das mit Hilfe meines Smartphones prüfen?
+> Ich kann es mit 'ADB über WLAN' verbinden, wenn Du mir Anweisungen gibst, wie ich diese Verbindung herstellen kann. Ich habe in den Entwickleroptionen bereits 'Debugging über WLAN' aktiviert.
+
+### Verbindung
+
+- Anleitung: In den Entwickleroptionen unter „Debugging über WLAN“ „Gerät über einen Kopplungscode koppeln“ wählen; Adresse und Code an `adb pair` übergeben.
+- Nach `adb pair` wurde das Gerät per mDNS (`adb mdns services`) gefunden und automatisch verbunden; eine separate Verbindungsadresse war nicht nötig.
+- Gerät: Motorola moto g42, Android 16.
+
+### Diagnose
+
+- Vorübergehend eingebaute Logzeile in `readRoute` (Art des `exerciseRouteResult`, Anzahl der Punkte, ohne Koordinaten).
+- Berechtigungen von HealthDataViewer: alle Leseberechtigungen erteilt, `READ_EXERCISE_ROUTES` nicht. Strecken sind damit nur nach Zustimmung pro Training lesbar.
+- Berechtigungen von OHealth (`com.heytap.health.international`, Version 5.1.16): Schreibrechte u. a. für Training, Puls, Distanz, Geschwindigkeit und Höhenmeter. **`WRITE_EXERCISE_ROUTE` wird nicht einmal angefordert.**
+- Log beim Öffnen eines Radtrainings: `Typ 8 (Radfahren), Quelle com.heytap.health.international, Ergebnis NoData`.
+
+**Ergebnis:** OHealth übergibt keine GPS-Strecken an Health Connect. Die App liest korrekt; in Health Connect gibt es keine Strecke. Abhilfe ist nur auf Seiten von OHealth möglich (Update, Anfrage beim OnePlus-Support, ggf. Export aus OHealth selbst).
+
+### Angabe des Entwicklers
+
+> Mach den Hinweis und entferne die Diagnosezeile
+
+### Umsetzung
+
+- Diagnosezeile wieder entfernt (nie committet).
+- `ExerciseAnalysis.expectsRoute`: Sportarten, bei denen üblicherweise eine Strecke aufgezeichnet wird (Laufen, Gehen, Wandern, Radfahren, Rudern, Freiwasserschwimmen, Ski, Snowboard, Golf). Indoor-Varianten wie Heimtrainer, Laufband und Crosstrainer gehören nicht dazu.
+- Fehlt bei diesen Sportarten die Strecke, zeigt der Bereich „Strecke“ den Hinweis „OHealth hat für dieses Training keine GPS-Strecke an Health Connect übergeben. In OHealth selbst kann sie trotzdem vorhanden sein.“ Der App-Name kommt aus der Quelle des Trainings.
+- Ein neuer Unit-Test (`expectsRoute_onlyForOutdoorSports`).
+
+### Test durch den Entwickler
+
+> Funktioniert, bitte committen.
+
+---
+
 ## Stand am Ende der Sitzung
 
 ### Git-Verlauf (Branch `master`)
 
 ```
-(dieser Commit) Kalender markiert nur Tage mit Training
+(dieser Commit) Hinweis bei Outdoor-Trainings ohne GPS-Strecke
+6a8a6fb Kalender markiert nur Tage mit Training
 b07e7e3 GPS-Strecke der Trainings mit GPX-Export
 1ae6e0f Wochen- und Monatssummen der Trainingszeit
 89d72d8 Trainingsdetails mit Pulsverlauf und Pulszonen
@@ -432,10 +473,11 @@ e9e5133 Initieler Prompt
 | Prüfung | Ergebnis |
 |---|---|
 | `assembleDebug` | erfolgreich |
-| `testDebugUnitTest` | 45 von 45 bestanden (DayRange 6, StatsAndBuckets 7, GapSplitter 5, AxisScale 6, CalendarMath 6, ExerciseAnalysis 9, Route 6) |
+| `testDebugUnitTest` | 46 von 46 bestanden (DayRange 6, StatsAndBuckets 7, GapSplitter 5, AxisScale 6, CalendarMath 6, ExerciseAnalysis 10, Route 6) |
 | `lintDebug` | keine Befunde zum Code; nur Hinweise auf neuere Versionen von AGP und Bibliotheken |
 | Gerätetest moto g84 (Android 17) | Start, Berechtigungen, Tagesansicht, Diagramm mit Lücken, Kalender mit Markierung: in Ordnung |
 | Gerätetest Training (OnePlus Watch 4 über OHealth) | Trainingsliste, Sportart, Quelle, Detailansicht mit Pulsverlauf und Pulszonen, Wochen- und Monatssummen, GPS-Strecke mit Freigabe und Export, Kalender mit Trainingstagen: in Ordnung |
+| Gerätetest moto g42 (Android 16, ADB über WLAN) | Diagnose fehlende Radstrecke; Hinweis bei Outdoor-Training ohne Strecke: in Ordnung |
 
 ### Offene Punkte und Empfehlungen
 
@@ -447,4 +489,5 @@ e9e5133 Initieler Prompt
 6. **Remote-Repository:** Bei Bedarf ein Remote einrichten (z. B. GitHub) und pushen.
 7. **JDK für Gradle:** Das JBR in `Android Studio` reparieren oder Gradle dauerhaft auf ein JDK festlegen (z. B. `org.gradle.java.installations.paths` in der eigenen `gradle.properties` unter `%USERPROFILE%\.gradle`).
 8. **Training erweitern:** Runden und Abschnitte.
-9. **Release:** Für eine Veröffentlichung im Play Store sind eine Signatur, gegebenenfalls Minifizierung und die Health-Connect-Deklaration in der Play Console nötig.
+9. **GPS-Strecken aus OHealth:** OHealth 5.1.16 gibt keine Strecken an Health Connect weiter (fehlende Berechtigung `WRITE_EXERCISE_ROUTE`). Nach OHealth-Updates erneut prüfen.
+10. **Release:** Für eine Veröffentlichung im Play Store sind eine Signatur, gegebenenfalls Minifizierung und die Health-Connect-Deklaration in der Play Console nötig.
