@@ -65,6 +65,22 @@ Ein frischer Emulator hat keine Gesundheitsdaten. Möglichkeiten:
 
 Für Herzfrequenz mehrere Samples bzw. mehrere Gewichts- oder Blutdruckmessungen am selben Tag anlegen, damit das Diagramm erscheint.
 
+## Versionen
+
+### 1.1
+
+- Trainingseinheiten aus Health Connect: Karte mit Sportart, Uhrzeit, Dauer und Quell-App
+- Detailansicht pro Training: Distanz, Tempo bzw. Geschwindigkeit, Kalorien, Schritte, Pulsverlauf und Pulszonen (mit selbst eingegebenem Maximalpuls)
+- Wochen- und Monatssummen der Trainingszeit
+- GPS-Strecke ohne Kartenhintergrund mit Höhenprofil; Export als GPX an andere Apps
+- Hinweis, wenn bei einem Outdoor-Training die Quell-App keine Strecke übergeben hat
+- Kalender markiert Tage mit Training
+
+### 1.0
+
+- Tagesansicht für Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Distanz, aktive Kalorien und Schlaf
+- Kalender zur Datumsauswahl
+
 ## Datenschutz
 
 Die App liest nur, schreibt nichts, speichert keine Gesundheitsdaten und hat keine Internetberechtigung. Die von Health Connect geforderte Datenschutzerklärung (`PermissionsRationaleActivity`) ist über den Berechtigungsdialog sowie über das Info-Symbol in der App erreichbar.

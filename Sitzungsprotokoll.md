@@ -451,12 +451,33 @@ Die App hat keinen Internetzugriff, und der Datenschutztext sagt das zu. Zur Wah
 
 ---
 
+## 14. Version 1.1
+
+### Angabe des Entwicklers
+
+> Wir sollten die Version erhöhen, da so viele neue Funktionen hinzugekommen sind.
+
+### Umsetzung
+
+- `versionCode` 1 → 2, `versionName` „1.0“ → „1.1“. Gewählt wurde eine kleine Versionsstufe, weil nur Funktionen hinzugekommen sind und nichts Bestehendes geändert wurde.
+- README: neuer Abschnitt „Versionen“ mit den Änderungen von 1.1 und dem Umfang von 1.0.
+- Auf dem moto g42 installiert; Android meldet `versionName=1.1`, `versionCode=2`.
+
+### Angabe des Entwicklers
+
+> Ja, bitte committen und Tag v1.1 setzen.
+
+Ergebnis: Commit „Version 1.1“ mit dem annotierten Tag `v1.1`.
+
+---
+
 ## Stand am Ende der Sitzung
 
 ### Git-Verlauf (Branch `master`)
 
 ```
-(dieser Commit) Hinweis bei Outdoor-Trainings ohne GPS-Strecke
+(dieser Commit, Tag v1.1) Version 1.1
+5f311bb Hinweis bei Outdoor-Trainings ohne GPS-Strecke
 6a8a6fb Kalender markiert nur Tage mit Training
 b07e7e3 GPS-Strecke der Trainings mit GPX-Export
 1ae6e0f Wochen- und Monatssummen der Trainingszeit
