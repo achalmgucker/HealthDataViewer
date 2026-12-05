@@ -76,6 +76,34 @@
     <string name="sleep_session">%1$s – %2$s (%3$s)</string>
     <string name="exercise_total">Trainingszeit: %1$s</string>
     <string name="exercise_source">Quelle: %1$s</string>
+    <string name="exercise_show_details">Details anzeigen</string>
+
+    <!-- Trainingsdetails -->
+    <string name="exercise_when">%1$s, %2$s – %3$s</string>
+    <string name="exercise_detail_error">Die Trainingsdaten konnten nicht geladen werden: %1$s</string>
+    <string name="exercise_summary">Übersicht</string>
+    <string name="exercise_duration">Dauer</string>
+    <string name="exercise_pace">Tempo</string>
+    <string name="exercise_speed">Geschwindigkeit</string>
+    <string name="pace_value">%1$s min/km</string>
+    <string name="speed_value">%1$s km/h</string>
+    <string name="exercise_hr_value">Ø %1$s · Max %2$s bpm</string>
+    <string name="exercise_heart_rate_course">Pulsverlauf</string>
+    <string name="exercise_minutes_since_start">x-Achse: Minuten seit Beginn</string>
+    <string name="exercise_no_heart_rate">Keine Pulswerte während des Trainings.</string>
+    <string name="exercise_zones">Pulszonen</string>
+    <string name="zones_need_max_hr">Für die Pulszonen wird dein Maximalpuls benötigt. Health Connect stellt ihn nicht bereit.</string>
+    <string name="zones_enter_max_hr">Maximalpuls eingeben</string>
+    <string name="zones_based_on">Bezogen auf einen Maximalpuls von %1$d bpm</string>
+    <string name="zone_label">Zone %1$d · %2$d–%3$d bpm</string>
+    <string name="zone_below">Unter %1$d bpm</string>
+    <string name="change">Ändern</string>
+    <string name="remove">Entfernen</string>
+    <string name="max_hr_title">Maximalpuls</string>
+    <string name="max_hr_text">Faustformel: 220 minus Lebensalter. Ein in einem Belastungstest gemessener Wert ist genauer. Der Wert wird nur auf diesem Gerät gespeichert.</string>
+    <string name="max_hr_label">Maximalpuls (bpm)</string>
+    <string name="max_hr_range">Erlaubt: %1$d–%2$d</string>
+    <string name="duration_m" tools:ignore="PluralsCandidate">%1$d Min.</string>
     <string name="duration_hm" tools:ignore="PluralsCandidate">%1$d Std. %2$d Min.</string>
 
     <!-- Sportarten -->
@@ -116,6 +144,6 @@
 
     <!-- Datenschutz -->
     <string name="rationale_title">Datenschutz &amp; Berechtigungen</string>
-    <string name="rationale_text">HealthDataViewer liest Gesundheitsdaten aus Health Connect ausschließlich, um sie auf diesem Gerät anzuzeigen.\n\n• Es werden nur Leseberechtigungen angefragt; die App schreibt keine Daten.\n• Es werden keine Gesundheitsdaten gespeichert, an Server übertragen oder mit Dritten geteilt.\n• Die App hat keinen Internetzugriff.\n\nGelesen werden: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Distanz, aktive Kalorien, Schlaf und Trainingseinheiten. Die Berechtigung „Vergangene Daten lesen“ ermöglicht die Anzeige von Tagen, die länger als 30 Tage zurückliegen.\n\nDu kannst die Berechtigungen jederzeit in den Health-Connect-Einstellungen widerrufen.</string>
+    <string name="rationale_text">HealthDataViewer liest Gesundheitsdaten aus Health Connect ausschließlich, um sie auf diesem Gerät anzuzeigen.\n\n• Es werden nur Leseberechtigungen angefragt; die App schreibt keine Daten.\n• Es werden keine Gesundheitsdaten gespeichert, an Server übertragen oder mit Dritten geteilt. Nur ein selbst eingegebener Maximalpuls für die Pulszonen wird auf diesem Gerät gespeichert.\n• Die App hat keinen Internetzugriff.\n\nGelesen werden: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Distanz, aktive Kalorien, Schlaf und Trainingseinheiten. Die Berechtigung „Vergangene Daten lesen“ ermöglicht die Anzeige von Tagen, die länger als 30 Tage zurückliegen.\n\nDu kannst die Berechtigungen jederzeit in den Health-Connect-Einstellungen widerrufen.</string>
     <string name="close">Schließen</string>
 </resources>

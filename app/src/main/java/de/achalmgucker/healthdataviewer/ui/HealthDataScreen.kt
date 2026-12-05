@@ -37,8 +37,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.achalmgucker.healthdataviewer.R
 import de.achalmgucker.healthdataviewer.data.Availability
 import de.achalmgucker.healthdataviewer.data.DayRange
+import de.achalmgucker.healthdataviewer.data.ExerciseInterval
 import de.achalmgucker.healthdataviewer.data.HealthMetric
 import de.achalmgucker.healthdataviewer.ui.components.DateSelectorRow
+import de.achalmgucker.healthdataviewer.ui.components.ExerciseDetailDialog
 import de.achalmgucker.healthdataviewer.ui.components.HealthCalendarDialog
 import de.achalmgucker.healthdataviewer.ui.components.HealthTopBar
 import de.achalmgucker.healthdataviewer.ui.components.MetricCard
@@ -54,6 +56,8 @@ fun HealthDataScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val calendar by viewModel.calendar.collectAsStateWithLifecycle()
+    val exerciseDetail by viewModel.exerciseDetail.collectAsStateWithLifecycle()
+    val maxHeartRate by viewModel.maxHeartRate.collectAsStateWithLifecycle()
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var autoRequested by rememberSaveable { mutableStateOf(false) }
 
@@ -102,9 +106,19 @@ fun HealthDataScreen(
                     onRequestPermissions = requestPermissions,
                     onOpenPlayStore = onOpenPlayStore,
                     onOpenHealthConnect = onOpenHealthConnect,
+                    onExerciseClick = viewModel::openExercise,
                 )
             }
         }
+    }
+
+    exerciseDetail?.let { detail ->
+        ExerciseDetailDialog(
+            state = detail,
+            maxHeartRate = maxHeartRate,
+            onSetMaxHeartRate = viewModel::setMaxHeartRate,
+            onDismiss = viewModel::closeExercise,
+        )
     }
 
     if (showDatePicker) {
@@ -125,6 +139,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.content(
     onRequestPermissions: () -> Unit,
     onOpenPlayStore: () -> Unit,
     onOpenHealthConnect: () -> Unit,
+    onExerciseClick: (ExerciseInterval) -> Unit,
 ) {
     when (state.availability) {
         null -> item { LoadingItem() }
@@ -141,7 +156,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.content(
             InfoCard(title = stringRes(R.string.hc_unavailable_title), text = stringRes(R.string.hc_unavailable_text))
         }
 
-        Availability.AVAILABLE -> availableContent(state, onRetry, onRequestPermissions, onOpenHealthConnect)
+        Availability.AVAILABLE -> availableContent(state, onRetry, onRequestPermissions, onOpenHealthConnect, onExerciseClick)
     }
 }
 
@@ -150,6 +165,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.availableContent(
     onRetry: () -> Unit,
     onRequestPermissions: () -> Unit,
     onOpenHealthConnect: () -> Unit,
+    onExerciseClick: (ExerciseInterval) -> Unit,
 ) {
     if (!state.permissionsChecked) {
         item { LoadingItem() }
@@ -207,7 +223,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.availableContent(
     }
 
     val day = DayRange.of(state.date)
-    items(state.data, key = { it.metric.name }) { data -> MetricCard(data, day) }
+    items(state.data, key = { it.metric.name }) { data ->
+        MetricCard(data, day, onExerciseClick = onExerciseClick)
+    }
 
     if (state.error == null && !state.isLoading && state.data.isEmpty()) {
         item {

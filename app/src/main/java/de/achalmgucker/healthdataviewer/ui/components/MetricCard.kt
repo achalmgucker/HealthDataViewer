@@ -1,6 +1,7 @@
 package de.achalmgucker.healthdataviewer.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +47,12 @@ import java.time.ZoneId
 
 /** Karte mit den Daten eines Datentyps für den gewählten Tag. */
 @Composable
-fun MetricCard(data: MetricData, day: DayRange, modifier: Modifier = Modifier) {
+fun MetricCard(
+    data: MetricData,
+    day: DayRange,
+    modifier: Modifier = Modifier,
+    onExerciseClick: (ExerciseInterval) -> Unit = {},
+) {
     Card(modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(data.metric.labelRes), style = MaterialTheme.typography.titleMedium)
@@ -51,7 +60,7 @@ fun MetricCard(data: MetricData, day: DayRange, modifier: Modifier = Modifier) {
                 is MetricData.Samples -> SamplesContent(data, day)
                 is MetricData.Cumulative -> CumulativeContent(data, day)
                 is MetricData.Sleep -> SleepContent(data, day)
-                is MetricData.Exercise -> ExerciseContent(data, day)
+                is MetricData.Exercise -> ExerciseContent(data, day, onExerciseClick)
             }
         }
     }
@@ -148,28 +157,41 @@ private fun SleepContent(data: MetricData.Sleep, day: DayRange) {
 }
 
 @Composable
-private fun ExerciseContent(data: MetricData.Exercise, day: DayRange) {
+private fun ExerciseContent(data: MetricData.Exercise, day: DayRange, onClick: (ExerciseInterval) -> Unit) {
     val packageManager = LocalContext.current.packageManager
     Text(
         stringResource(R.string.exercise_total, durationText(data.total)),
         style = MaterialTheme.typography.headlineSmall,
     )
     data.sessions.forEach { session ->
-        Column(Modifier.padding(top = 4.dp)) {
-            Text(exerciseName(session), style = MaterialTheme.typography.titleSmall)
-            Text(
-                stringResource(
-                    R.string.sleep_session,
-                    Formatters.time(session.start, day.zone),
-                    Formatters.timeOnDay(session.end, day.date, day.zone),
-                    durationText(session.duration),
-                ),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text(
-                stringResource(R.string.exercise_source, AppLabels.label(packageManager, session.sourcePackage)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClickLabel = stringResource(R.string.exercise_show_details)) { onClick(session) }
+                .padding(vertical = 4.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(exerciseName(session), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringResource(
+                        R.string.sleep_session,
+                        Formatters.time(session.start, day.zone),
+                        Formatters.timeOnDay(session.end, day.date, day.zone),
+                        durationText(session.duration),
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    stringResource(R.string.exercise_source, AppLabels.label(packageManager, session.sourcePackage)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -177,16 +199,17 @@ private fun ExerciseContent(data: MetricData.Exercise, day: DayRange) {
 
 /** Sportart, bei vorhandenem Titel ergänzt um diesen, z. B. „Laufen – Abendrunde“. */
 @Composable
-private fun exerciseName(session: ExerciseInterval): String {
+internal fun exerciseName(session: ExerciseInterval): String {
     val type = ExerciseTypes.labelRes(session.exerciseType)?.let { stringResource(it) }
         ?: stringResource(R.string.exercise_unknown, session.exerciseType)
     return if (session.title != null && session.title != type) "$type – ${session.title}" else type
 }
 
+/** Dauer als „1 Std. 5 Min.“ bzw. unter einer Stunde als „46 Min.“. */
 @Composable
-private fun durationText(duration: Duration): String {
+internal fun durationText(duration: Duration): String {
     val (h, m) = Formatters.hoursAndMinutes(duration)
-    return stringResource(R.string.duration_hm, h, m)
+    return if (h == 0) stringResource(R.string.duration_m, m) else stringResource(R.string.duration_hm, h, m)
 }
 
 @Composable

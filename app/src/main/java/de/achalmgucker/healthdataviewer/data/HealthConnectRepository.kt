@@ -5,6 +5,11 @@ import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.request.AggregateRequest
+import androidx.health.connect.client.time.TimeRangeFilter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -70,6 +75,43 @@ class HealthConnectRepository(private val context: Context) {
     }
 
     /**
+     * Liest die Daten für die Detailansicht eines Trainings: Pulswerte sowie Distanz, aktive
+     * Kalorien und Schritte im Zeitraum des Trainings. Health Connect führt dabei Daten mehrerer
+     * Quellen (z. B. Uhr und Handy) nach der eingestellten Priorität zusammen. Datentypen ohne
+     * Berechtigung werden übersprungen und in [ExerciseDetails.missingMetrics] gemeldet.
+     */
+    suspend fun readExerciseDetails(
+        session: ExerciseInterval,
+        granted: Set<HealthMetric>,
+    ): ExerciseDetails = coroutineScope {
+        val heartRate = async {
+            if (HealthMetric.HEART_RATE in granted) {
+                MetricReaders.heartRateSamples(client, session.start, session.end)
+            } else {
+                emptyList()
+            }
+        }
+        val metrics = buildSet {
+            if (HealthMetric.DISTANCE in granted) add(DistanceRecord.DISTANCE_TOTAL)
+            if (HealthMetric.ACTIVE_CALORIES in granted) add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
+            if (HealthMetric.STEPS in granted) add(StepsRecord.COUNT_TOTAL)
+        }
+        val aggregates = async {
+            if (metrics.isEmpty()) null
+            else client.aggregate(AggregateRequest(metrics, TimeRangeFilter.between(session.start, session.end)))
+        }
+        val result = aggregates.await()
+        ExerciseDetails(
+            session = session,
+            heartRate = heartRate.await(),
+            distanceKm = result?.get(DistanceRecord.DISTANCE_TOTAL)?.inKilometers,
+            activeKcal = result?.get(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)?.inKilocalories,
+            steps = result?.get(StepsRecord.COUNT_TOTAL),
+            missingMetrics = DETAIL_METRICS - granted,
+        )
+    }
+
+    /**
      * Alle Tage des Monats, an denen für mindestens einen der übergebenen Datentypen Daten
      * vorliegen. Fehler einzelner Datentypen werden protokolliert und übersprungen, damit der
      * Kalender trotzdem die übrigen Markierungen zeigt.
@@ -100,6 +142,11 @@ class HealthConnectRepository(private val context: Context) {
         const val PROVIDER_PACKAGE = "com.google.android.apps.healthdata"
 
         const val HISTORY_PERMISSION = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
+
+        /** Datentypen, die in der Detailansicht eines Trainings ausgewertet werden. */
+        private val DETAIL_METRICS = setOf(
+            HealthMetric.HEART_RATE, HealthMetric.DISTANCE, HealthMetric.ACTIVE_CALORIES, HealthMetric.STEPS,
+        )
 
         /** Alle Leseberechtigungen der unterstützten Datentypen. */
         val metricPermissions: Set<String> get() = HealthMetric.entries.map { it.readPermission }.toSet()

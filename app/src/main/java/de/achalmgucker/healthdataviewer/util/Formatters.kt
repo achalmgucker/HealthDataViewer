@@ -43,6 +43,12 @@ object Formatters {
         return "$weekday, $formatted"
     }
 
+    /** Dauer als Minuten und Sekunden, z. B. „5:23“ (für das Tempo pro Kilometer). */
+    fun minutesSeconds(duration: Duration): String {
+        val seconds = duration.seconds
+        return "%d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60)
+    }
+
     /** Zerlegt eine Dauer in Stunden und Minuten (gerundet auf volle Minuten). */
     fun hoursAndMinutes(duration: Duration): Pair<Int, Int> {
         val minutes = (duration.seconds + 30) / 60

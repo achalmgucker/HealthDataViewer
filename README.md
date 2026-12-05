@@ -8,6 +8,7 @@ Android-App, die die Gesundheitsdaten eines gewählten Tages aus **Health Connec
 - Schritte, Distanz und Kalorien zeigen die Tagessumme und den Verlauf pro Stunde.
 - Schlaf wird dem Tag zugeordnet, an dem die Schlafsitzung endet.
 - Trainingseinheiten werden dem Tag zugeordnet, an dem sie beginnen. Pro Training werden Sportart, Uhrzeit, Dauer und der Name der Quell-App (z. B. „OHealth“) angezeigt.
+- Ein Tipp auf ein Training öffnet die Detailansicht: Dauer, Distanz, Tempo (Laufen, Gehen, Wandern) bzw. Geschwindigkeit, aktive Kalorien, Schritte, Puls (Ø/Max), Pulsverlauf und Zeit in den Pulszonen 1–5. Für die Pulszonen gibt man einmal den Maximalpuls ein; er wird nur auf dem Gerät gespeichert.
 
 ## Voraussetzungen
 
@@ -33,7 +34,7 @@ Paketstruktur unter `app/src/main/java/de/achalmgucker/healthdataviewer/`:
 - `ui/` – Activities, ViewModel, Hauptbildschirm
 - `ui/components/` – Karten, selbst gezeichnetes Liniendiagramm (Compose `Canvas`), Datumsleiste und Datumsdialog
 - `ui/theme/` – Theme
-- `util/` – Achsenskalierung, Formatierung
+- `util/` – Achsenskalierung, Formatierung, App-Namen der Datenquellen
 
 ### Weiteren Datentyp ergänzen
 

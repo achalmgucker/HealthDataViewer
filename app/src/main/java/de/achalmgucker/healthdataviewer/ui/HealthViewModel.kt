@@ -6,6 +6,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import de.achalmgucker.healthdataviewer.data.Availability
 import de.achalmgucker.healthdataviewer.data.DayRange
+import de.achalmgucker.healthdataviewer.data.ExerciseDetails
+import de.achalmgucker.healthdataviewer.data.ExerciseInterval
+import de.achalmgucker.healthdataviewer.data.SettingsRepository
 import de.achalmgucker.healthdataviewer.data.HealthConnectRepository
 import de.achalmgucker.healthdataviewer.data.HealthMetric
 import de.achalmgucker.healthdataviewer.data.MetricData
@@ -52,6 +55,14 @@ data class CalendarState(
     fun isKnown(month: YearMonth) = month in daysWithData || month in loadingMonths
 }
 
+/** Zustand der Detailansicht eines Trainings. */
+data class ExerciseDetailState(
+    val session: ExerciseInterval,
+    val isLoading: Boolean = true,
+    val details: ExerciseDetails? = null,
+    val error: String? = null,
+)
+
 class HealthViewModel(
     application: Application,
     private val savedStateHandle: SavedStateHandle,
@@ -68,7 +79,20 @@ class HealthViewModel(
     private val _calendar = MutableStateFlow(CalendarState())
     val calendar: StateFlow<CalendarState> = _calendar.asStateFlow()
 
+    private val settings = SettingsRepository(application)
+
+    private val _exerciseDetail = MutableStateFlow<ExerciseDetailState?>(null)
+
+    /** Geöffnete Detailansicht eines Trainings oder `null`. */
+    val exerciseDetail: StateFlow<ExerciseDetailState?> = _exerciseDetail.asStateFlow()
+
+    private val _maxHeartRate = MutableStateFlow(settings.maxHeartRate())
+
+    /** Selbst eingegebener Maximalpuls für die Pulszonen oder `null`. */
+    val maxHeartRate: StateFlow<Int?> = _maxHeartRate.asStateFlow()
+
     private var loadJob: Job? = null
+    private var detailJob: Job? = null
     private val monthJobs = mutableMapOf<YearMonth, Job>()
 
     /** Alle Berechtigungen, die beim Anfragen an Health Connect übergeben werden. */
@@ -125,6 +149,34 @@ class HealthViewModel(
             }
             monthJobs.remove(month)
         }
+    }
+
+    /** Öffnet die Detailansicht eines Trainings und lädt die zugehörigen Messwerte. */
+    fun openExercise(session: ExerciseInterval) {
+        detailJob?.cancel()
+        _exerciseDetail.value = ExerciseDetailState(session)
+        detailJob = viewModelScope.launch {
+            try {
+                val details = repository.readExerciseDetails(session, _state.value.grantedMetrics)
+                _exerciseDetail.update { it?.copy(isLoading = false, details = details) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _exerciseDetail.update {
+                    it?.copy(isLoading = false, error = e.localizedMessage ?: e.javaClass.simpleName)
+                }
+            }
+        }
+    }
+
+    fun closeExercise() {
+        detailJob?.cancel()
+        _exerciseDetail.value = null
+    }
+
+    fun setMaxHeartRate(value: Int?) {
+        settings.setMaxHeartRate(value)
+        _maxHeartRate.value = value
     }
 
     private fun invalidateCalendar() {

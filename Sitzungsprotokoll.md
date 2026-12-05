@@ -320,11 +320,39 @@ Ergebnis: OHealth gibt die Trainings der OnePlus Watch 4 an Health Connect weite
 
 ---
 
+## 9. Trainingseinheiten (Schritt 2: Detailansicht)
+
+### Umsetzung
+
+- **Detailansicht:** Ein Tipp auf ein Training öffnet eine Vollbildansicht (`ExerciseDetailDialog.kt`) mit Datum, Uhrzeit, Quelle und drei Bereichen:
+  - **Übersicht:** Dauer, Distanz, Tempo in min/km (Laufen, Gehen, Wandern) bzw. Geschwindigkeit in km/h (alle anderen Sportarten), aktive Kalorien, Schritte, Puls Ø/Max
+  - **Pulsverlauf:** Diagramm, x-Achse in Minuten seit Beginn
+  - **Pulszonen:** Zeit in den Zonen 1–5 (50/60/70/80/90 % des Maximalpulses) als Balken
+- **Daten:** `HealthConnectRepository.readExerciseDetails` liest die Pulswerte im Zeitraum des Trainings. Distanz, Kalorien und Schritte kommen aus einem gemeinsamen Aggregat; Health Connect führt dabei Uhr und Handy nach der eingestellten Priorität zusammen. Datentypen ohne Berechtigung werden übersprungen und genannt.
+- **Maximalpuls:** Health Connect stellt weder Maximalpuls noch Alter bereit. Der Wert wird einmal eingegeben (100–230 bpm), über `SettingsRepository` nur auf dem Gerät gespeichert und lässt sich ändern oder entfernen. Der Datenschutztext erwähnt das.
+- **Auswertungslogik:** `ExerciseAnalysis.kt` (Zonen, Zeit in Zonen, Tempo, Geschwindigkeit, Achsenbeschriftung) ohne Abhängigkeit von Health Connect. Jeder Pulswert gilt bis zum nächsten; Abstände über 2 Minuten zählen als Messlücke. Dazu 7 Unit-Tests in `ExerciseAnalysisTest.kt`.
+- **Kleinigkeiten:** Dauern unter einer Stunde erscheinen als „46 Min.“ statt „0 Std. 46 Min.“ (betrifft auch Schlaf).
+
+### Probleme und Lösungen
+
+- Gradle startete seinen Hintergrundprozess mit der Java-Laufzeit der VS-Code-Java-Erweiterung, der `jlink` fehlt. Der Build schlug deshalb fehl. Lösung: Gradle-Prozesse beenden und auf das JBR aus `Android Studio1` festlegen:
+  `-Dorg.gradle.java.installations.auto-detect=false "-Dorg.gradle.java.installations.paths=C:/Program Files/Android/Android Studio1/jbr"`
+- Lint-Hinweis `PluralsCandidate` bei „%1$d Min.“: Die abgekürzte Einheit braucht keine Pluralform, der Hinweis ist unterdrückt.
+
+### Test durch den Entwickler
+
+> Ich habe auf dem Handy getestet, es funktioniert alles einwandfrei. Führe den Commit durch.
+
+---
+
 ## Stand am Ende der Sitzung
 
 ### Git-Verlauf (Branch `master`)
 
 ```
+(dieser Commit) Trainingsdetails mit Pulsverlauf und Pulszonen
+601fd87 Trainingseinheiten aus Health Connect anzeigen
+93e463f Sitzungsprotokoll ergänzt
 2fad646 Kalender markiert Tage mit Gesundheitsdaten
 15786ad Android-App HealthDataViewer erstellt
 e9e5133 Initieler Prompt
@@ -335,9 +363,10 @@ e9e5133 Initieler Prompt
 | Prüfung | Ergebnis |
 |---|---|
 | `assembleDebug` | erfolgreich |
-| `testDebugUnitTest` | 30 von 30 bestanden (DayRange 6, StatsAndBuckets 7, GapSplitter 5, AxisScale 6, CalendarMath 6) |
-| `lintDebug` | keine Befunde |
+| `testDebugUnitTest` | 37 von 37 bestanden (DayRange 6, StatsAndBuckets 7, GapSplitter 5, AxisScale 6, CalendarMath 6, ExerciseAnalysis 7) |
+| `lintDebug` | keine Befunde zum Code; nur Hinweise auf neuere Versionen von AGP und Bibliotheken |
 | Gerätetest moto g84 (Android 17) | Start, Berechtigungen, Tagesansicht, Diagramm mit Lücken, Kalender mit Markierung: in Ordnung |
+| Gerätetest Training (OnePlus Watch 4 über OHealth) | Trainingsliste, Sportart, Quelle, Detailansicht mit Pulsverlauf und Pulszonen: in Ordnung |
 
 ### Offene Punkte und Empfehlungen
 
@@ -347,4 +376,6 @@ e9e5133 Initieler Prompt
 4. **Schmale Displays:** Prüfen, ob Datumszeile und Kalender auf sehr kleinen Bildschirmen und mit großer Schrift gut aussehen.
 5. **Datei `gradle-daemon-jvm.properties`:** entscheiden, ob sie im Repository bleiben soll.
 6. **Remote-Repository:** Bei Bedarf ein Remote einrichten (z. B. GitHub) und pushen.
-7. **Release:** Für eine Veröffentlichung im Play Store sind eine Signatur, gegebenenfalls Minifizierung und die Health-Connect-Deklaration in der Play Console nötig.
+7. **JDK für Gradle:** Das JBR in `Android Studio` reparieren oder Gradle dauerhaft auf ein JDK festlegen (z. B. `org.gradle.java.installations.paths` in der eigenen `gradle.properties` unter `%USERPROFILE%\.gradle`).
+8. **Training erweitern:** GPS-Strecke (`READ_EXERCISE_ROUTES`), Runden und Abschnitte sowie Wochen- und Monatssummen der Trainingszeit.
+9. **Release:** Für eine Veröffentlichung im Play Store sind eine Signatur, gegebenenfalls Minifizierung und die Health-Connect-Deklaration in der Play Console nötig.

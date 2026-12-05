@@ -69,13 +69,17 @@ internal object MetricReaders {
 
     /** Herzfrequenz: Jeder Record enthält eine Reihe von Samples, die einzeln dargestellt werden. */
     val heartRate = MetricReader { client, metric, day ->
-        val points = readAll(client, HeartRateRecord::class, day.filter())
-            .flatMap { it.samples }
-            .filter { it.time in day }
-            .map { DataPoint(it.time, it.beatsPerMinute.toDouble()) }
-            .sortedBy { it.time }
-        MetricData.Samples(metric, listOf(Series(points)))
+        MetricData.Samples(metric, listOf(Series(heartRateSamples(client, day.start, day.end))))
     }
+
+    /** Alle Pulswerte im Zeitraum [start, end), zeitlich sortiert. */
+    suspend fun heartRateSamples(client: HealthConnectClient, start: Instant, end: Instant): List<DataPoint> =
+        readAll(client, HeartRateRecord::class, TimeRangeFilter.between(start, end))
+            .flatMap { it.samples }
+            .filter { !it.time.isBefore(start) && it.time.isBefore(end) }
+            .map { DataPoint(it.time, it.beatsPerMinute.toDouble()) }
+            .distinct()
+            .sortedBy { it.time }
 
     /** Blutdruck: zwei Reihen (systolisch, diastolisch) mit gemeinsamen Zeitpunkten. */
     val bloodPressure = MetricReader { client, metric, day ->
