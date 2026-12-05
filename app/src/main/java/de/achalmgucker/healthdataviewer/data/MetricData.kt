@@ -3,6 +3,7 @@ package de.achalmgucker.healthdataviewer.data
 import androidx.annotation.StringRes
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 
 /** Ein einzelner Messwert zu einem Zeitpunkt. */
 data class DataPoint(val time: Instant, val value: Double)
@@ -51,6 +52,14 @@ data class ExerciseInterval(
     val duration: Duration get() = Duration.between(start, end)
 }
 
+/** Trainingssumme eines Zeitraums von [from] bis [to] (Kalendertage, jeweils inklusive). */
+data class ExerciseSummary(
+    val from: LocalDate,
+    val to: LocalDate,
+    val count: Int,
+    val total: Duration,
+)
+
 /** Die für einen Tag gelesenen Daten eines Datentyps. */
 sealed interface MetricData {
     val metric: HealthMetric
@@ -81,10 +90,15 @@ sealed interface MetricData {
         val total: Duration get() = sessions.fold(Duration.ZERO) { acc, s -> acc + s.duration }
     }
 
-    /** Trainingseinheiten, die an diesem Tag beginnen. */
+    /**
+     * Trainingseinheiten, die an diesem Tag beginnen, sowie die Summen der Woche und des
+     * Monats, in denen der Tag liegt.
+     */
     data class Exercise(
         override val metric: HealthMetric,
         val sessions: List<ExerciseInterval>,
+        val week: ExerciseSummary,
+        val month: ExerciseSummary,
     ) : MetricData {
         val total: Duration get() = sessions.fold(Duration.ZERO) { acc, s -> acc + s.duration }
     }
@@ -95,5 +109,5 @@ fun MetricData.hasData(): Boolean = when (this) {
     is MetricData.Samples -> series.any { it.points.isNotEmpty() }
     is MetricData.Cumulative -> total > 0.0
     is MetricData.Sleep -> sessions.isNotEmpty()
-    is MetricData.Exercise -> sessions.isNotEmpty()
+    is MetricData.Exercise -> sessions.isNotEmpty() || week.count > 0 || month.count > 0
 }

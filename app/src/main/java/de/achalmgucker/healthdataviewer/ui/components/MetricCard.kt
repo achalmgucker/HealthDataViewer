@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +32,7 @@ import de.achalmgucker.healthdataviewer.R
 import de.achalmgucker.healthdataviewer.data.DataPoint
 import de.achalmgucker.healthdataviewer.data.DayRange
 import de.achalmgucker.healthdataviewer.data.ExerciseInterval
+import de.achalmgucker.healthdataviewer.data.ExerciseSummary
 import de.achalmgucker.healthdataviewer.data.ExerciseTypes
 import de.achalmgucker.healthdataviewer.data.GapSplitter
 import de.achalmgucker.healthdataviewer.data.HealthMetric
@@ -159,10 +161,14 @@ private fun SleepContent(data: MetricData.Sleep, day: DayRange) {
 @Composable
 private fun ExerciseContent(data: MetricData.Exercise, day: DayRange, onClick: (ExerciseInterval) -> Unit) {
     val packageManager = LocalContext.current.packageManager
-    Text(
-        stringResource(R.string.exercise_total, durationText(data.total)),
-        style = MaterialTheme.typography.headlineSmall,
-    )
+    if (data.sessions.isEmpty()) {
+        Text(stringResource(R.string.exercise_none_today), style = MaterialTheme.typography.bodyLarge)
+    } else {
+        Text(
+            stringResource(R.string.exercise_total, durationText(data.total)),
+            style = MaterialTheme.typography.headlineSmall,
+        )
+    }
     data.sessions.forEach { session ->
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -194,6 +200,32 @@ private fun ExerciseContent(data: MetricData.Exercise, day: DayRange, onClick: (
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+    SummaryLine(
+        stringResource(R.string.exercise_week, Formatters.dayMonth(data.week.from), Formatters.dayMonth(data.week.to)),
+        data.week,
+    )
+    SummaryLine(Formatters.monthYear(data.month.from), data.month)
+}
+
+/** Eine Zeile „Zeitraum … Trainingszeit · Anzahl“. */
+@Composable
+private fun SummaryLine(label: String, summary: ExerciseSummary) {
+    Row(Modifier.fillMaxWidth()) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(
+            if (summary.count == 0) {
+                stringResource(R.string.exercise_none)
+            } else {
+                stringResource(
+                    R.string.exercise_summary_value,
+                    durationText(summary.total),
+                    pluralStringResource(R.plurals.exercise_count, summary.count, summary.count),
+                )
+            },
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
@@ -297,6 +329,12 @@ private fun SingleValueAndSleepPreview() {
                             title = null,
                             sourcePackage = "com.example.watch",
                         )
+                    ),
+                    week = ExerciseSummary(
+                        LocalDate.of(2026, 11, 9), LocalDate.of(2026, 11, 15), 3, Duration.ofMinutes(142),
+                    ),
+                    month = ExerciseSummary(
+                        LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), 9, Duration.ofMinutes(431),
                     ),
                 ),
                 previewDay,

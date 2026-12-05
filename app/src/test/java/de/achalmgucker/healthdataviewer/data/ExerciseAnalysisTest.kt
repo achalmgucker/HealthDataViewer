@@ -6,8 +6,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 class ExerciseAnalysisTest {
 
@@ -75,5 +78,50 @@ class ExerciseAnalysisTest {
         assertEquals(listOf(0L, 1, 2, 3, 4), ExerciseAnalysis.axisMinutes(Duration.ofMinutes(4)))
         assertEquals(listOf(0L, 30, 60, 90, 120, 150), ExerciseAnalysis.axisMinutes(Duration.ofMinutes(170)))
         assertEquals(listOf(0L), ExerciseAnalysis.axisMinutes(Duration.ofSeconds(30)))
+    }
+
+    @Test
+    fun weekOf_respectsFirstDayOfWeek() {
+        val saturday = LocalDate.of(2026, 12, 5)
+        assertEquals(
+            LocalDate.of(2026, 11, 30) to LocalDate.of(2026, 12, 6),
+            ExerciseAnalysis.weekOf(saturday, DayOfWeek.MONDAY),
+        )
+        assertEquals(
+            LocalDate.of(2026, 11, 29) to LocalDate.of(2026, 12, 5),
+            ExerciseAnalysis.weekOf(saturday, DayOfWeek.SUNDAY),
+        )
+        // Der erste Wochentag selbst beginnt die Woche.
+        val monday = LocalDate.of(2026, 11, 30)
+        assertEquals(monday, ExerciseAnalysis.weekOf(monday, DayOfWeek.MONDAY).first)
+    }
+
+    @Test
+    fun summarize_countsSessionsByLocalStartDate() {
+        val zone = ZoneId.of("Europe/Berlin")
+        fun session(start: String, minutes: Long): ExerciseInterval {
+            val begin = LocalDate.parse(start.substring(0, 10)).atTime(
+                start.substring(11, 13).toInt(), start.substring(14, 16).toInt(),
+            ).atZone(zone).toInstant()
+            return ExerciseInterval(begin, begin.plus(Duration.ofMinutes(minutes)), 0, null, "app")
+        }
+        val sessions = listOf(
+            session("2026-11-29 23:30", 60), // Sonntag vor der Woche, endet am Montag: zählt nicht
+            session("2026-11-30 00:10", 45), // Montag kurz nach Mitternacht (UTC noch Sonntag)
+            session("2026-12-03 18:00", 30),
+            session("2026-12-06 23:50", 20), // Sonntag, letzter Tag der Woche
+            session("2026-12-07 07:00", 40), // nächste Woche
+        )
+        val week = ExerciseAnalysis.summarize(sessions, LocalDate.of(2026, 11, 30), LocalDate.of(2026, 12, 6), zone)
+        assertEquals(3, week.count)
+        assertEquals(Duration.ofMinutes(95), week.total)
+
+        val december = ExerciseAnalysis.summarize(sessions, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31), zone)
+        assertEquals(3, december.count)
+        assertEquals(Duration.ofMinutes(90), december.total)
+
+        val empty = ExerciseAnalysis.summarize(emptyList(), LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31), zone)
+        assertEquals(0, empty.count)
+        assertEquals(Duration.ZERO, empty.total)
     }
 }

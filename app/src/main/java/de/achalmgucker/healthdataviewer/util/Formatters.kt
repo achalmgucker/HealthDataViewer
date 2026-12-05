@@ -1,5 +1,6 @@
 package de.achalmgucker.healthdataviewer.util
 
+import android.text.format.DateFormat
 import java.text.NumberFormat
 import java.time.Duration
 import java.time.Instant
@@ -42,6 +43,14 @@ object Formatters {
         val formatted = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(date)
         return "$weekday, $formatted"
     }
+
+    /** Kurzes Datum ohne Jahr, z. B. „30. Nov.“. */
+    fun dayMonth(date: LocalDate, locale: Locale = Locale.getDefault()): String =
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMM"), locale).format(date)
+
+    /** Monat mit Jahr, z. B. „Dezember 2026“. */
+    fun monthYear(date: LocalDate, locale: Locale = Locale.getDefault()): String =
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMyyyy"), locale).format(date)
 
     /** Dauer als Minuten und Sekunden, z. B. „5:23“ (für das Tempo pro Kilometer). */
     fun minutesSeconds(duration: Duration): String {

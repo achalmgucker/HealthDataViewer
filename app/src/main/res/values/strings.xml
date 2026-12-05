@@ -77,6 +77,14 @@
     <string name="exercise_total">Trainingszeit: %1$s</string>
     <string name="exercise_source">Quelle: %1$s</string>
     <string name="exercise_show_details">Details anzeigen</string>
+    <string name="exercise_none_today">Kein Training an diesem Tag</string>
+    <string name="exercise_week">Woche %1$s – %2$s</string>
+    <string name="exercise_none">kein Training</string>
+    <string name="exercise_summary_value">%1$s · %2$s</string>
+    <plurals name="exercise_count">
+        <item quantity="one">%1$d Training</item>
+        <item quantity="other">%1$d Trainings</item>
+    </plurals>
 
     <!-- Trainingsdetails -->
     <string name="exercise_when">%1$s, %2$s – %3$s</string>

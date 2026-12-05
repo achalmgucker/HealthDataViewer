@@ -1,8 +1,12 @@
 package de.achalmgucker.healthdataviewer.data
 
 import androidx.health.connect.client.records.ExerciseSessionRecord as E
+import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
@@ -82,6 +86,26 @@ object ExerciseAnalysis {
 
     /** Ob für diese Sportart das Tempo (min/km) statt der Geschwindigkeit (km/h) üblich ist. */
     fun usesPace(exerciseType: Int): Boolean = exerciseType in PACE_TYPES
+
+    /** Erster und letzter Tag der Woche, in der [date] liegt. */
+    fun weekOf(date: LocalDate, firstDayOfWeek: DayOfWeek): Pair<LocalDate, LocalDate> {
+        val start = date.with(TemporalAdjusters.previousOrSame(firstDayOfWeek))
+        return start to start.plusDays(6)
+    }
+
+    /**
+     * Anzahl und Gesamtdauer der Trainings, die zwischen [from] und [to] (inklusive) beginnen.
+     * Wie in der Tagesansicht zählt ein Training zu dem Tag, an dem es beginnt.
+     */
+    fun summarize(sessions: List<ExerciseInterval>, from: LocalDate, to: LocalDate, zone: ZoneId): ExerciseSummary {
+        val inRange = sessions.filter { it.start.atZone(zone).toLocalDate() in from..to }
+        return ExerciseSummary(
+            from = from,
+            to = to,
+            count = inRange.size,
+            total = inRange.fold(Duration.ZERO) { acc, s -> acc + s.duration },
+        )
+    }
 
     /**
      * Beschriftung der x-Achse in Minuten seit Beginn: 0 und Vielfache einer runden

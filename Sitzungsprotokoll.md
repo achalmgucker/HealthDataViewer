@@ -345,12 +345,33 @@ Ergebnis: OHealth gibt die Trainings der OnePlus Watch 4 an Health Connect weite
 
 ---
 
+## 10. Wochen- und Monatssummen der Trainingszeit
+
+### Angabe des Entwicklers
+
+> Zeig auch die Wochen- und Monatssummen der Trainingszeit an
+
+### Umsetzung
+
+- Die Trainingskarte zeigt unter den Trainings des Tages zwei Zeilen: Woche (z. B. „Woche 30. Nov. – 6. Dez.“) und Monat (z. B. „Dezember 2026“), jeweils mit Trainingszeit und Anzahl der Trainings.
+- Es gelten Woche und Monat des gewählten Tages. Die Woche beginnt am Wochentag der Spracheinstellung, wie im Kalender.
+- Ein Training zählt zu dem Tag, an dem es beginnt, auch bei den Summen.
+- Hat der Tag kein Training, Woche oder Monat aber schon, erscheint die Karte mit „Kein Training an diesem Tag“ und den Summen.
+- Gelesen wird einmal für den Zeitraum, der Woche und Monat abdeckt. `ExerciseAnalysis.weekOf` und `ExerciseAnalysis.summarize` sind ohne Health Connect testbar; dazu 2 neue Unit-Tests (Wochenbeginn Montag/Sonntag, Zuordnung um Mitternacht und an Wochen- und Monatsgrenzen).
+
+### Test durch den Entwickler
+
+> Funktioniert, bitte committen.
+
+---
+
 ## Stand am Ende der Sitzung
 
 ### Git-Verlauf (Branch `master`)
 
 ```
-(dieser Commit) Trainingsdetails mit Pulsverlauf und Pulszonen
+(dieser Commit) Wochen- und Monatssummen der Trainingszeit
+89d72d8 Trainingsdetails mit Pulsverlauf und Pulszonen
 601fd87 Trainingseinheiten aus Health Connect anzeigen
 93e463f Sitzungsprotokoll ergänzt
 2fad646 Kalender markiert Tage mit Gesundheitsdaten
@@ -363,10 +384,10 @@ e9e5133 Initieler Prompt
 | Prüfung | Ergebnis |
 |---|---|
 | `assembleDebug` | erfolgreich |
-| `testDebugUnitTest` | 37 von 37 bestanden (DayRange 6, StatsAndBuckets 7, GapSplitter 5, AxisScale 6, CalendarMath 6, ExerciseAnalysis 7) |
+| `testDebugUnitTest` | 39 von 39 bestanden (DayRange 6, StatsAndBuckets 7, GapSplitter 5, AxisScale 6, CalendarMath 6, ExerciseAnalysis 9) |
 | `lintDebug` | keine Befunde zum Code; nur Hinweise auf neuere Versionen von AGP und Bibliotheken |
 | Gerätetest moto g84 (Android 17) | Start, Berechtigungen, Tagesansicht, Diagramm mit Lücken, Kalender mit Markierung: in Ordnung |
-| Gerätetest Training (OnePlus Watch 4 über OHealth) | Trainingsliste, Sportart, Quelle, Detailansicht mit Pulsverlauf und Pulszonen: in Ordnung |
+| Gerätetest Training (OnePlus Watch 4 über OHealth) | Trainingsliste, Sportart, Quelle, Detailansicht mit Pulsverlauf und Pulszonen, Wochen- und Monatssummen: in Ordnung |
 
 ### Offene Punkte und Empfehlungen
 
@@ -377,5 +398,5 @@ e9e5133 Initieler Prompt
 5. **Datei `gradle-daemon-jvm.properties`:** entscheiden, ob sie im Repository bleiben soll.
 6. **Remote-Repository:** Bei Bedarf ein Remote einrichten (z. B. GitHub) und pushen.
 7. **JDK für Gradle:** Das JBR in `Android Studio` reparieren oder Gradle dauerhaft auf ein JDK festlegen (z. B. `org.gradle.java.installations.paths` in der eigenen `gradle.properties` unter `%USERPROFILE%\.gradle`).
-8. **Training erweitern:** GPS-Strecke (`READ_EXERCISE_ROUTES`), Runden und Abschnitte sowie Wochen- und Monatssummen der Trainingszeit.
+8. **Training erweitern:** GPS-Strecke (`READ_EXERCISE_ROUTES`), Runden und Abschnitte.
 9. **Release:** Für eine Veröffentlichung im Play Store sind eine Signatur, gegebenenfalls Minifizierung und die Health-Connect-Deklaration in der Play Console nötig.

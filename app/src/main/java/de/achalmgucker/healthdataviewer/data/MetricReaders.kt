@@ -19,6 +19,8 @@ import java.time.LocalDate
 import java.time.Period
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.temporal.WeekFields
+import java.util.Locale
 import kotlin.reflect.KClass
 
 /** Liest die Daten eines Datentyps für einen Tag aus Health Connect. */
@@ -129,12 +131,21 @@ internal object MetricReaders {
     }
 
     /**
-     * Ein Training wird dem Tag zugeordnet, an dem es beginnt. Health Connect liefert alle
-     * Sitzungen, die den Tag überlappen; Sitzungen vom Vortag werden deshalb herausgefiltert.
+     * Trainings des Tages sowie Summen der Woche und des Monats. Ein Training wird dem Tag
+     * zugeordnet, an dem es beginnt. Gelesen wird einmal für Woche und Monat zusammen; Health
+     * Connect liefert dabei auch Sitzungen, die nur hineinragen, die Zuordnung filtert sie aus.
+     * Die Woche beginnt am Wochentag der eingestellten Sprache (wie im Kalender).
      */
     val exercise = MetricReader { client, metric, day ->
-        val sessions = readAll(client, ExerciseSessionRecord::class, day.filter())
-            .filter { it.startTime in day }
+        val (weekStart, weekEnd) = ExerciseAnalysis.weekOf(day.date, WeekFields.of(Locale.getDefault()).firstDayOfWeek)
+        val month = YearMonth.from(day.date)
+        val from = minOf(weekStart, month.atDay(1))
+        val to = maxOf(weekEnd, month.atEndOfMonth())
+        val filter = TimeRangeFilter.between(
+            from.atStartOfDay(day.zone).toInstant(),
+            to.plusDays(1).atStartOfDay(day.zone).toInstant(),
+        )
+        val all = readAll(client, ExerciseSessionRecord::class, filter)
             .map {
                 ExerciseInterval(
                     start = it.startTime,
@@ -145,8 +156,12 @@ internal object MetricReaders {
                 )
             }
             .distinct()
-            .sortedBy { it.start }
-        MetricData.Exercise(metric, sessions)
+        MetricData.Exercise(
+            metric,
+            sessions = all.filter { it.start in day }.sortedBy { it.start },
+            week = ExerciseAnalysis.summarize(all, weekStart, weekEnd, day.zone),
+            month = ExerciseAnalysis.summarize(all, month.atDay(1), month.atEndOfMonth(), day.zone),
+        )
     }
 
     /**

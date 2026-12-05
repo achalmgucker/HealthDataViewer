@@ -9,6 +9,7 @@ Android-App, die die Gesundheitsdaten eines gewählten Tages aus **Health Connec
 - Schlaf wird dem Tag zugeordnet, an dem die Schlafsitzung endet.
 - Trainingseinheiten werden dem Tag zugeordnet, an dem sie beginnen. Pro Training werden Sportart, Uhrzeit, Dauer und der Name der Quell-App (z. B. „OHealth“) angezeigt.
 - Ein Tipp auf ein Training öffnet die Detailansicht: Dauer, Distanz, Tempo (Laufen, Gehen, Wandern) bzw. Geschwindigkeit, aktive Kalorien, Schritte, Puls (Ø/Max), Pulsverlauf und Zeit in den Pulszonen 1–5. Für die Pulszonen gibt man einmal den Maximalpuls ein; er wird nur auf dem Gerät gespeichert.
+- Unter den Trainings des Tages stehen Trainingszeit und Anzahl der Trainings für die Woche und den Monat des gewählten Tages. Die Woche beginnt am Wochentag der Spracheinstellung (wie im Kalender).
 
 ## Voraussetzungen
 
