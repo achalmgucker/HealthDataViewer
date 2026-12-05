@@ -3,6 +3,7 @@ package de.achalmgucker.healthdataviewer.data
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.records.BloodPressureRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
@@ -121,6 +122,27 @@ internal object MetricReaders {
             .distinct()
             .sortedBy { it.start }
         MetricData.Sleep(metric, sessions)
+    }
+
+    /**
+     * Ein Training wird dem Tag zugeordnet, an dem es beginnt. Health Connect liefert alle
+     * Sitzungen, die den Tag überlappen; Sitzungen vom Vortag werden deshalb herausgefiltert.
+     */
+    val exercise = MetricReader { client, metric, day ->
+        val sessions = readAll(client, ExerciseSessionRecord::class, day.filter())
+            .filter { it.startTime in day }
+            .map {
+                ExerciseInterval(
+                    start = it.startTime,
+                    end = it.endTime,
+                    exerciseType = it.exerciseType,
+                    title = it.title?.takeIf(String::isNotBlank),
+                    sourcePackage = it.metadata.dataOrigin.packageName,
+                )
+            }
+            .distinct()
+            .sortedBy { it.start }
+        MetricData.Exercise(metric, sessions)
     }
 
     /**

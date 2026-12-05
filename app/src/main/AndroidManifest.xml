@@ -11,12 +11,26 @@
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <!-- Erlaubt das Lesen von Daten, die älter als 30 Tage vor der ersten Freigabe sind. -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
 
     <!-- Unter Android 13 ist Health Connect eine eigene App, deren Paket sichtbar sein muss. -->
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!--
+            Apps, die Daten in Health Connect schreiben, müssen eine dieser Activities anbieten.
+            Damit sind sie sichtbar und ihr Name kann als Quelle eines Trainings angezeigt werden.
+        -->
+        <intent>
+            <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+            <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+        </intent>
+        <!-- OHealth (OnePlus/Oppo-Uhren) zusätzlich ausdrücklich. -->
+        <package android:name="com.heytap.health.international" />
     </queries>
 
     <application

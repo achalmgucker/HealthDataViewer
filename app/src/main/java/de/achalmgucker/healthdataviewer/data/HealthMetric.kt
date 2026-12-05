@@ -5,6 +5,7 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
@@ -81,6 +82,13 @@ enum class HealthMetric(
         MetricReaders.presenceByRecords(SleepSessionRecord::class, lookBehind = java.time.Duration.ofDays(1)) {
             it.endTime.minusNanos(1)
         },
+    ),
+    EXERCISE(
+        R.string.metric_exercise, R.string.unit_none, ExerciseSessionRecord::class, 0,
+        MetricReaders.exercise,
+        // Wie in der Tagesansicht zählt ein Training zu dem Tag, an dem es beginnt. Das Aggregat
+        // EXERCISE_DURATION_TOTAL würde ein Training über Mitternacht auf beide Tage verteilen.
+        MetricReaders.presenceByRecords(ExerciseSessionRecord::class) { it.startTime },
     );
 
     /** Die Health-Connect-Leseberechtigung dieses Datentyps. */

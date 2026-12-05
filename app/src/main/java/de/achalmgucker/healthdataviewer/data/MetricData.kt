@@ -34,6 +34,23 @@ data class SleepInterval(val start: Instant, val end: Instant) {
     val duration: Duration get() = Duration.between(start, end)
 }
 
+/**
+ * Eine Trainingseinheit.
+ *
+ * @property exerciseType Sportart als `ExerciseSessionRecord.EXERCISE_TYPE_*`-Konstante.
+ * @property title Optionaler Titel, den die schreibende App vergeben hat.
+ * @property sourcePackage Paketname der App, die das Training in Health Connect geschrieben hat.
+ */
+data class ExerciseInterval(
+    val start: Instant,
+    val end: Instant,
+    val exerciseType: Int,
+    val title: String?,
+    val sourcePackage: String,
+) {
+    val duration: Duration get() = Duration.between(start, end)
+}
+
 /** Die für einen Tag gelesenen Daten eines Datentyps. */
 sealed interface MetricData {
     val metric: HealthMetric
@@ -63,6 +80,14 @@ sealed interface MetricData {
     ) : MetricData {
         val total: Duration get() = sessions.fold(Duration.ZERO) { acc, s -> acc + s.duration }
     }
+
+    /** Trainingseinheiten, die an diesem Tag beginnen. */
+    data class Exercise(
+        override val metric: HealthMetric,
+        val sessions: List<ExerciseInterval>,
+    ) : MetricData {
+        val total: Duration get() = sessions.fold(Duration.ZERO) { acc, s -> acc + s.duration }
+    }
 }
 
 /** Ob für einen Datentyp tatsächlich Daten vorliegen. */
@@ -70,4 +95,5 @@ fun MetricData.hasData(): Boolean = when (this) {
     is MetricData.Samples -> series.any { it.points.isNotEmpty() }
     is MetricData.Cumulative -> total > 0.0
     is MetricData.Sleep -> sessions.isNotEmpty()
+    is MetricData.Exercise -> sessions.isNotEmpty()
 }

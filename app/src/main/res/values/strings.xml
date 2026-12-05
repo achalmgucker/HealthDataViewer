@@ -47,6 +47,7 @@
     <string name="metric_distance">Distanz</string>
     <string name="metric_active_calories">Aktive Kalorien</string>
     <string name="metric_sleep">Schlaf</string>
+    <string name="metric_exercise">Training</string>
 
     <!-- Einheiten -->
     <string name="unit_steps">Schritte</string>
@@ -73,10 +74,48 @@
     <string name="hourly_hint">Verlauf pro Stunde</string>
     <string name="sleep_total">Gesamt: %1$s</string>
     <string name="sleep_session">%1$s – %2$s (%3$s)</string>
+    <string name="exercise_total">Trainingszeit: %1$s</string>
+    <string name="exercise_source">Quelle: %1$s</string>
     <string name="duration_hm" tools:ignore="PluralsCandidate">%1$d Std. %2$d Min.</string>
+
+    <!-- Sportarten -->
+    <string name="exercise_unknown">Training (Typ %1$d)</string>
+    <string name="exercise_other">Sonstiges Training</string>
+    <string name="exercise_running">Laufen</string>
+    <string name="exercise_running_treadmill">Laufband</string>
+    <string name="exercise_walking">Gehen</string>
+    <string name="exercise_hiking">Wandern</string>
+    <string name="exercise_biking">Radfahren</string>
+    <string name="exercise_biking_stationary">Heimtrainer</string>
+    <string name="exercise_swimming_pool">Schwimmen (Becken)</string>
+    <string name="exercise_swimming_open_water">Freiwasserschwimmen</string>
+    <string name="exercise_rowing">Rudern</string>
+    <string name="exercise_rowing_machine">Rudergerät</string>
+    <string name="exercise_elliptical">Crosstrainer</string>
+    <string name="exercise_stair_climbing">Treppensteigen</string>
+    <string name="exercise_stair_climbing_machine">Stepper</string>
+    <string name="exercise_strength_training">Krafttraining</string>
+    <string name="exercise_weightlifting">Gewichtheben</string>
+    <string name="exercise_calisthenics">Calisthenics</string>
+    <string name="exercise_hiit">HIIT</string>
+    <string name="exercise_yoga">Yoga</string>
+    <string name="exercise_pilates">Pilates</string>
+    <string name="exercise_stretching">Dehnen</string>
+    <string name="exercise_dancing">Tanzen</string>
+    <string name="exercise_soccer">Fußball</string>
+    <string name="exercise_basketball">Basketball</string>
+    <string name="exercise_volleyball">Volleyball</string>
+    <string name="exercise_tennis">Tennis</string>
+    <string name="exercise_table_tennis">Tischtennis</string>
+    <string name="exercise_badminton">Badminton</string>
+    <string name="exercise_golf">Golf</string>
+    <string name="exercise_skiing">Skifahren</string>
+    <string name="exercise_snowboarding">Snowboarden</string>
+    <string name="exercise_boxing">Boxen</string>
+    <string name="exercise_martial_arts">Kampfsport</string>
 
     <!-- Datenschutz -->
     <string name="rationale_title">Datenschutz &amp; Berechtigungen</string>
-    <string name="rationale_text">HealthDataViewer liest Gesundheitsdaten aus Health Connect ausschließlich, um sie auf diesem Gerät anzuzeigen.\n\n• Es werden nur Leseberechtigungen angefragt; die App schreibt keine Daten.\n• Es werden keine Gesundheitsdaten gespeichert, an Server übertragen oder mit Dritten geteilt.\n• Die App hat keinen Internetzugriff.\n\nGelesen werden: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Distanz, aktive Kalorien und Schlaf. Die Berechtigung „Vergangene Daten lesen“ ermöglicht die Anzeige von Tagen, die länger als 30 Tage zurückliegen.\n\nDu kannst die Berechtigungen jederzeit in den Health-Connect-Einstellungen widerrufen.</string>
+    <string name="rationale_text">HealthDataViewer liest Gesundheitsdaten aus Health Connect ausschließlich, um sie auf diesem Gerät anzuzeigen.\n\n• Es werden nur Leseberechtigungen angefragt; die App schreibt keine Daten.\n• Es werden keine Gesundheitsdaten gespeichert, an Server übertragen oder mit Dritten geteilt.\n• Die App hat keinen Internetzugriff.\n\nGelesen werden: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Distanz, aktive Kalorien, Schlaf und Trainingseinheiten. Die Berechtigung „Vergangene Daten lesen“ ermöglicht die Anzeige von Tagen, die länger als 30 Tage zurückliegen.\n\nDu kannst die Berechtigungen jederzeit in den Health-Connect-Einstellungen widerrufen.</string>
     <string name="close">Schließen</string>
 </resources>

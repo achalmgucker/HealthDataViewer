@@ -4,9 +4,10 @@ Android-App, die die Gesundheitsdaten eines gewählten Tages aus **Health Connec
 
 - Pro Datentyp eine Karte. Bei genau einem Messwert wird dieser mit Uhrzeit angezeigt. Bei mehreren Messwerten erscheinen Min/Ø/Max und ein y/t-Diagramm (x-Achse 0–24 Uhr).
 - Tagesauswahl über einen Material-3-Datumsdialog sowie Pfeile für vorherigen/nächsten Tag. Zukünftige Tage sind gesperrt.
-- Unterstützte Datentypen: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Distanz, aktive Kalorien, Schlaf.
+- Unterstützte Datentypen: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Distanz, aktive Kalorien, Schlaf, Training.
 - Schritte, Distanz und Kalorien zeigen die Tagessumme und den Verlauf pro Stunde.
 - Schlaf wird dem Tag zugeordnet, an dem die Schlafsitzung endet.
+- Trainingseinheiten werden dem Tag zugeordnet, an dem sie beginnen. Pro Training werden Sportart, Uhrzeit, Dauer und der Name der Quell-App (z. B. „OHealth“) angezeigt.
 
 ## Voraussetzungen
 

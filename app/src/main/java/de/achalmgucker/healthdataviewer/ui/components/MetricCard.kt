@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import de.achalmgucker.healthdataviewer.R
 import de.achalmgucker.healthdataviewer.data.DataPoint
 import de.achalmgucker.healthdataviewer.data.DayRange
+import de.achalmgucker.healthdataviewer.data.ExerciseInterval
+import de.achalmgucker.healthdataviewer.data.ExerciseTypes
 import de.achalmgucker.healthdataviewer.data.GapSplitter
 import de.achalmgucker.healthdataviewer.data.HealthMetric
 import de.achalmgucker.healthdataviewer.data.MetricData
@@ -32,6 +35,7 @@ import de.achalmgucker.healthdataviewer.data.Series
 import de.achalmgucker.healthdataviewer.data.SleepInterval
 import de.achalmgucker.healthdataviewer.data.Stats
 import de.achalmgucker.healthdataviewer.ui.theme.HealthDataViewerTheme
+import de.achalmgucker.healthdataviewer.util.AppLabels
 import de.achalmgucker.healthdataviewer.util.Formatters
 import java.time.Duration
 import java.time.LocalDate
@@ -47,6 +51,7 @@ fun MetricCard(data: MetricData, day: DayRange, modifier: Modifier = Modifier) {
                 is MetricData.Samples -> SamplesContent(data, day)
                 is MetricData.Cumulative -> CumulativeContent(data, day)
                 is MetricData.Sleep -> SleepContent(data, day)
+                is MetricData.Exercise -> ExerciseContent(data, day)
             }
         }
     }
@@ -143,6 +148,42 @@ private fun SleepContent(data: MetricData.Sleep, day: DayRange) {
 }
 
 @Composable
+private fun ExerciseContent(data: MetricData.Exercise, day: DayRange) {
+    val packageManager = LocalContext.current.packageManager
+    Text(
+        stringResource(R.string.exercise_total, durationText(data.total)),
+        style = MaterialTheme.typography.headlineSmall,
+    )
+    data.sessions.forEach { session ->
+        Column(Modifier.padding(top = 4.dp)) {
+            Text(exerciseName(session), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(
+                    R.string.sleep_session,
+                    Formatters.time(session.start, day.zone),
+                    Formatters.timeOnDay(session.end, day.date, day.zone),
+                    durationText(session.duration),
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                stringResource(R.string.exercise_source, AppLabels.label(packageManager, session.sourcePackage)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Sportart, bei vorhandenem Titel ergänzt um diesen, z. B. „Laufen – Abendrunde“. */
+@Composable
+private fun exerciseName(session: ExerciseInterval): String {
+    val type = ExerciseTypes.labelRes(session.exerciseType)?.let { stringResource(it) }
+        ?: stringResource(R.string.exercise_unknown, session.exerciseType)
+    return if (session.title != null && session.title != type) "$type – ${session.title}" else type
+}
+
+@Composable
 private fun durationText(duration: Duration): String {
     val (h, m) = Formatters.hoursAndMinutes(duration)
     return stringResource(R.string.duration_hm, h, m)
@@ -220,6 +261,21 @@ private fun SingleValueAndSleepPreview() {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             MetricCard(
                 MetricData.Samples(HealthMetric.WEIGHT, listOf(Series(previewPoints(1, 78.4, 0.0)))),
+                previewDay,
+            )
+            MetricCard(
+                MetricData.Exercise(
+                    HealthMetric.EXERCISE,
+                    listOf(
+                        ExerciseInterval(
+                            previewDay.start.plus(Duration.ofHours(7).plusMinutes(12)),
+                            previewDay.start.plus(Duration.ofHours(7).plusMinutes(58)),
+                            androidx.health.connect.client.records.ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+                            title = null,
+                            sourcePackage = "com.example.watch",
+                        )
+                    ),
+                ),
                 previewDay,
             )
             MetricCard(

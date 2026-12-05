@@ -267,6 +267,59 @@ Ergebnis: diese Datei. Sie ist noch nicht committet.
 
 ---
 
+## 8. Trainingseinheiten (Schritt 1: Trainingsliste)
+
+### Angabe des Entwicklers
+
+> Die App HealthDataView zeigt einige Gesundheitsdaten wie Puls, Schritte, Schlafdauer an.
+> Sind auch Trainingseinheiten bspw. von der OnePlus Watch 4 in den Health Daten vorhanden?
+> Können sie auch ausgewertet und ggf. angezeigt werden?
+
+### Analyse
+
+- Health Connect speichert Trainings als `ExerciseSessionRecord`: Start, Ende, Sportart, optional Titel, Notizen, Abschnitte, Runden und GPS-Strecke.
+- Puls, Distanz, Kalorien und Schritte stehen nicht im Trainingseintrag. Sie lassen sich aber aus den vorhandenen Datentypen für den Zeitraum des Trainings lesen.
+- Vom Code aus war nicht zu klären, ob OHealth Trainings an Health Connect weitergibt.
+- Vorschlag in zwei Schritten: zuerst eine einfache Trainingsliste, danach eine Detailansicht mit Auswertung.
+
+### Angabe des Entwicklers
+
+> Ja, fang mit Schritt 1 an
+
+### Umsetzung
+
+- Neuer Datentyp `EXERCISE` in `HealthMetric` mit der Berechtigung `READ_EXERCISE`.
+- Ein Training zählt zu dem Tag, an dem es beginnt. Das gilt für die Tagesansicht und für die Kalendermarkierung. Das Aggregat `EXERCISE_DURATION_TOTAL` wurde für den Kalender bewusst nicht verwendet, weil es ein Training über Mitternacht auf beide Tage verteilen würde.
+- Neue Karte „Training“: Trainingszeit des Tages, pro Training Sportart (ggf. mit Titel), Uhrzeit von–bis, Dauer und Quell-App.
+- `ExerciseTypes.kt`: deutsche Namen für rund 30 Sportarten. Andere erscheinen als „Training (Typ n)“.
+- Datenschutztext und README ergänzt.
+- Build: Das JBR in `C:\Program Files\Android\Android Studio` ist weiterhin defekt. Verwendet wurde wieder das aus `Android Studio1`.
+
+### Test durch den Entwickler
+
+> In der Quelle steht 'com.heytap.health.international'. Und als Trainingsbezeichnung erscheint bspw. 'Crosstrainer', das ist korrekt.
+
+Ergebnis: OHealth gibt die Trainings der OnePlus Watch 4 an Health Connect weiter. Die Sportart wird richtig erkannt.
+
+### Angabe des Entwicklers
+
+> Mach 1 und 2, dann Schritt 2
+
+(1 = Quelle lesbar anzeigen, 2 = committen)
+
+### Lesbare Quelle
+
+- `util/AppLabels.kt` ermittelt den Namen der Quell-App über den `PackageManager` und speichert ihn zwischen. Ist die App nicht sichtbar, bleibt es beim Paketnamen.
+- Im Manifest unter `<queries>` stehen jetzt alle Apps, die die Health-Connect-Activities für Berechtigungen anbieten (das müssen alle Apps, die in Health Connect schreiben), und zusätzlich `com.heytap.health.international` ausdrücklich.
+- Noch nicht auf dem Gerät geprüft, weil beim Bauen kein Gerät angeschlossen war.
+
+### Ergebnis
+
+- `assembleDebug` erfolgreich, 30 Unit-Tests bestanden.
+- Lint: nur Hinweise auf neuere Versionen von AGP und Bibliotheken, keine Befunde zum Code.
+
+---
+
 ## Stand am Ende der Sitzung
 
 ### Git-Verlauf (Branch `master`)
