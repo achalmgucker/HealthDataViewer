@@ -30,8 +30,17 @@ data class Stats(val min: Double, val max: Double, val average: Double, val coun
     }
 }
 
-/** Eine Schlafphase (Schlafsitzung) mit Beginn und Ende. */
-data class SleepInterval(val start: Instant, val end: Instant) {
+/**
+ * Eine Schlafsitzung mit Beginn und Ende.
+ *
+ * @property stages Schlafphasen, auf die Sitzung beschnitten und sortiert; leer, wenn die
+ *   schreibende App keine Phasen liefert.
+ */
+data class SleepInterval(
+    val start: Instant,
+    val end: Instant,
+    val stages: List<SleepStage> = emptyList(),
+) {
     val duration: Duration get() = Duration.between(start, end)
 }
 

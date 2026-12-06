@@ -124,8 +124,15 @@ internal object MetricReaders {
         val filter = TimeRangeFilter.between(day.start.minus(Duration.ofDays(1)), day.end)
         val sessions = readAll(client, SleepSessionRecord::class, filter)
             .filter { it.endTime.isAfter(day.start) && !it.endTime.isAfter(day.end) }
-            .map { SleepInterval(it.startTime, it.endTime) }
-            .distinct()
+            .map { record ->
+                val stages = record.stages.mapNotNull { stage ->
+                    SleepAnalysis.levelOf(stage.stage)?.let { SleepStage(stage.startTime, stage.endTime, it) }
+                }
+                SleepInterval(record.startTime, record.endTime, SleepAnalysis.clip(stages, record.startTime, record.endTime))
+            }
+            // Dieselbe Sitzung aus mehreren Quellen nur einmal zeigen, bevorzugt mit Phasen.
+            .sortedByDescending { it.stages.size }
+            .distinctBy { it.start to it.end }
             .sortedBy { it.start }
         MetricData.Sleep(metric, sessions)
     }

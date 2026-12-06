@@ -38,7 +38,10 @@ import de.achalmgucker.healthdataviewer.data.GapSplitter
 import de.achalmgucker.healthdataviewer.data.HealthMetric
 import de.achalmgucker.healthdataviewer.data.MetricData
 import de.achalmgucker.healthdataviewer.data.Series
+import de.achalmgucker.healthdataviewer.data.SleepAnalysis
 import de.achalmgucker.healthdataviewer.data.SleepInterval
+import de.achalmgucker.healthdataviewer.data.SleepLevel
+import de.achalmgucker.healthdataviewer.data.SleepStage
 import de.achalmgucker.healthdataviewer.data.Stats
 import de.achalmgucker.healthdataviewer.ui.theme.HealthDataViewerTheme
 import de.achalmgucker.healthdataviewer.util.AppLabels
@@ -155,6 +158,39 @@ private fun SleepContent(data: MetricData.Sleep, day: DayRange) {
             ),
             style = MaterialTheme.typography.bodyLarge,
         )
+        if (session.stages.isNotEmpty()) {
+            Hypnogram(session, day.zone, Modifier.padding(top = 4.dp))
+            SleepStageSummary(session)
+        }
+    }
+}
+
+/** Dauer und Anteil je Schlafebene einer Sitzung, z. B. „● Tief  1 Std. 20 Min. (18 %)“. */
+@Composable
+private fun SleepStageSummary(session: SleepInterval) {
+    val durations = SleepAnalysis.durationsByLevel(session.stages)
+    if (durations.isEmpty()) return
+    val percentages = SleepAnalysis.percentages(durations)
+    Column(Modifier.padding(bottom = 4.dp)) {
+        durations.forEach { (level, duration) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LegendDot(sleepLevelColor(level))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    stringResource(sleepLevelLabel(level)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    stringResource(
+                        R.string.sleep_stage_share,
+                        durationText(duration),
+                        percentages.getValue(level),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
     }
 }
 
@@ -281,6 +317,21 @@ private fun previewPoints(count: Int, base: Double, amplitude: Double): List<Dat
         )
     }
 
+/** Beispielnacht: Abfolge von Ebene und Dauer in Minuten ab [start]. */
+private fun previewSleepStages(start: java.time.Instant): List<SleepStage> {
+    val pattern = listOf(
+        SleepLevel.AWAKE to 10, SleepLevel.LIGHT to 25, SleepLevel.DEEP to 50, SleepLevel.LIGHT to 30,
+        SleepLevel.REM to 20, SleepLevel.LIGHT to 40, SleepLevel.DEEP to 35, SleepLevel.LIGHT to 30,
+        SleepLevel.REM to 30, SleepLevel.AWAKE to 5, SleepLevel.LIGHT to 50, SleepLevel.REM to 35,
+        SleepLevel.LIGHT to 45, SleepLevel.AWAKE to 10,
+    )
+    var t = start
+    return pattern.map { (level, minutes) ->
+        val end = t.plus(Duration.ofMinutes(minutes.toLong()))
+        SleepStage(t, end, level).also { t = end }
+    }
+}
+
 @Preview(showBackground = true, widthDp = 380)
 @Composable
 private fun HeartRateCardPreview() {
@@ -346,6 +397,7 @@ private fun SingleValueAndSleepPreview() {
                         SleepInterval(
                             previewDay.start.minus(Duration.ofMinutes(55)),
                             previewDay.start.plus(Duration.ofHours(6).plusMinutes(40)),
+                            previewSleepStages(previewDay.start.minus(Duration.ofMinutes(55))),
                         )
                     ),
                 ),
