@@ -9,6 +9,7 @@ import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.RespiratoryRateRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
@@ -64,6 +65,12 @@ enum class HealthMetric(
         MetricReaders.instantSamples(OxygenSaturationRecord::class, { it.time }) { it.percentage.value },
         // Für SpO₂ gibt es kein Aggregat; Messwerte sind aber meist spärlich.
         MetricReaders.presenceByRecords(OxygenSaturationRecord::class) { it.time },
+    ),
+    RESPIRATORY_RATE(
+        R.string.metric_respiratory_rate, R.string.unit_breaths_per_minute, RespiratoryRateRecord::class, 1,
+        MetricReaders.instantSamples(RespiratoryRateRecord::class, { it.time }) { it.rate },
+        // Für die Atemfrequenz gibt es kein Aggregat.
+        MetricReaders.presenceByRecords(RespiratoryRateRecord::class) { it.time },
     ),
     DISTANCE(
         R.string.metric_distance, R.string.unit_km, DistanceRecord::class, 2,

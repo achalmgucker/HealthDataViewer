@@ -81,6 +81,22 @@ class SleepAnalysisTest {
     }
 
     @Test
+    fun pointsWithin_keepsSessionRangeInclusiveSortedAndDistinct() {
+        val points = listOf(
+            DataPoint(at(15, 6, 1), 15.0),
+            DataPoint(at(15, 3), 14.0),
+            DataPoint(at(14, 23), 13.0),
+            DataPoint(at(14, 22, 59), 18.0),
+            DataPoint(at(15, 3), 14.0),
+            DataPoint(at(15, 6), 16.0),
+        )
+        assertEquals(
+            listOf(DataPoint(at(14, 23), 13.0), DataPoint(at(15, 3), 14.0), DataPoint(at(15, 6), 16.0)),
+            SleepAnalysis.pointsWithin(points, at(14, 23), at(15, 6)),
+        )
+    }
+
+    @Test
     fun hourTicks_fullHoursWithinRange() {
         val ticks = SleepAnalysis.hourTicks(at(14, 23, 10), at(15, 2, 0), zone)
         assertEquals(listOf(at(15, 0), at(15, 1), at(15, 2)), ticks)

@@ -159,10 +159,49 @@ private fun SleepContent(data: MetricData.Sleep, day: DayRange) {
             style = MaterialTheme.typography.bodyLarge,
         )
         if (session.stages.isNotEmpty()) {
-            Hypnogram(session, day.zone, Modifier.padding(top = 4.dp))
+            Hypnogram(session, day.zone, Modifier.padding(top = 4.dp), minPlotStart = SLEEP_PLOT_START)
             SleepStageSummary(session)
         }
+        SleepRespiratoryRate(session, day)
     }
+}
+
+/** Gemeinsamer linker Rand von Hypnogramm und Atemfrequenz, damit die Zeitachsen bündig sind. */
+private val SLEEP_PLOT_START = 48.dp
+
+/** Atemfrequenz einer Schlafsitzung: Ø und Bereich, ab zwei Messwerten zusätzlich der Verlauf. */
+@Composable
+private fun SleepRespiratoryRate(session: SleepInterval, day: DayRange) {
+    val stats = Stats.of(session.respiratoryRate.map { it.value }) ?: return
+    val metric = HealthMetric.RESPIRATORY_RATE
+    fun fmt(v: Double) = Formatters.number(v, metric.decimals)
+    val unit = stringResource(metric.unitRes)
+    Text(
+        if (stats.count == 1) {
+            stringResource(R.string.sleep_respiratory_rate_single, fmt(stats.average), unit)
+        } else {
+            stringResource(R.string.sleep_respiratory_rate, fmt(stats.average), fmt(stats.min), fmt(stats.max), unit)
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+    if (stats.count < 2) return
+    val totalMillis = session.duration.toMillis().toFloat()
+    fun fraction(time: java.time.Instant) = Duration.between(session.start, time).toMillis() / totalMillis
+    LineChart(
+        series = listOf(
+            ChartSeries(
+                segments = GapSplitter.split(session.respiratoryRate)
+                    .map { segment -> segment.map { fraction(it.time) to it.value } },
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        ),
+        xLabels = SleepAnalysis.hourTicks(session.start, session.end, day.zone)
+            .map { XLabel(fraction(it), it.atZone(day.zone).hour.toString()) },
+        height = 120.dp,
+        contentDescription = stringResource(R.string.sleep_respiratory_rate_chart),
+        minPlotStart = SLEEP_PLOT_START,
+    )
 }
 
 /** Dauer und Anteil je Schlafebene einer Sitzung, z. B. „● Tief  1 Std. 20 Min. (18 %)“. */
@@ -398,6 +437,12 @@ private fun SingleValueAndSleepPreview() {
                             previewDay.start.minus(Duration.ofMinutes(55)),
                             previewDay.start.plus(Duration.ofHours(6).plusMinutes(40)),
                             previewSleepStages(previewDay.start.minus(Duration.ofMinutes(55))),
+                            respiratoryRate = (0 until 40).map { i ->
+                                DataPoint(
+                                    previewDay.start.minus(Duration.ofMinutes(50)).plus(Duration.ofMinutes(i * 11L)),
+                                    14.0 + 2 * kotlin.math.sin(i / 4.0),
+                                )
+                            },
                         )
                     ),
                 ),

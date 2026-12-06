@@ -46,7 +46,10 @@ data class XLabel(val fraction: Float, val text: String)
 private const val MAX_DOTS = 120
 
 /**
- * Selbst gezeichnetes y/t-Liniendiagramm: x-Achse = Uhrzeit des Tages, y-Achse = Messwert.
+ * Selbst gezeichnetes y/t-Liniendiagramm: x-Achse = Uhrzeit (meist des Tages), y-Achse = Messwert.
+ *
+ * @param minPlotStart Mindestabstand der Zeichenfläche vom linken Rand; damit lassen sich die
+ *   Zeitachsen mehrerer untereinander stehender Diagramme bündig ausrichten.
  */
 @Composable
 fun LineChart(
@@ -55,6 +58,7 @@ fun LineChart(
     modifier: Modifier = Modifier,
     height: Dp = 180.dp,
     contentDescription: String? = null,
+    minPlotStart: Dp = 0.dp,
 ) {
     val allValues = series.flatMap { s -> s.segments.flatten().map { it.second } }
     if (allValues.isEmpty()) return
@@ -78,7 +82,7 @@ fun LineChart(
         val labelHeight = yLayouts.maxOf { it.second.size.height }.toFloat()
 
         val gap = 6.dp.toPx()
-        val left = yLayouts.maxOf { it.second.size.width } + gap
+        val left = maxOf(yLayouts.maxOf { it.second.size.width } + gap, minPlotStart.toPx())
         val top = labelHeight / 2
         val bottom = size.height - labelHeight - gap
         val right = size.width - (xLayouts.lastOrNull()?.second?.size?.width ?: 0) / 2f

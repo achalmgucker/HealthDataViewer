@@ -97,6 +97,7 @@ object DataTypeCatalog {
             )
         },
         DataType("Sauerstoffsättigung", TypeGroup.USED, OxygenSaturationRecord::class),
+        DataType("Atemfrequenz", TypeGroup.USED, RespiratoryRateRecord::class),
         DataType("Distanz", TypeGroup.USED, DistanceRecord::class),
         DataType("Aktive Kalorien", TypeGroup.USED, ActiveCaloriesBurnedRecord::class),
         DataType("Schlaf", TypeGroup.USED, SleepSessionRecord::class) { r ->
@@ -116,7 +117,6 @@ object DataTypeCatalog {
         },
 
         DataType("Herzfrequenzvariabilität", TypeGroup.VITALS, HeartRateVariabilityRmssdRecord::class),
-        DataType("Atemfrequenz", TypeGroup.VITALS, RespiratoryRateRecord::class),
         DataType("Körpertemperatur", TypeGroup.VITALS, BodyTemperatureRecord::class),
         DataType(
             "Hauttemperatur", TypeGroup.VITALS, SkinTemperatureRecord::class,

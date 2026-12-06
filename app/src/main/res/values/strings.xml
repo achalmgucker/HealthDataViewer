@@ -44,6 +44,7 @@
     <string name="metric_weight">Gewicht</string>
     <string name="metric_blood_pressure">Blutdruck</string>
     <string name="metric_oxygen_saturation">Sauerstoffsättigung</string>
+    <string name="metric_respiratory_rate">Atemfrequenz</string>
     <string name="metric_distance">Distanz</string>
     <string name="metric_active_calories">Aktive Kalorien</string>
     <string name="metric_sleep">Schlaf</string>
@@ -55,6 +56,7 @@
     <string name="unit_kg">kg</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="unit_percent">%</string>
+    <string name="unit_breaths_per_minute">Atemzüge/min</string>
     <string name="unit_km">km</string>
     <string name="unit_kcal">kcal</string>
     <string name="unit_none" />
@@ -75,6 +77,9 @@
     <string name="sleep_total">Gesamt: %1$s</string>
     <string name="sleep_session">%1$s – %2$s (%3$s)</string>
     <string name="sleep_stages_chart">Schlafphasen</string>
+    <string name="sleep_respiratory_rate">Atemfrequenz: Ø %1$s (%2$s–%3$s) %4$s</string>
+    <string name="sleep_respiratory_rate_single">Atemfrequenz: %1$s %2$s</string>
+    <string name="sleep_respiratory_rate_chart">Atemfrequenz während des Schlafs</string>
     <string name="sleep_stage_awake">Wach</string>
     <string name="sleep_stage_rem">REM</string>
     <string name="sleep_stage_light">Leicht</string>
@@ -174,6 +179,6 @@
 
     <!-- Datenschutz -->
     <string name="rationale_title">Datenschutz &amp; Berechtigungen</string>
-    <string name="rationale_text">HealthDataViewer liest Gesundheitsdaten aus Health Connect ausschließlich, um sie auf diesem Gerät anzuzeigen.\n\n• Es werden nur Leseberechtigungen angefragt; die App schreibt keine Daten.\n• Es werden keine Gesundheitsdaten gespeichert, an Server übertragen oder mit Dritten geteilt. Nur ein selbst eingegebener Maximalpuls für die Pulszonen wird auf diesem Gerät gespeichert.\n• GPS-Strecken von Trainings werden ohne Karte angezeigt. Nur wenn du „In Karten-App öffnen“ oder „Als GPX teilen“ wählst, wird die Strecke als Datei an die von dir gewählte App übergeben.\n• Die App hat keinen Internetzugriff.\n\nGelesen werden: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Distanz, aktive Kalorien, Schlaf sowie Trainingseinheiten mit GPS-Strecke. Die Berechtigung „Vergangene Daten lesen“ ermöglicht die Anzeige von Tagen, die länger als 30 Tage zurückliegen.\n\nDu kannst die Berechtigungen jederzeit in den Health-Connect-Einstellungen widerrufen.</string>
+    <string name="rationale_text">HealthDataViewer liest Gesundheitsdaten aus Health Connect ausschließlich, um sie auf diesem Gerät anzuzeigen.\n\n• Es werden nur Leseberechtigungen angefragt; die App schreibt keine Daten.\n• Es werden keine Gesundheitsdaten gespeichert, an Server übertragen oder mit Dritten geteilt. Nur ein selbst eingegebener Maximalpuls für die Pulszonen wird auf diesem Gerät gespeichert.\n• GPS-Strecken von Trainings werden ohne Karte angezeigt. Nur wenn du „In Karten-App öffnen“ oder „Als GPX teilen“ wählst, wird die Strecke als Datei an die von dir gewählte App übergeben.\n• Die App hat keinen Internetzugriff.\n\nGelesen werden: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Atemfrequenz, Distanz, aktive Kalorien, Schlaf sowie Trainingseinheiten mit GPS-Strecke. Die Berechtigung „Vergangene Daten lesen“ ermöglicht die Anzeige von Tagen, die länger als 30 Tage zurückliegen.\n\nDu kannst die Berechtigungen jederzeit in den Health-Connect-Einstellungen widerrufen.</string>
     <string name="close">Schließen</string>
 </resources>

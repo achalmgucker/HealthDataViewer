@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.achalmgucker.healthdataviewer.R
 import de.achalmgucker.healthdataviewer.data.SleepAnalysis
@@ -51,7 +52,12 @@ private val CONNECT_GAP: Duration = Duration.ofMinutes(1)
  * eine Schlafebene (oben wach, unten Tiefschlaf). Gezeigt werden nur die Ebenen, die vorkommen.
  */
 @Composable
-fun Hypnogram(session: SleepInterval, zone: ZoneId, modifier: Modifier = Modifier) {
+fun Hypnogram(
+    session: SleepInterval,
+    zone: ZoneId,
+    modifier: Modifier = Modifier,
+    minPlotStart: Dp = 0.dp,
+) {
     val stages = session.stages
     if (stages.isEmpty()) return
     val levels = SleepLevel.entries.filter { level -> stages.any { it.level == level } }
@@ -79,7 +85,7 @@ fun Hypnogram(session: SleepInterval, zone: ZoneId, modifier: Modifier = Modifie
         val tickLayouts = tickTexts.map { textMeasurer.measure(it, labelStyle) }
         val tickHeight = tickLayouts.maxOfOrNull { it.size.height } ?: 0
 
-        val left = nameLayouts.maxOf { it.size.width } + gap
+        val left = maxOf(nameLayouts.maxOf { it.size.width } + gap, minPlotStart.toPx())
         val right = size.width - (tickLayouts.lastOrNull()?.size?.width ?: 0) / 2f
         val top = 0f
         val bottom = size.height - tickHeight - gap

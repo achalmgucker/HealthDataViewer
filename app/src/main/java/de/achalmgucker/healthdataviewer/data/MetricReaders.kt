@@ -6,6 +6,7 @@ import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.RespiratoryRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
@@ -134,7 +135,29 @@ internal object MetricReaders {
             .sortedByDescending { it.stages.size }
             .distinctBy { it.start to it.end }
             .sortedBy { it.start }
-        MetricData.Sleep(metric, sessions)
+        MetricData.Sleep(metric, withRespiratoryRate(client, sessions))
+    }
+
+    /**
+     * Ergänzt die Schlafsitzungen um die Atemfrequenz während der Sitzung. Fehlt die Berechtigung
+     * dafür, bleiben die Sitzungen ohne Atemfrequenz; der Schlaf wird trotzdem angezeigt.
+     */
+    private suspend fun withRespiratoryRate(
+        client: HealthConnectClient,
+        sessions: List<SleepInterval>,
+    ): List<SleepInterval> {
+        if (sessions.isEmpty()) return sessions
+        val points = try {
+            readAll(
+                client, RespiratoryRateRecord::class,
+                TimeRangeFilter.between(sessions.minOf { it.start }, sessions.maxOf { it.end }),
+            ).map { DataPoint(it.time, it.rate) }
+        } catch (_: SecurityException) {
+            return sessions
+        }
+        return sessions.map { session ->
+            session.copy(respiratoryRate = SleepAnalysis.pointsWithin(points, session.start, session.end))
+        }
     }
 
     /**

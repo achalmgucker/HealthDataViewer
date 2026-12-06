@@ -35,11 +35,14 @@ data class Stats(val min: Double, val max: Double, val average: Double, val coun
  *
  * @property stages Schlafphasen, auf die Sitzung beschnitten und sortiert; leer, wenn die
  *   schreibende App keine Phasen liefert.
+ * @property respiratoryRate Atemfrequenz (Atemzüge pro Minute) während der Sitzung, zeitlich
+ *   sortiert; leer ohne Messwerte oder ohne Berechtigung.
  */
 data class SleepInterval(
     val start: Instant,
     val end: Instant,
     val stages: List<SleepStage> = emptyList(),
+    val respiratoryRate: List<DataPoint> = emptyList(),
 ) {
     val duration: Duration get() = Duration.between(start, end)
 }

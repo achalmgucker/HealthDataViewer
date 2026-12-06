@@ -67,6 +67,12 @@ object SleepAnalysis {
         return durations.keys.associateWith { result.getValue(it) }
     }
 
+    /** Die Punkte im Zeitraum [start] … [end] (jeweils inklusive), ohne Duplikate und zeitlich sortiert. */
+    fun pointsWithin(points: List<DataPoint>, start: Instant, end: Instant): List<DataPoint> =
+        points.filter { !it.time.isBefore(start) && !it.time.isAfter(end) }
+            .distinct()
+            .sortedBy { it.time }
+
     /**
      * Volle Stunden zwischen [start] und [end] (jeweils inklusive) als Achsenbeschriftung; der
      * Abstand wird so gewählt, dass es höchstens [maxTicks] Marken sind.

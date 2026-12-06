@@ -4,9 +4,9 @@ Android-App, die die Gesundheitsdaten eines gewählten Tages aus **Health Connec
 
 - Pro Datentyp eine Karte. Bei genau einem Messwert wird dieser mit Uhrzeit angezeigt. Bei mehreren Messwerten erscheinen Min/Ø/Max und ein y/t-Diagramm (x-Achse 0–24 Uhr).
 - Tagesauswahl über einen Material-3-Datumsdialog sowie Pfeile für vorherigen/nächsten Tag. Zukünftige Tage sind gesperrt.
-- Unterstützte Datentypen: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Distanz, aktive Kalorien, Schlaf, Training.
+- Unterstützte Datentypen: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Atemfrequenz, Distanz, aktive Kalorien, Schlaf, Training.
 - Schritte, Distanz und Kalorien zeigen die Tagessumme und den Verlauf pro Stunde.
-- Schlaf wird dem Tag zugeordnet, an dem die Schlafsitzung endet.
+- Schlaf wird dem Tag zugeordnet, an dem die Schlafsitzung endet. Liefert die Quell-App Schlafphasen, zeigt die Karte ein Hypnogramm (Wach, REM, Leicht, Tief) mit Dauer und Anteil jeder Phase. Darunter steht die Atemfrequenz während des Schlafs (Ø, Bereich und Verlauf auf derselben Zeitachse).
 - Trainingseinheiten werden dem Tag zugeordnet, an dem sie beginnen. Pro Training werden Sportart, Uhrzeit, Dauer und der Name der Quell-App (z. B. „OHealth“) angezeigt.
 - Ein Tipp auf ein Training öffnet die Detailansicht: Dauer, Distanz, Tempo (Laufen, Gehen, Wandern) bzw. Geschwindigkeit, aktive Kalorien, Schritte, Puls (Ø/Max), Pulsverlauf und Zeit in den Pulszonen 1–5. Für die Pulszonen gibt man einmal den Maximalpuls ein; er wird nur auf dem Gerät gespeichert.
 - Der Kalender (Tipp auf das Datum) markiert alle Tage mit mindestens einem Training. Ein Training zählt zu dem Tag, an dem es beginnt.
@@ -66,6 +66,12 @@ Ein frischer Emulator hat keine Gesundheitsdaten. Möglichkeiten:
 Für Herzfrequenz mehrere Samples bzw. mehrere Gewichts- oder Blutdruckmessungen am selben Tag anlegen, damit das Diagramm erscheint.
 
 ## Versionen
+
+### In Arbeit
+
+- Schlafphasen als Hypnogramm mit Dauer und Anteil je Phase
+- Atemfrequenz als eigener Datentyp und als Verlauf während des Schlafs
+- Debug-Version: Startsymbol „HDV Datentypen“ prüft, welche Health-Connect-Datentypen auf dem Gerät Daten haben
 
 ### 1.1
 
