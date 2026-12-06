@@ -1,6 +1,7 @@
 # Sitzungsprotokoll: Entwicklung der App „HealthDataViewer“
 
 **Datum:** 15.11.2026
+**Fortsetzung:** 06.12.2026 (Abschnitte 15–19, Testgerät moto g42 über ADB per WLAN)
 **Projektverzeichnis:** `C:\Users\wolli\AndroidStudioProjects\HealthDataViewer`
 **Beteiligte:** Entwickler (Auftraggeber) und Claude Code (Modell Claude Opus 5.5) in der VS-Code-Erweiterung
 **Testgerät:** Motorola moto g84 5G, Android 17, per USB verbunden
@@ -471,12 +472,212 @@ Ergebnis: Commit „Version 1.1“ mit dem annotierten Tag `v1.1`.
 
 ---
 
+## 15. Schlafphasen als Hypnogramm
+
+### Angabe des Entwicklers
+
+> Enthalten die Health Daten für den Schlaf mehr Details als Beginn, Ende und Dauer des Schlafs?
+
+### Antwort
+
+`SleepSessionRecord` enthält zusätzlich Schlafphasen (`stages`: Wach, Wach im Bett, Nicht im Bett, Leicht, Tief, REM, Schlaf ohne genauere Phase, Unbekannt), Titel, Notiz, Zeitzonen und Metadaten (Quell-App, Gerät, Aufzeichnungsart). Vitalwerte während des Schlafs (Puls, HRV, Atemfrequenz, SpO₂) sind eigene Datentypen und lassen sich über den Zeitraum der Sitzung abfragen.
+
+### Angabe des Entwicklers
+
+> Ja, bau die Schlafphasen als Hypnogramm ein
+
+### Umsetzung
+
+- `SleepAnalysis` (neu): Zuordnung der Health-Connect-Phasen zu fünf Ebenen (Wach, REM, Leicht, Schlaf, Tief; „Wach im Bett“ und „Nicht im Bett“ zählen als wach, unbekannte Phasen bleiben eine Lücke), Zuschnitt auf die Sitzung, Dauer je Ebene, Stundenmarken für die x-Achse.
+- `SleepInterval` um `stages` erweitert. Kommt dieselbe Sitzung aus mehreren Quellen, wird die Version mit Phasen gezeigt.
+- `Hypnogram` (neu): selbst gezeichnetes Diagramm, nur vorkommende Ebenen, Treppenlinien zwischen den Phasen. Darunter Dauer und Anteil je Phase.
+
+### Angabe des Entwicklers
+
+> Ich möchte die Funktion auf dem Gerät 'Moto g42' prüfen. Es erlaubt Debugging über WLAN und ist mit dem Netzwerk verbunden.
+
+### Diagnose
+
+Für die aktuellen Nächte erschien kein Hypnogramm. Eine vorübergehende Logzeile zeigte: Die aktuellen Sitzungen stammen von OHealth (`com.heytap.health.international`) und haben **0 Phasen**. Die Logzeile wurde wieder entfernt (nie committet).
+
+### Angabe des Entwicklers
+
+> Nein. Es gibt ältere Daten auf dem Gerät, bei dem die Schlafphasen an Health übertragen wurden ([Datum entfernt]). Das Diagramm sieht gut aus. Bitte überprüfe es.
+
+### Prüfung
+
+Ältere Nacht mit Phasen (Quelle Mobvoi): Verlauf plausibel, Stundenmarken richtig. Gefunden: Die einzeln gerundeten Anteile ergaben zusammen 101 %.
+
+### Angabe des Entwicklers
+
+> Ja, Rundung korrigieren und dann committen
+
+### Umsetzung
+
+- `SleepAnalysis.percentages`: Rundung nach Hare-Niemeyer (abrunden, Restpunkte an die größten Nachkommareste), Summe immer 100 %. Auf dem Gerät nachgeprüft.
+- Unit-Tests `SleepAnalysisTest`.
+
+Ergebnis: Commit „Schlafphasen als Hypnogramm“.
+
+---
+
+## 16. Prüfung der verfügbaren Datentypen (nur Debug-Version)
+
+### Angabe des Entwicklers
+
+> Diese App verarbeitet bereits sehr viele Datentypen aus Health. Enthält Health darüber hinaus noch weitere Details oder Strukturen, die in dieser App angezeigt werden könnten? Bitte gib mir einen kurzen Überblick über potenzielle Erweiterungen.
+
+### Antwort
+
+Überblick in drei Gruppen: mehr aus vorhandenen Daten (Trainingsabschnitte und -runden, Vitalwerte im Schlaf, Blutdruck-Messort, Metadaten), neue Datentypen (Vitalwerte, Körper, Aktivität, Ernährung, Zyklus, medizinische Daten) und neue Ansichten (Verläufe über Wochen und Monate, Datenquellen).
+
+### Angabe des Entwicklers
+
+> Ja, bau die Prüfung der verfügbaren Datentypen ein. Das Gerät g42 ist wieder im Netzwerk erreichbar.
+
+### Umsetzung
+
+- Nur im Quellset `debug`: Activity „HDV Datentypen“ mit eigenem Startsymbol, Katalog aller 45 Datentypen von Health Connect 1.1.0, zusätzliche Leseberechtigungen nur im Debug-Manifest. Die Release-Version bleibt unverändert.
+- Je Datentyp: ältester und neuester Eintrag (einzeln gelesen), Anzahl, Quell-Apps und Geräte aus den neuesten höchstens 5000 Einträgen, Unterstrukturen (Schlafphasen, Trainingsabschnitte, Runden …). Ausgabe auf dem Bildschirm und im Logcat (Tag `HDV_TYPES`).
+- Drei Typen (Achtsamkeit, Hauttemperatur, Trainingspläne) hängen von Funktionen der Health-Connect-Version ab und werden vorher geprüft. Die gemeinsamen Schnittstellen `InstantaneousRecord`/`IntervalRecord` sind in Health Connect intern; der Zeitpunkt wird deshalb über die Getter der Record-Klassen ermittelt.
+
+### Ergebnis auf dem moto g42
+
+Neben den bereits genutzten Datentypen lagen u. a. Daten für Atemfrequenz (OHealth) und VO2max (Mobvoi) vor. Schlaf: ein Teil der Nächte mit Phasen. Training: ein Teil mit Abschnitten (OHealth) bzw. Runden (Mobvoi). Für die übrigen Typen lagen keine Daten vor.
+
+Ergebnis: Commit „Debug-Prüfung der verfügbaren Health-Connect-Datentypen“.
+
+---
+
+## 17. Atemfrequenz im Schlaf
+
+### Angabe des Entwicklers
+
+> Ja, committen und dann Atemfrequenz im Schlaf einbauen
+
+### Umsetzung
+
+- Neuer Datentyp `RESPIRATORY_RATE` (eigene Karte, eine Nachkommastelle, da OHealth halbe Werte liefert) mit Berechtigung `READ_RESPIRATORY_RATE`; Datenschutztext ergänzt.
+- Der Schlaf-Reader ergänzt jede Sitzung um die Atemfrequenz während der Sitzung. Ohne Berechtigung bleibt der Schlaf ohne Atemfrequenz.
+- Schlafkarte: „Atemfrequenz: Ø x,x (x,x–x,x) Atemzüge/min“ und Verlauf. `LineChart` und `Hypnogram` erhielten einen gemeinsamen linken Mindestrand, damit die Zeitachsen bündig sind.
+
+### Prüfung auf dem moto g42
+
+Atemfrequenz in der Schlafkarte für mehrere Nächte in Ordnung; Text bei nur einem Messwert vereinfacht. Eine Nacht mit Phasen **und** Atemfrequenz gibt es in den Daten nicht (Phasen und Atemfrequenz stammen aus verschiedenen Zeiträumen und Quell-Apps); die Kombination ist nur in der Vorschau geprüft.
+
+### Angabe des Entwicklers
+
+> Ja, committen.
+
+Ergebnis: Commit „Atemfrequenz als Datentyp und während des Schlafs“.
+
+---
+
+## 18. Trainingsdetails mit Abschnitten und Runden
+
+### Angabe des Entwicklers
+
+> Jetzt die Trainingsdetails mit Abschnitten und Runden einbauen
+
+### Umsetzung (erster Entwurf)
+
+- `ExerciseSegmentInfo` und `ExerciseLapInfo`; Strecke, Abschnitte und Runden werden mit einer einzigen Abfrage des Trainings gelesen (`readSessionParts`).
+- Deutsche Namen für alle 67 Abschnittsarten von Health Connect.
+- Während der Umsetzung riss die ADB-Verbindung zum moto g42 ab.
+
+### Angabe des Entwicklers
+
+> Das Gerät ist wieder verbunden, bitte prüfen
+
+### Analyse der echten Daten
+
+- Abschnitte liefert nur OHealth: Ausdauer-Abschnitte (z. B. Gehen) im Wechsel mit **Pause**, lückenlos aneinander, teils über hundert Abschnitte pro Training.
+- Die Wiederholungen sind bei allen Abschnitten genau 1 (Platzhalter).
+- Runden liefert nur Mobvoi, alle mit Länge.
+
+### Anpassung
+
+- Wiederholungen nur bei Kraft- und Körpergewichtsübungen (`ExerciseTypes.hasRepetitions`).
+- Statt einer langen Liste: Zeitleiste über die Trainingsdauer (Bewegung farbig, Pausen grau), Zusammenfassung je Art („Gehen n× · mm:ss Min.“), Einzelliste ab 9 Abschnitten eingeklappt.
+- Runden mit einheitlicher Längeneinheit je Training, Tempo bzw. Geschwindigkeit und Ø-Puls.
+- Die Debug-Prüfung listet zusätzlich Abschnittsarten, Wiederholungen, Rundenlängen und Beispieltrainings.
+- Unit-Tests für Ø-Puls je Zeitraum, Wiederholungen und Zusammenfassung.
+
+### Prüfung auf dem moto g42
+
+- Training mit sehr vielen Abschnitten: Zeitleiste, Zusammenfassung und Einzelliste in Ordnung; die Dauern von Bewegung und Pause ergeben zusammen die Trainingsdauer.
+- Training mit Runden: Länge, Dauer und Ø-Puls je Runde in Ordnung; Geschwindigkeit stichprobenartig nachgerechnet. Danach einheitliche Längeneinheit je Training eingeführt.
+- Die Mobvoi-App ist nicht mehr installiert; ihr Name lässt sich nicht ermitteln, angezeigt wird der Paketname.
+
+### Angabe des Entwicklers
+
+> Ja, committen.
+
+Ergebnis: Commit „Trainingsdetails mit Abschnitten und Runden“.
+
+---
+
+## 19. Version 1.2
+
+### Angabe des Entwicklers
+
+> Version 1.2 vorbereiten
+
+### Umsetzung
+
+- `versionCode` 2 → 3, `versionName` „1.1“ → „1.2“. Wie bei 1.1 eine kleine Versionsstufe, da Funktionen hinzugekommen sind. Neu ist die Berechtigung „Atemfrequenz lesen“; bestehende Installationen zeigen dafür den Hinweis auf eine fehlende Berechtigung.
+- README: Abschnitt „In Arbeit“ wird zu „1.2“.
+- Dieses Protokoll um die Abschnitte 15–19 ergänzt.
+- Auf dem moto g42 installiert; Android meldet `versionName=1.2`, `versionCode=3`.
+
+### Angabe des Entwicklers
+
+> Ja, committen und Tag v1.2 setzen.
+
+### Angabe des Entwicklers
+
+> Vor dem Pushen bitte prüfen, dass keine vertraulichen Informationen (Passwörter, private Schlüssel etc.) im Repository liegen oder hinzukommen.
+
+### Prüfung
+
+- Gesamter Verlauf und die noch nicht gepushten Commits: keine Schlüssel- oder Signaturdateien, keine privaten Schlüssel, keine Passwörter oder Tokens, keine IP-Adressen oder Gerätekennungen.
+- Gefunden: konkrete Gesundheitswerte vom Testgerät (Daten, Uhrzeiten, Messwerte, Mengen) in diesem Protokoll, im Rundungstest der Schlafphasen und in einem Code-Kommentar.
+
+### Angabe des Entwicklers
+
+> Bitte folge Vorschlag B und anonymisiere die Daten mit Bezug auf Health.
+> Die E-Mail Adresse darf öffentlich sein.
+> Die lokalen Dateinamen dürfen genannt werden.
+
+### Umsetzung
+
+- In diesem Protokoll Daten, Uhrzeiten, Messwerte und Mengen der Gesundheitsdaten durch allgemeine Angaben ersetzt.
+- Rundungstest der Schlafphasen und ein Code-Kommentar verwenden erfundene Werte.
+
+### Angabe des Entwicklers
+
+> Ja, auch aus dem Verlauf entfernen und dann pushen.
+
+### Umsetzung
+
+- Die noch nicht gepushten Commits seit `v1.1` neu aufgebaut (`git rebase` mit vorgegebener Arbeitsliste): Die erfundenen Werte stehen direkt in „Schlafphasen als Hypnogramm“ (Test) und „Trainingsdetails mit Abschnitten und Runden“ (Kommentar); ein separater Anonymisierungs-Commit entfällt. Der Endstand der Dateien ist unverändert (gleicher Tree-Hash).
+- Tag `v1.2` neu gesetzt, danach `master` und `v1.2` nach GitHub gepusht.
+
+Ergebnis: Commit „Version 1.2“ mit dem annotierten Tag `v1.2`.
+
+---
+
 ## Stand am Ende der Sitzung
 
 ### Git-Verlauf (Branch `master`)
 
 ```
-(dieser Commit, Tag v1.1) Version 1.1
+(dieser Commit, Tag v1.2) Version 1.2
+1e7e73f Trainingsdetails mit Abschnitten und Runden
+3001bfe Atemfrequenz als Datentyp und während des Schlafs
+74392fb Debug-Prüfung der verfügbaren Health-Connect-Datentypen
+bf623ba Schlafphasen als Hypnogramm
+f2f5f42 Version 1.1 (Tag v1.1)
 5f311bb Hinweis bei Outdoor-Trainings ohne GPS-Strecke
 6a8a6fb Kalender markiert nur Tage mit Training
 b07e7e3 GPS-Strecke der Trainings mit GPX-Export
@@ -494,11 +695,12 @@ e9e5133 Initieler Prompt
 | Prüfung | Ergebnis |
 |---|---|
 | `assembleDebug` | erfolgreich |
-| `testDebugUnitTest` | 46 von 46 bestanden (DayRange 6, StatsAndBuckets 7, GapSplitter 5, AxisScale 6, CalendarMath 6, ExerciseAnalysis 10, Route 6) |
+| `testDebugUnitTest` | 60 von 60 bestanden (DayRange 6, StatsAndBuckets 7, GapSplitter 5, AxisScale 6, CalendarMath 6, ExerciseAnalysis 14, Route 6, SleepAnalysis 10) |
 | `lintDebug` | keine Befunde zum Code; nur Hinweise auf neuere Versionen von AGP und Bibliotheken |
 | Gerätetest moto g84 (Android 17) | Start, Berechtigungen, Tagesansicht, Diagramm mit Lücken, Kalender mit Markierung: in Ordnung |
 | Gerätetest Training (OnePlus Watch 4 über OHealth) | Trainingsliste, Sportart, Quelle, Detailansicht mit Pulsverlauf und Pulszonen, Wochen- und Monatssummen, GPS-Strecke mit Freigabe und Export, Kalender mit Trainingstagen: in Ordnung |
 | Gerätetest moto g42 (Android 16, ADB über WLAN) | Diagnose fehlende Radstrecke; Hinweis bei Outdoor-Training ohne Strecke: in Ordnung |
+| Gerätetest moto g42, Version 1.2 | Hypnogramm, Atemfrequenz im Schlaf, Datentyp-Prüfung, Abschnitte und Runden: in Ordnung |
 
 ### Offene Punkte und Empfehlungen
 
@@ -509,6 +711,9 @@ e9e5133 Initieler Prompt
 5. **Datei `gradle-daemon-jvm.properties`:** entscheiden, ob sie im Repository bleiben soll.
 6. **Remote-Repository:** Bei Bedarf ein Remote einrichten (z. B. GitHub) und pushen.
 7. **JDK für Gradle:** Das JBR in `Android Studio` reparieren oder Gradle dauerhaft auf ein JDK festlegen (z. B. `org.gradle.java.installations.paths` in der eigenen `gradle.properties` unter `%USERPROFILE%\.gradle`).
-8. **Training erweitern:** Runden und Abschnitte.
+8. ~~**Training erweitern:** Runden und Abschnitte.~~ Erledigt in Version 1.2.
 9. **GPS-Strecken aus OHealth:** OHealth 5.1.16 gibt keine Strecken an Health Connect weiter (fehlende Berechtigung `WRITE_EXERCISE_ROUTE`). Nach OHealth-Updates erneut prüfen.
 10. **Release:** Für eine Veröffentlichung im Play Store sind eine Signatur, gegebenenfalls Minifizierung und die Health-Connect-Deklaration in der Play Console nötig.
+11. **Hypnogramm mit Atemfrequenz:** Eine Nacht mit Phasen und Atemfrequenz gab es in den Daten nicht; die bündigen Zeitachsen sind nur in der Vorschau geprüft.
+12. **Wiederholungen bei Kraftübungen:** Mit echten Daten noch nicht gesehen (OHealth liefert nur Platzhalter), nur in der Vorschau geprüft.
+13. **Weitere Erweiterungen laut Datentyp-Prüfung:** VO2max als Verlauf, Etagen und Höhenmeter im Training, Verläufe über Wochen und Monate.

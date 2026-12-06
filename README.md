@@ -69,12 +69,12 @@ Für Herzfrequenz mehrere Samples bzw. mehrere Gewichts- oder Blutdruckmessungen
 
 ## Versionen
 
-### In Arbeit
+### 1.2
 
-- Schlafphasen als Hypnogramm mit Dauer und Anteil je Phase
-- Atemfrequenz als eigener Datentyp und als Verlauf während des Schlafs
-- Trainingsdetails: Abschnitte (Zeitleiste, Zusammenfassung, Einzelliste) und Runden
-- Debug-Version: Startsymbol „HDV Datentypen“ prüft, welche Health-Connect-Datentypen auf dem Gerät Daten haben
+- Schlafphasen als Hypnogramm (Wach, REM, Leicht, Tief) mit Dauer und Anteil je Phase; die Anteile ergeben zusammen genau 100 %
+- Atemfrequenz als eigener Datentyp und als Verlauf während des Schlafs (neue Berechtigung „Atemfrequenz lesen“)
+- Trainingsdetails: Abschnitte als Zeitleiste mit Zusammenfassung je Art und aufklappbarer Einzelliste; Runden mit Länge, Tempo bzw. Geschwindigkeit und Ø-Puls
+- Nur Debug-Version: Startsymbol „HDV Datentypen“ prüft, welche Health-Connect-Datentypen auf dem Gerät Daten haben
 
 ### 1.1
 
