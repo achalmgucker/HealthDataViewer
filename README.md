@@ -9,6 +9,8 @@ Android-App, die die Gesundheitsdaten eines gewählten Tages aus **Health Connec
 - Schlaf wird dem Tag zugeordnet, an dem die Schlafsitzung endet. Liefert die Quell-App Schlafphasen, zeigt die Karte ein Hypnogramm (Wach, REM, Leicht, Tief) mit Dauer und Anteil jeder Phase. Darunter steht die Atemfrequenz während des Schlafs (Ø, Bereich und Verlauf auf derselben Zeitachse).
 - Trainingseinheiten werden dem Tag zugeordnet, an dem sie beginnen. Pro Training werden Sportart, Uhrzeit, Dauer und der Name der Quell-App (z. B. „OHealth“) angezeigt.
 - Ein Tipp auf ein Training öffnet die Detailansicht: Dauer, Distanz, Tempo (Laufen, Gehen, Wandern) bzw. Geschwindigkeit, aktive Kalorien, Schritte, Puls (Ø/Max), Pulsverlauf und Zeit in den Pulszonen 1–5. Für die Pulszonen gibt man einmal den Maximalpuls ein; er wird nur auf dem Gerät gespeichert.
+- Liefert die Quell-App Abschnitte, zeigt die Detailansicht eine Zeitleiste (Bewegung farbig, Pausen grau), Anzahl und Dauer je Abschnittsart sowie auf Wunsch jeden Abschnitt mit Zeitraum und Ø-Puls. Wiederholungen erscheinen nur bei Kraftübungen; OHealth setzt sie bei Gehen, Radfahren und Pausen pauschal auf 1.
+- Liefert die Quell-App Runden, stehen sie mit Länge, Tempo bzw. Geschwindigkeit und Ø-Puls in der Detailansicht.
 - Der Kalender (Tipp auf das Datum) markiert alle Tage mit mindestens einem Training. Ein Training zählt zu dem Tag, an dem es beginnt.
 - Unter den Trainings des Tages stehen Trainingszeit und Anzahl der Trainings für die Woche und den Monat des gewählten Tages. Die Woche beginnt am Wochentag der Spracheinstellung (wie im Kalender).
 - GPS-Strecke in der Detailansicht: Linie ohne Kartenhintergrund mit Start, Ziel, Maßstab und Nordpfeil, dazu GPS-Distanz, Anstieg, Höhenbereich und Höhenprofil. Health Connect gibt Strecken erst nach Zustimmung frei (pro Training oder dauerhaft). Über „In Karten-App öffnen“ und „Als GPX teilen“ lässt sich die Strecke als GPX-Datei an andere Apps übergeben; die App selbst bleibt ohne Internetzugriff.
@@ -71,6 +73,7 @@ Für Herzfrequenz mehrere Samples bzw. mehrere Gewichts- oder Blutdruckmessungen
 
 - Schlafphasen als Hypnogramm mit Dauer und Anteil je Phase
 - Atemfrequenz als eigener Datentyp und als Verlauf während des Schlafs
+- Trainingsdetails: Abschnitte (Zeitleiste, Zusammenfassung, Einzelliste) und Runden
 - Debug-Version: Startsymbol „HDV Datentypen“ prüft, welche Health-Connect-Datentypen auf dem Gerät Daten haben
 
 ### 1.1

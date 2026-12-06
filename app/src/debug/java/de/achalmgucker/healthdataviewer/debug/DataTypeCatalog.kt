@@ -113,6 +113,46 @@ object DataTypeCatalog {
                 r.countLine("mit Notiz") { it.notes != null },
                 r.countLine("mit GPS-Strecke") { it.exerciseRouteResult is ExerciseRouteResult.Data },
                 r.countLine("mit Trainingsplan") { it.plannedExerciseSessionId != null },
+                "Abschnittsarten (Typ=Anzahl): " + r.flatMap { it.segments }
+                    .groupingBy { it.segmentType }.eachCount().toSortedMap(),
+                "Wiederholungen je Abschnittsart (Typ: min–max, Ø): " + r.flatMap { it.segments }
+                    .groupBy { it.segmentType }
+                    .mapValues { (_, l) ->
+                        "${l.minOf { it.repetitions }}–${l.maxOf { it.repetitions }}, Ø ${l.map { it.repetitions }.average().toInt()}"
+                    }
+                    .toSortedMap(),
+                "Abschnittsdauer je Art (Typ: min–max s): " + r.flatMap { it.segments }
+                    .groupBy { it.segmentType }
+                    .mapValues { (_, l) ->
+                        val secs = l.map { java.time.Duration.between(it.startTime, it.endTime).seconds }
+                        "${secs.min()}–${secs.max()}"
+                    }
+                    .toSortedMap(),
+                "Abschnitte lückenlos aneinander: " + r.count { rec ->
+                    rec.segments.size > 1 && rec.segments.sortedBy { it.startTime }.zipWithNext().all { (a, b) -> a.endTime == b.startTime }
+                } + " von " + r.count { it.segments.size > 1 },
+                "Abschnitte mit Wiederholungen: " + r.flatMap { it.segments }.count { it.repetitions > 0 } +
+                    " von " + r.sumOf { it.segments.size },
+                "Abschnitte je Training (Sportart: min–max): " + r.filter { it.segments.isNotEmpty() }
+                    .groupBy { it.exerciseType }
+                    .mapValues { (_, l) -> "${l.minOf { it.segments.size }}–${l.maxOf { it.segments.size }}" }
+                    .toSortedMap(),
+                "Runden mit Länge: " + r.flatMap { it.laps }.count { it.length != null } +
+                    " von " + r.sumOf { it.laps.size },
+                "Runden je Training (Sportart: min–max): " + r.filter { it.laps.isNotEmpty() }
+                    .groupBy { it.exerciseType }
+                    .mapValues { (_, l) -> "${l.minOf { it.laps.size }}–${l.maxOf { it.laps.size }}" }
+                    .toSortedMap(),
+                "Quellen mit Abschnitten: " + r.filter { it.segments.isNotEmpty() }
+                    .groupingBy { it.metadata.dataOrigin.packageName }.eachCount(),
+                "Quellen mit Runden: " + r.filter { it.laps.isNotEmpty() }
+                    .groupingBy { it.metadata.dataOrigin.packageName }.eachCount(),
+                "Beispiele mit Abschnitten (Beginn, Sportart, Anzahl): " + r.filter { it.segments.isNotEmpty() }
+                    .sortedByDescending { it.startTime }.take(6)
+                    .map { "${it.startTime} ${it.exerciseType} ${it.segments.size}" },
+                "Beispiele mit Runden (Beginn, Sportart, Anzahl): " + r.filter { it.laps.isNotEmpty() }
+                    .sortedByDescending { it.startTime }.take(4)
+                    .map { "${it.startTime} ${it.exerciseType} ${it.laps.size}" },
             )
         },
 

@@ -336,7 +336,7 @@ private fun DayChart(series: List<Series>, day: DayRange, contentDescription: St
 }
 
 @Composable
-private fun LegendDot(color: Color) {
+internal fun LegendDot(color: Color) {
     Box(
         Modifier
             .size(10.dp)

@@ -1,5 +1,6 @@
 package de.achalmgucker.healthdataviewer.data
 
+import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -132,5 +133,55 @@ class ExerciseAnalysisTest {
         val empty = ExerciseAnalysis.summarize(emptyList(), LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31), zone)
         assertEquals(0, empty.count)
         assertEquals(Duration.ZERO, empty.total)
+    }
+
+    @Test
+    fun averageHeartRate_startInclusiveEndExclusive() {
+        val samples = listOf(at(0, 100.0), at(30, 120.0), at(60, 140.0), at(90, 200.0))
+        // 0 s und 30 s zählen, 60 s ist das Ende und zählt nicht mehr.
+        assertEquals(110.0, ExerciseAnalysis.averageHeartRate(samples, t0, t0.plusSeconds(60))!!, 1e-9)
+        assertEquals(170.0, ExerciseAnalysis.averageHeartRate(samples, t0.plusSeconds(60), t0.plusSeconds(120))!!, 1e-9)
+    }
+
+    @Test
+    fun averageHeartRate_nullWithoutSamplesInRange() {
+        assertNull(ExerciseAnalysis.averageHeartRate(listOf(at(0, 100.0)), t0.plusSeconds(10), t0.plusSeconds(20)))
+        assertNull(ExerciseAnalysis.averageHeartRate(emptyList(), t0, t0.plusSeconds(20)))
+    }
+
+    private fun segment(fromSec: Long, toSec: Long, type: Int, reps: Int = 0) =
+        ExerciseSegmentInfo(t0.plusSeconds(fromSec), t0.plusSeconds(toSec), type, reps)
+
+    @Test
+    fun totalRepetitions_onlyCountsStrengthExercises() {
+        val segments = listOf(
+            segment(0, 40, ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS, 12),
+            segment(40, 100, ExerciseSegment.EXERCISE_SEGMENT_TYPE_REST, 1),
+            segment(100, 140, ExerciseSegment.EXERCISE_SEGMENT_TYPE_SQUAT, 10),
+            // OHealth setzt bei Gehen die Wiederholungen pauschal auf 1.
+            segment(140, 600, ExerciseSegment.EXERCISE_SEGMENT_TYPE_WALKING, 1),
+        )
+        assertEquals(22, ExerciseAnalysis.totalRepetitions(segments))
+        assertEquals(0, ExerciseAnalysis.totalRepetitions(emptyList()))
+    }
+
+    @Test
+    fun segmentSummary_groupsByTypeWithPausesLast() {
+        val segments = listOf(
+            segment(0, 300, ExerciseSegment.EXERCISE_SEGMENT_TYPE_WALKING, 1),
+            segment(300, 330, ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE, 1),
+            segment(330, 400, ExerciseSegment.EXERCISE_SEGMENT_TYPE_BIKING, 1),
+            segment(400, 900, ExerciseSegment.EXERCISE_SEGMENT_TYPE_WALKING, 1),
+            segment(900, 950, ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE, 1),
+        )
+        val summary = ExerciseAnalysis.segmentSummary(segments)
+        assertEquals(
+            listOf(
+                SegmentTypeSummary(ExerciseSegment.EXERCISE_SEGMENT_TYPE_WALKING, 2, Duration.ofSeconds(800), 0),
+                SegmentTypeSummary(ExerciseSegment.EXERCISE_SEGMENT_TYPE_BIKING, 1, Duration.ofSeconds(70), 0),
+                SegmentTypeSummary(ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE, 2, Duration.ofSeconds(80), 0),
+            ),
+            summary,
+        )
     }
 }

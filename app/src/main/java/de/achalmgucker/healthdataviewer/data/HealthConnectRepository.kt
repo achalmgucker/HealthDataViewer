@@ -102,8 +102,9 @@ class HealthConnectRepository(private val context: Context) {
             if (metrics.isEmpty()) null
             else client.aggregate(AggregateRequest(metrics, TimeRangeFilter.between(session.start, session.end)))
         }
-        val route = async { readRoute(session) }
+        val parts = async { readSessionParts(session) }
         val result = aggregates.await()
+        val (route, segments, laps) = parts.await()
         ExerciseDetails(
             session = session,
             heartRate = heartRate.await(),
@@ -111,29 +112,50 @@ class HealthConnectRepository(private val context: Context) {
             activeKcal = result?.get(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)?.inKilocalories,
             steps = result?.get(StepsRecord.COUNT_TOTAL),
             missingMetrics = DETAIL_METRICS - granted,
-            route = route.await(),
+            route = route,
+            segments = segments,
+            laps = laps,
         )
     }
 
+    /** Was ein Training selbst enthält: GPS-Strecke, Abschnitte und Runden. */
+    private data class SessionParts(
+        val route: RouteState,
+        val segments: List<ExerciseSegmentInfo>,
+        val laps: List<ExerciseLapInfo>,
+    )
+
     /**
-     * GPS-Strecke eines Trainings. Strecken anderer Apps gibt Health Connect nur frei, wenn
-     * `READ_EXERCISE_ROUTES` erteilt ist oder der Nutzer pro Training zustimmt; sonst
-     * [RouteState.ConsentRequired]. Fehler führen nicht zum Abbruch der Detailansicht.
+     * Liest das Training erneut, um Strecke, Abschnitte und Runden zu erhalten. Strecken anderer
+     * Apps gibt Health Connect nur frei, wenn `READ_EXERCISE_ROUTES` erteilt ist oder der Nutzer
+     * pro Training zustimmt; sonst [RouteState.ConsentRequired]. Fehler führen nicht zum Abbruch
+     * der Detailansicht.
      */
-    private suspend fun readRoute(session: ExerciseInterval): RouteState {
-        if (session.id.isBlank()) return RouteState.NoData
+    private suspend fun readSessionParts(session: ExerciseInterval): SessionParts {
+        val empty = SessionParts(RouteState.NoData, emptyList(), emptyList())
+        if (session.id.isBlank()) return empty
         return try {
-            when (val result = client.readRecord(ExerciseSessionRecord::class, session.id).record.exerciseRouteResult) {
+            val record = client.readRecord(ExerciseSessionRecord::class, session.id).record
+            val route = when (val result = record.exerciseRouteResult) {
                 is ExerciseRouteResult.Data -> result.exerciseRoute.toRoutePoints()
                     .let { if (it.size >= 2) RouteState.Data(it) else RouteState.NoData }
                 is ExerciseRouteResult.ConsentRequired -> RouteState.ConsentRequired
                 else -> RouteState.NoData
             }
+            SessionParts(
+                route = route,
+                segments = record.segments
+                    .map { ExerciseSegmentInfo(it.startTime, it.endTime, it.segmentType, it.repetitions) }
+                    .sortedBy { it.start },
+                laps = record.laps
+                    .map { ExerciseLapInfo(it.startTime, it.endTime, it.length?.inMeters) }
+                    .sortedBy { it.start },
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Strecke für Training ${session.id} konnte nicht gelesen werden", e)
-            RouteState.NoData
+            Log.w(TAG, "Strecke, Abschnitte und Runden für Training ${session.id} konnten nicht gelesen werden", e)
+            empty
         }
     }
 

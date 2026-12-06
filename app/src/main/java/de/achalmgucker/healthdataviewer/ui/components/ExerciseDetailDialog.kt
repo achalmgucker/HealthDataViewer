@@ -1,5 +1,12 @@
 package de.achalmgucker.healthdataviewer.ui.components
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +60,9 @@ import de.achalmgucker.healthdataviewer.data.DataPoint
 import de.achalmgucker.healthdataviewer.data.ExerciseAnalysis
 import de.achalmgucker.healthdataviewer.data.ExerciseDetails
 import de.achalmgucker.healthdataviewer.data.ExerciseInterval
+import de.achalmgucker.healthdataviewer.data.ExerciseLapInfo
+import de.achalmgucker.healthdataviewer.data.ExerciseSegmentInfo
+import de.achalmgucker.healthdataviewer.data.ExerciseTypes
 import de.achalmgucker.healthdataviewer.data.GapSplitter
 import de.achalmgucker.healthdataviewer.data.Stats
 import de.achalmgucker.healthdataviewer.ui.ExerciseDetailState
@@ -195,6 +206,13 @@ private fun DetailSections(details: ExerciseDetails, maxHeartRate: Int?, onSetMa
         }
     }
 
+    if (details.segments.isNotEmpty()) {
+        SectionCard(stringResource(R.string.exercise_segments)) { SegmentList(details) }
+    }
+    if (details.laps.isNotEmpty()) {
+        SectionCard(stringResource(R.string.exercise_laps)) { LapList(details) }
+    }
+
     if (editMaxHeartRate) {
         MaxHeartRateDialog(
             current = maxHeartRate,
@@ -206,6 +224,219 @@ private fun DetailSections(details: ExerciseDetails, maxHeartRate: Int?, onSetMa
         )
     }
 }
+
+/** Zeitraum eines Abschnitts bzw. einer Runde ab Trainingsbeginn, Dauer und Ø-Puls. */
+@Composable
+private fun partTimeText(details: ExerciseDetails, start: Instant, end: Instant): String {
+    val sessionStart = details.session.start
+    val from = Formatters.minutesSeconds(Duration.between(sessionStart, start).coerceAtLeast(Duration.ZERO))
+    val to = Formatters.minutesSeconds(Duration.between(sessionStart, end).coerceAtLeast(Duration.ZERO))
+    val duration = Formatters.minutesSeconds(Duration.between(start, end).coerceAtLeast(Duration.ZERO))
+    val heartRate = ExerciseAnalysis.averageHeartRate(details.heartRate, start, end)
+    return if (heartRate == null) {
+        stringResource(R.string.exercise_part_time, from, to, duration)
+    } else {
+        stringResource(R.string.exercise_part_time_hr, from, to, duration, Formatters.number(heartRate, 0))
+    }
+}
+
+@Composable
+private fun PartTimesHint() {
+    Text(
+        stringResource(R.string.exercise_times_since_start),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Höchstens so viele Abschnitte werden sofort einzeln aufgelistet, sonst erst auf Wunsch. */
+private const val SEGMENTS_SHOWN_EXPANDED = 8
+
+/**
+ * Abschnitte eines Trainings: Zeitleiste über die Trainingsdauer, Zusammenfassung je Art und die
+ * einzelnen Abschnitte. OHealth zerlegt z. B. Gehen in viele Bewegungs- und Pausenabschnitte; die
+ * Einzelliste ist dann zunächst eingeklappt.
+ */
+@Composable
+private fun SegmentList(details: ExerciseDetails) {
+    val segments = details.segments
+    val summary = remember(segments) { ExerciseAnalysis.segmentSummary(segments) }
+    val colors = segmentColors(summary.map { it.type })
+    val count = pluralStringResource(R.plurals.exercise_segment_count, segments.size, segments.size)
+    val reps = ExerciseAnalysis.totalRepetitions(segments)
+    Text(
+        if (reps > 0) {
+            stringResource(
+                R.string.exercise_segment_count_with_reps, count,
+                pluralStringResource(R.plurals.exercise_repetitions, reps, reps),
+            )
+        } else {
+            count
+        },
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    SegmentTimeline(details, colors)
+    summary.forEach { item ->
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            LegendDot(colors.getValue(item.type))
+            Spacer(Modifier.width(8.dp))
+            Text(segmentName(item.type), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text(
+                if (item.repetitions > 0) {
+                    stringResource(R.string.exercise_segment_type_summary_reps, item.count, compactDuration(item.total), item.repetitions)
+                } else {
+                    stringResource(R.string.exercise_segment_type_summary, item.count, compactDuration(item.total))
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+
+    var expanded by rememberSaveable { mutableStateOf(segments.size <= SEGMENTS_SHOWN_EXPANDED) }
+    if (expanded) {
+        HorizontalDivider(Modifier.padding(vertical = 4.dp))
+        segments.forEachIndexed { index, segment -> SegmentRow(index + 1, segment, details) }
+        PartTimesHint()
+    }
+    if (segments.size > SEGMENTS_SHOWN_EXPANDED) {
+        TextButton(onClick = { expanded = !expanded }) {
+            Text(
+                if (expanded) stringResource(R.string.exercise_segments_show_less)
+                else stringResource(R.string.exercise_segments_show_all, segments.size)
+            )
+        }
+    }
+}
+
+/** Name einer Abschnittsart, unbekannte als „Abschnitt (Typ n)“. */
+@Composable
+private fun segmentName(type: Int): String =
+    ExerciseTypes.segmentLabelRes(type)?.let { stringResource(it) } ?: stringResource(R.string.segment_unknown, type)
+
+/** Farbe je Abschnittsart: Pausen grau, Bewegungsarten in der Reihenfolge von [types] aus einer festen Palette. */
+@Composable
+private fun segmentColors(types: List<Int>): Map<Int, Color> {
+    val palette = listOf(
+        MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary,
+        Color(0xFF66BB6A), Color(0xFFFFA726), Color(0xFFAB47BC), Color(0xFF26A69A),
+    )
+    val resting = MaterialTheme.colorScheme.outline
+    var next = 0
+    return types.associateWith { type ->
+        if (ExerciseTypes.isRestingSegment(type)) resting else palette[next++ % palette.size]
+    }
+}
+
+/** Dauer unter einer Stunde als „12:05 Min.“, sonst als „1 Std. 5 Min.“. */
+@Composable
+private fun compactDuration(duration: Duration): String =
+    if (duration < Duration.ofHours(1)) {
+        stringResource(R.string.duration_min_sec, Formatters.minutesSeconds(duration))
+    } else {
+        durationText(duration)
+    }
+
+/** Zeitleiste über die gesamte Trainingsdauer; jeder Abschnitt in der Farbe seiner Art. */
+@Composable
+private fun SegmentTimeline(details: ExerciseDetails, colors: Map<Int, Color>) {
+    val session = details.session
+    val total = session.duration.toMillis().toFloat().coerceAtLeast(1f)
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val description = stringResource(R.string.exercise_segments_timeline)
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .height(16.dp)
+            .semantics { contentDescription = description },
+    ) {
+        val radius = CornerRadius(4.dp.toPx())
+        drawRoundRect(track, cornerRadius = radius)
+        details.segments.forEach { segment ->
+            val from = (Duration.between(session.start, segment.start).toMillis() / total).coerceIn(0f, 1f)
+            val to = (Duration.between(session.start, segment.end).toMillis() / total).coerceIn(0f, 1f)
+            if (to > from) {
+                drawRect(
+                    colors.getValue(segment.type),
+                    topLeft = Offset(from * size.width, 0f),
+                    size = Size(maxOf((to - from) * size.width, 1f), size.height),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SegmentRow(number: Int, segment: ExerciseSegmentInfo, details: ExerciseDetails) {
+    val resting = ExerciseTypes.isRestingSegment(segment.type)
+    val titleColor = if (resting) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+    val repetitions = ExerciseAnalysis.repetitionsOf(segment)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.exercise_segment_title, number, segmentName(segment.type)),
+                style = MaterialTheme.typography.titleSmall,
+                color = titleColor,
+            )
+            Text(
+                partTimeText(details, segment.start, segment.end),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (repetitions > 0) {
+            Text(stringResource(R.string.exercise_reps_short, repetitions), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+/** Runden eines Trainings mit Länge, Tempo bzw. Geschwindigkeit und Ø-Puls. */
+@Composable
+private fun LapList(details: ExerciseDetails) {
+    // Eine Einheit für alle Runden, damit „1,00 km“ und „998 m“ nicht abwechseln.
+    val inKm = details.laps.any { (it.lengthMeters ?: 0.0) >= 1000.0 }
+    details.laps.forEachIndexed { index, lap -> LapRow(index + 1, lap, details, inKm) }
+    PartTimesHint()
+}
+
+@Composable
+private fun LapRow(number: Int, lap: ExerciseLapInfo, details: ExerciseDetails, inKm: Boolean) {
+    val meters = lap.lengthMeters?.takeIf { it > 0 }
+    val title = if (meters == null) {
+        stringResource(R.string.exercise_lap_title, number)
+    } else {
+        stringResource(R.string.exercise_lap_title_length, number, lengthText(meters, inKm))
+    }
+    val km = meters?.div(1000.0)
+    val tempo = km?.let {
+        if (ExerciseAnalysis.usesPace(details.session.exerciseType)) {
+            ExerciseAnalysis.pacePerKm(it, lap.duration)
+                ?.let { pace -> stringResource(R.string.pace_value, Formatters.minutesSeconds(pace)) }
+        } else {
+            ExerciseAnalysis.speedKmh(it, lap.duration)
+                ?.let { speed -> stringResource(R.string.speed_value, Formatters.number(speed, 1)) }
+        }
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(
+                partTimeText(details, lap.start, lap.end),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (tempo != null) Text(tempo, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** Länge in Kilometern („1,25 km“) oder Metern („400 m“). */
+@Composable
+private fun lengthText(meters: Double, inKm: Boolean): String =
+    if (inKm) {
+        "${Formatters.number(meters / 1000.0, 2)} ${stringResource(R.string.unit_km)}"
+    } else {
+        stringResource(R.string.length_m, Formatters.number(meters, 0))
+    }
 
 @Composable
 private fun MissingPermissionsNote(details: ExerciseDetails) {
@@ -399,7 +630,62 @@ private fun ExerciseDetailPreview() {
             ExerciseDetailContent(
                 ExerciseDetailState(
                     session, isLoading = false,
-                    details = ExerciseDetails(session, heartRate, 7.3, 512.0, 6840, missingMetrics = emptySet()),
+                    details = ExerciseDetails(
+                        session, heartRate, 7.3, 512.0, 6840, missingMetrics = emptySet(),
+                        // Runden zu je 1 km, die letzte kürzer.
+                        laps = (0 until 8).map { i ->
+                            val lapStart = start.plusSeconds(i * 378L)
+                            val last = i == 7
+                            ExerciseLapInfo(
+                                lapStart,
+                                if (last) start.plus(Duration.ofMinutes(46)) else lapStart.plusSeconds(378),
+                                if (last) 300.0 else 1000.0,
+                            )
+                        },
+                    ),
+                ),
+                maxHeartRate = 185, onSetMaxHeartRate = {}, onRequestRoute = {}, onDismiss = {}, zone = ZoneId.of("Europe/Berlin"),
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 380, heightDp = 1400)
+@Composable
+private fun StrengthDetailPreview() {
+    val start = Instant.parse("2026-12-05T17:42:00Z")
+    val session = ExerciseInterval(
+        start, start.plus(Duration.ofMinutes(14)),
+        ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING, title = null, sourcePackage = "com.example.watch",
+    )
+    // Abwechselnd ein Satz (45 s) und eine Pause (60 s).
+    val plan = listOf(
+        androidx.health.connect.client.records.ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS to 12,
+        androidx.health.connect.client.records.ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS to 10,
+        androidx.health.connect.client.records.ExerciseSegment.EXERCISE_SEGMENT_TYPE_SQUAT to 15,
+        androidx.health.connect.client.records.ExerciseSegment.EXERCISE_SEGMENT_TYPE_LAT_PULL_DOWN to 12,
+    )
+    val segments = plan.flatMapIndexed { i, (type, reps) ->
+        val setStart = start.plusSeconds(i * 105L)
+        listOf(
+            ExerciseSegmentInfo(setStart, setStart.plusSeconds(45), type, reps),
+            ExerciseSegmentInfo(
+                setStart.plusSeconds(45), setStart.plusSeconds(105),
+                androidx.health.connect.client.records.ExerciseSegment.EXERCISE_SEGMENT_TYPE_REST, 0,
+            ),
+        )
+    }
+    val heartRate = (0 until 14 * 12).map { i ->
+        DataPoint(start.plusSeconds(i * 5L), 100.0 + 25.0 * kotlin.math.sin(i / 10.0))
+    }
+    HealthDataViewerTheme(darkTheme = false) {
+        Surface {
+            ExerciseDetailContent(
+                ExerciseDetailState(
+                    session, isLoading = false,
+                    details = ExerciseDetails(
+                        session, heartRate, null, 95.0, null, missingMetrics = emptySet(), segments = segments,
+                    ),
                 ),
                 maxHeartRate = 185, onSetMaxHeartRate = {}, onRequestRoute = {}, onDismiss = {}, zone = ZoneId.of("Europe/Berlin"),
             )

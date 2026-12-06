@@ -10,6 +10,33 @@ import java.time.temporal.TemporalAdjusters
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
+/**
+ * Ein Abschnitt eines Trainings, z. B. ein Satz Bankdrücken oder eine Pause.
+ *
+ * @property type `ExerciseSegment.EXERCISE_SEGMENT_TYPE_*`-Konstante.
+ * @property repetitions Anzahl der Wiederholungen; 0, wenn die Quell-App keine angibt.
+ */
+data class ExerciseSegmentInfo(
+    val start: Instant,
+    val end: Instant,
+    val type: Int,
+    val repetitions: Int,
+) {
+    val duration: Duration get() = Duration.between(start, end)
+}
+
+/** Abschnitte einer Art innerhalb eines Trainings, siehe [ExerciseAnalysis.segmentSummary]. */
+data class SegmentTypeSummary(val type: Int, val count: Int, val total: Duration, val repetitions: Int)
+
+/** Eine Runde eines Trainings; [lengthMeters] ist `null`, wenn die Quell-App keine Länge angibt. */
+data class ExerciseLapInfo(
+    val start: Instant,
+    val end: Instant,
+    val lengthMeters: Double?,
+) {
+    val duration: Duration get() = Duration.between(start, end)
+}
+
 /** Die für die Detailansicht eines Trainings gelesenen Daten. */
 data class ExerciseDetails(
     val session: ExerciseInterval,
@@ -21,6 +48,10 @@ data class ExerciseDetails(
     /** Datentypen, die mangels Berechtigung nicht gelesen werden konnten. */
     val missingMetrics: Set<HealthMetric>,
     val route: RouteState = RouteState.NoData,
+    /** Abschnitte (Übungen, Pausen) in zeitlicher Reihenfolge; leer, wenn die Quell-App keine liefert. */
+    val segments: List<ExerciseSegmentInfo> = emptyList(),
+    /** Runden in zeitlicher Reihenfolge; leer, wenn die Quell-App keine liefert. */
+    val laps: List<ExerciseLapInfo> = emptyList(),
 )
 
 /** Reine Auswertungslogik für Trainings (testbar ohne Health Connect). */
@@ -125,6 +156,39 @@ object ExerciseAnalysis {
             total = inRange.fold(Duration.ZERO) { acc, s -> acc + s.duration },
         )
     }
+
+    /**
+     * Durchschnittspuls im Zeitraum [start] bis [end] (Beginn inklusive, Ende exklusiv) als
+     * einfacher Mittelwert der Messwerte; `null` ohne Messwerte in diesem Zeitraum.
+     */
+    fun averageHeartRate(samples: List<DataPoint>, start: Instant, end: Instant): Double? =
+        samples.filter { !it.time.isBefore(start) && it.time.isBefore(end) }
+            .map { it.value }
+            .takeIf { it.isNotEmpty() }
+            ?.average()
+
+    /** Wiederholungen eines Abschnitts; 0 bei Arten, für die sie keine Bedeutung haben (Gehen, Pause …). */
+    fun repetitionsOf(segment: ExerciseSegmentInfo): Int =
+        if (ExerciseTypes.hasRepetitions(segment.type)) segment.repetitions else 0
+
+    /** Summe der (sinnvollen) Wiederholungen aller Abschnitte, siehe [repetitionsOf]. */
+    fun totalRepetitions(segments: List<ExerciseSegmentInfo>): Int = segments.sumOf { repetitionsOf(it) }
+
+    /**
+     * Zusammenfassung der Abschnitte je Art: Anzahl, Gesamtdauer und Wiederholungen. Bewegung
+     * zuerst (nach Gesamtdauer absteigend), Pausen und Erholung am Ende.
+     */
+    fun segmentSummary(segments: List<ExerciseSegmentInfo>): List<SegmentTypeSummary> =
+        segments.groupBy { it.type }
+            .map { (type, list) ->
+                SegmentTypeSummary(
+                    type = type,
+                    count = list.size,
+                    total = list.fold(Duration.ZERO) { acc, s -> acc + s.duration },
+                    repetitions = list.sumOf { repetitionsOf(it) },
+                )
+            }
+            .sortedWith(compareBy<SegmentTypeSummary> { ExerciseTypes.isRestingSegment(it.type) }.thenByDescending { it.total })
 
     /**
      * Beschriftung der x-Achse in Minuten seit Beginn: 0 und Vielfache einer runden
