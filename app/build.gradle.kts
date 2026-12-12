@@ -11,8 +11,8 @@ android {
         applicationId = "de.achalmgucker.healthdataviewer"
         minSdk = 33
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
     }
 
     buildTypes {

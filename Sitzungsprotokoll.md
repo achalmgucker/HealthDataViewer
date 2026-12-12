@@ -2,7 +2,7 @@
 
 **Datum:** 15.11.2026
 **Fortsetzung:** 06.12.2026 (Abschnitte 15–19, Testgerät moto g42 über ADB per WLAN)
-**Fortsetzung:** 12.12.2026 (Abschnitte 20–23, Testgerät moto g42 über ADB)
+**Fortsetzung:** 12.12.2026 (Abschnitte 20–25, Testgerät moto g42 über ADB)
 **Projektverzeichnis:** `C:\Users\wolli\AndroidStudioProjects\HealthDataViewer`
 **Beteiligte:** Entwickler (Auftraggeber) und Claude Code (Modell Claude Opus 5.5) in der VS-Code-Erweiterung
 **Testgerät:** Motorola moto g84 5G, Android 17, per USB verbunden
@@ -753,6 +753,77 @@ Ergebnis: Commit „Add English as default language with German translation“ (
 - README vollständig ins Englische übersetzt. Die Begriffe entsprechen der englischen Oberfläche („Access past data“, „Open in map app“, „Share as GPX“, „HDV data types“).
 - `CLAUDE.md`: Die README wird englisch geführt, dieses Protokoll weiterhin deutsch.
 
+### Angabe des Entwicklers
+
+> Ja, committen und Tag v1.3 setzen.
+
+> Ja, prüfen und dann pushen.
+
+### Prüfung und Push
+
+- Die drei Commits seit `v1.2`: keine Schlüssel- oder Signaturdateien, keine Passwörter oder Tokens, keine IP-Adressen oder Gerätekennungen, keine konkreten Gesundheitswerte. Die Zahlen in den Tests sind übersetzte Kommentare mit erfundenen Werten, die schon auf GitHub lagen.
+- `master` und der annotierte Tag `v1.3` nach GitHub gepusht.
+
+Ergebnis: Commit „Version 1.3“ mit dem Tag `v1.3`.
+
+## 24. Gerätetest und Formate nach Sprachwechsel
+
+### Angabe des Entwicklers
+
+> Starte nochmals einen Test der App auf dem über WLAN und ADB erreichbaren Moto g42.
+
+### Prüfung auf dem moto g42
+
+- Die App war vorher vom Gerät entfernt worden; mit der Neuinstallation fehlten alle Health-Connect-Berechtigungen und der gespeicherte Maximalpuls. Die Freigabe hat der Entwickler selbst erteilt.
+- Wischgeste, fest stehende Datumszeile, Kalender und Trainingsdetails: in Ordnung.
+- **Fehler gefunden:** App mit „Zurück“ schließen, App-Sprache auf Englisch umstellen, App starten: Texte englisch, aber Zahlen, Uhrzeiten und Datum noch im deutschen Format. Ursache: `Locale.getDefault()` behält im noch laufenden Prozess die vorherige Sprache, während die Ressourcen schon die neue verwenden. Auch der Wochenbeginn der Trainingssummen war betroffen.
+
+### Angabe des Entwicklers
+
+> Ja, beheben und erneut auf dem Moto g42 testen.
+
+### Umsetzung
+
+- `Formatters` verlangt eine ausdrückliche Locale. Die Composables übergeben die Sprache der aktuellen Konfiguration (neu `currentLocale()` in `ui/AppLocale.kt`).
+- Der Wochenbeginn wird beim Fortsetzen der Activity vor jedem Laden an das ViewModel übergeben und erreicht das Lesen der Trainings über `DayRange.firstDayOfWeek`. Ein erster Entwurf mit `SideEffect` hätte nicht gereicht: Compose führt `LifecycleResumeEffect` vor `SideEffect` aus, der erste Ladevorgang hätte den alten Wochenbeginn verwendet.
+- Kalorien in der Trainingsdetailansicht über die Ressource `energy_kcal` statt im Code zusammengesetzt.
+- Die Debug-Prüfung formatiert ihre Daten englisch wie ihre übrigen Texte.
+
+### Prüfung auf dem moto g42
+
+- Der Ablauf von oben zweimal hin und zurück: Zahlen, Uhrzeit und Datum passen jetzt immer zur Sprache.
+- Wochensummen: Englisch Woche ab Sonntag, Deutsch ab Montag, jeweils mit den passenden Trainings.
+
+### Angabe des Entwicklers
+
+> Ja, Plural ergänzen und dann committen.
+
+### Umsetzung
+
+- Lint hatte „%1$d reps“ als Kandidat für einen Plural gemeldet („1 reps“). `exercise_reps_short` ist jetzt in beiden Sprachen ein `<plurals>`; die Zusammenfassung je Abschnittsart übernimmt den fertigen Text.
+- README: Abschnitt für die kommende Version.
+
+Ergebnis: Commit „Format numbers, dates and week start with the app language“.
+
+### Angabe des Entwicklers
+
+> Prüfe auf vertrauliche Daten und pushe dann.
+
+Keine Funde; `master` nach GitHub gepusht.
+
+## 25. Version 1.4
+
+### Angabe des Entwicklers
+
+> Erhöhe die Version auf 1.4
+
+### Umsetzung
+
+- `versionCode` 4 → 5, `versionName` „1.3“ → „1.4“. Eine kleine Versionsstufe, weil seit 1.3 ein Fehler behoben und ein Text verbessert wurde.
+- README: Abschnitt „Next version (in progress)“ wird zu „1.4“.
+- Dieses Protokoll um die Abschnitte 24–25 ergänzt.
+- Auf dem moto g42 installiert; Android meldet `versionName=1.4`, `versionCode=5`.
+
 ---
 
 ## Stand am Ende der Sitzung
@@ -760,7 +831,9 @@ Ergebnis: Commit „Add English as default language with German translation“ (
 ### Git-Verlauf (Branch `master`)
 
 ```
-(dieser Commit) Version 1.3
+(dieser Commit) Version 1.4
+6aa0b21 Format numbers, dates and week start with the app language
+1f89a1f Version 1.3 (Tag v1.3)
 f622f77 Add English as default language with German translation
 48e527e Tageswechsel per Wischgeste und fest stehende Datumszeile
 49c0407 Version 1.2 (Tag v1.2)
@@ -793,6 +866,7 @@ e9e5133 Initieler Prompt
 | Gerätetest moto g42 (Android 16, ADB über WLAN) | Diagnose fehlende Radstrecke; Hinweis bei Outdoor-Training ohne Strecke: in Ordnung |
 | Gerätetest moto g42, Version 1.2 | Hypnogramm, Atemfrequenz im Schlaf, Datentyp-Prüfung, Abschnitte und Runden: in Ordnung |
 | Gerätetest moto g42, Version 1.3 | Wischgeste, fest stehende Datumszeile, Oberfläche auf Deutsch und Englisch: in Ordnung |
+| Gerätetest moto g42, Version 1.4 | Formate und Wochenbeginn nach Sprachwechsel bei geschlossener App: in Ordnung |
 
 ### Offene Punkte und Empfehlungen
 
@@ -807,6 +881,6 @@ e9e5133 Initieler Prompt
 9. **GPS-Strecken aus OHealth:** OHealth 5.1.16 gibt keine Strecken an Health Connect weiter (fehlende Berechtigung `WRITE_EXERCISE_ROUTE`). Nach OHealth-Updates erneut prüfen.
 10. **Release:** Für eine Veröffentlichung im Play Store sind eine Signatur, gegebenenfalls Minifizierung und die Health-Connect-Deklaration in der Play Console nötig.
 11. **Hypnogramm mit Atemfrequenz:** Eine Nacht mit Phasen und Atemfrequenz gab es in den Daten nicht; die bündigen Zeitachsen sind nur in der Vorschau geprüft.
-12. **Wiederholungen bei Kraftübungen:** Mit echten Daten noch nicht gesehen (OHealth liefert nur Platzhalter), nur in der Vorschau geprüft.
+12. **Wiederholungen bei Kraftübungen:** Mit echten Daten noch nicht gesehen (OHealth liefert nur Platzhalter), nur in der Vorschau geprüft. Das gilt auch für den Plural „1 rep“ / „12 reps“ seit 1.4.
 13. **Weitere Erweiterungen laut Datentyp-Prüfung:** VO2max als Verlauf, Etagen und Höhenmeter im Training, Verläufe über Wochen und Monate.
 14. **Englische Begriffe prüfen:** Ob „Access past data“ der Bezeichnung in der englischen Health-Connect-Oberfläche entspricht.

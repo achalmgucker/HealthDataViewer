@@ -72,7 +72,7 @@ Create several heart rate samples, or several weight or blood pressure measureme
 
 ## Versions
 
-### Next version (in progress)
+### 1.4
 
 - Numbers, times, dates and the first day of the week always follow the app language, also when the language is changed while the app is in the background
 - Correct singular and plural for repetitions in English (“1 rep”, “12 reps”)
