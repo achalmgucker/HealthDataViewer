@@ -22,9 +22,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             HealthDataViewerTheme {
+                val firstDayOfWeek = currentFirstDayOfWeek()
                 // Re-check permissions and data whenever the user returns to the app, since they
-                // may have changed them in the Health Connect settings in the meantime.
-                LifecycleResumeEffect(Unit) {
+                // may have changed them in the Health Connect settings in the meantime. The week
+                // start is passed first, so every load uses the one of the current app language.
+                LifecycleResumeEffect(firstDayOfWeek) {
+                    viewModel.setFirstDayOfWeek(firstDayOfWeek)
                     viewModel.refresh()
                     onPauseOrDispose { }
                 }

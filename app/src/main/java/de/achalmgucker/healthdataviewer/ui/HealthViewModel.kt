@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -96,6 +97,12 @@ class HealthViewModel(
     /** User-entered maximum heart rate for the heart rate zones, or `null`. */
     val maxHeartRate: StateFlow<Int?> = _maxHeartRate.asStateFlow()
 
+    /**
+     * First day of the week of the app language, for the weekly workout totals. The UI sets it
+     * from its configuration ([setFirstDayOfWeek]) before loading.
+     */
+    private var firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY
+
     private var loadJob: Job? = null
     private var detailJob: Job? = null
     private val monthJobs = mutableMapOf<YearMonth, Job>()
@@ -117,6 +124,15 @@ class HealthViewModel(
     fun previousDay() = selectDate(_state.value.date.minusDays(1))
 
     fun nextDay() = selectDate(_state.value.date.plusDays(1))
+
+    /**
+     * Sets the first day of the week of the app language; it takes effect with the next load.
+     * The UI calls it before every [refresh] on resume, and a language switch recreates the
+     * activity, so the weekly totals always match the current language.
+     */
+    fun setFirstDayOfWeek(day: DayOfWeek) {
+        firstDayOfWeek = day
+    }
 
     /**
      * Checks availability and permissions again, discards the calendar markers and loads the
@@ -227,7 +243,7 @@ class HealthViewModel(
                     )
                 }
 
-                val day = DayRange.of(_state.value.date)
+                val day = DayRange.of(_state.value.date, firstDayOfWeek = firstDayOfWeek)
                 val result = repository.readDay(grantedMetrics, day)
                 val withData = result.data.filter { it.hasData() }
                 _state.update {

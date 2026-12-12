@@ -38,6 +38,7 @@ import de.achalmgucker.healthdataviewer.data.RouteGeometry
 import de.achalmgucker.healthdataviewer.data.RoutePoint
 import de.achalmgucker.healthdataviewer.data.RouteState
 import de.achalmgucker.healthdataviewer.util.AppLabels
+import de.achalmgucker.healthdataviewer.ui.currentLocale
 import de.achalmgucker.healthdataviewer.util.Formatters
 import de.achalmgucker.healthdataviewer.util.RouteSharing
 import kotlinx.coroutines.Dispatchers
@@ -88,18 +89,19 @@ fun RouteSection(
 private fun RouteContent(session: ExerciseInterval, points: List<RoutePoint>) {
     val distanceKm = remember(points) { RouteGeometry.totalDistanceMeters(points) / 1000 }
     val altitudes = remember(points) { points.mapNotNull { p -> p.altitude?.let { DataPoint(p.time, it) } } }
+    val locale = currentLocale()
 
     RouteDrawing(points)
-    StatRow(stringResource(R.string.route_gps_distance), stringResource(R.string.length_km, Formatters.number(distanceKm, 2)))
+    StatRow(stringResource(R.string.route_gps_distance), stringResource(R.string.length_km, Formatters.number(distanceKm, 2, locale)))
     if (altitudes.size >= 2) {
         val ascent = remember(altitudes) { RouteGeometry.ascentMeters(altitudes.map { it.value }) }
-        StatRow(stringResource(R.string.route_ascent), stringResource(R.string.meters_value, Formatters.number(ascent, 0)))
+        StatRow(stringResource(R.string.route_ascent), stringResource(R.string.meters_value, Formatters.number(ascent, 0, locale)))
         StatRow(
             stringResource(R.string.route_altitude_range),
             stringResource(
                 R.string.altitude_range_value,
-                Formatters.number(altitudes.minOf { it.value }, 0),
-                Formatters.number(altitudes.maxOf { it.value }, 0),
+                Formatters.number(altitudes.minOf { it.value }, 0, locale),
+                Formatters.number(altitudes.maxOf { it.value }, 0, locale),
             ),
         )
         Text(stringResource(R.string.route_elevation_profile), style = MaterialTheme.typography.titleSmall)
@@ -121,6 +123,7 @@ private fun RouteDrawing(points: List<RoutePoint>) {
     // Resolved here because string resources cannot be read inside the draw scope.
     val kmPattern = stringResource(R.string.length_km)
     val mPattern = stringResource(R.string.length_m)
+    val locale = currentLocale()
 
     Canvas(
         Modifier
@@ -170,9 +173,9 @@ private fun RouteDrawing(points: List<RoutePoint>) {
             drawLine(scaleColor, Offset(pad, y - tick), Offset(pad, y), strokeWidth = stroke)
             drawLine(scaleColor, Offset(pad + barPx, y - tick), Offset(pad + barPx, y), strokeWidth = stroke)
             val label = if (scaleMeters >= 1000) {
-                kmPattern.format(Formatters.number(scaleMeters / 1000, 0))
+                kmPattern.format(locale, Formatters.number(scaleMeters / 1000, 0, locale))
             } else {
-                mPattern.format(Formatters.number(scaleMeters, 0))
+                mPattern.format(locale, Formatters.number(scaleMeters, 0, locale))
             }
             val layout = textMeasurer.measure(label, labelStyle)
             drawText(layout, topLeft = Offset(pad + barPx + 6.dp.toPx(), y - layout.size.height / 2f - tick / 2))

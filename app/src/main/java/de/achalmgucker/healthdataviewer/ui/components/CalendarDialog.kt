@@ -39,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -53,6 +52,7 @@ import de.achalmgucker.healthdataviewer.R
 import de.achalmgucker.healthdataviewer.ui.CalendarState
 import de.achalmgucker.healthdataviewer.ui.theme.HealthDataViewerTheme
 import de.achalmgucker.healthdataviewer.util.CalendarMath
+import de.achalmgucker.healthdataviewer.ui.currentLocale
 import de.achalmgucker.healthdataviewer.util.Formatters
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -60,7 +60,6 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
-import java.util.Locale
 
 /** Earliest month reachable in the calendar. */
 private val MIN_MONTH: YearMonth = YearMonth.of(2000, 1)
@@ -111,7 +110,7 @@ fun HealthCalendarDialog(
                     modifier = Modifier.padding(horizontal = 24.dp),
                 )
                 Text(
-                    Formatters.dateWithWeekday(selected),
+                    Formatters.dateWithWeekday(selected, currentLocale()),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                 )
@@ -205,10 +204,6 @@ fun HealthCalendarDialog(
     }
 }
 
-/** Current locale; read via the configuration so that Compose notices language changes. */
-@Composable
-private fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
-
 @Composable
 private fun monthTitle(month: YearMonth): String {
     val locale = currentLocale()
@@ -290,7 +285,7 @@ private fun DayCell(
     }
     val dotColor = if (isSelected) colors.onPrimary else colors.primary
     val description = buildString {
-        append(Formatters.dateWithWeekday(day))
+        append(Formatters.dateWithWeekday(day, currentLocale()))
         if (hasData) append(", ").append(stringResource(R.string.calendar_has_data))
     }
 

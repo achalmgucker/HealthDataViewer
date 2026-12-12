@@ -20,8 +20,6 @@ import java.time.LocalDate
 import java.time.Period
 import java.time.YearMonth
 import java.time.ZoneId
-import java.time.temporal.WeekFields
-import java.util.Locale
 import kotlin.reflect.KClass
 
 /** Reads the data of one data type for a day from Health Connect. */
@@ -163,11 +161,11 @@ internal object MetricReaders {
     /**
      * Workouts of the day plus totals of the week and the month. A workout is assigned to the day
      * on which it starts. Week and month are read in one go; Health Connect also returns sessions
-     * that merely overlap the range, and the assignment filters them out. The week starts on the
-     * first weekday of the configured locale (as in the calendar).
+     * that merely overlap the range, and the assignment filters them out. The week starts on
+     * [DayRange.firstDayOfWeek], the first day of the week of the app language (as in the calendar).
      */
     val exercise = MetricReader { client, metric, day ->
-        val (weekStart, weekEnd) = ExerciseAnalysis.weekOf(day.date, WeekFields.of(Locale.getDefault()).firstDayOfWeek)
+        val (weekStart, weekEnd) = ExerciseAnalysis.weekOf(day.date, day.firstDayOfWeek)
         val month = YearMonth.from(day.date)
         val from = minOf(weekStart, month.atDay(1))
         val to = maxOf(weekEnd, month.atEndOfMonth())

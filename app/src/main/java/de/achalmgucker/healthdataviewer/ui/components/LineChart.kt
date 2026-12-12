@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.achalmgucker.healthdataviewer.ui.theme.HealthDataViewerTheme
 import de.achalmgucker.healthdataviewer.util.AxisScale
+import de.achalmgucker.healthdataviewer.ui.currentLocale
 import de.achalmgucker.healthdataviewer.util.Formatters
 import kotlin.math.sin
 
@@ -64,7 +65,8 @@ fun LineChart(
     if (allValues.isEmpty()) return
 
     val scale = remember(allValues) { AxisScale.of(allValues.min(), allValues.max(), maxTicks = 5) }
-    val yLabels = remember(scale) { scale.ticks.map { it to Formatters.number(it, scale.decimals) } }
+    val locale = currentLocale()
+    val yLabels = remember(scale, locale) { scale.ticks.map { it to Formatters.number(it, scale.decimals, locale) } }
 
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)

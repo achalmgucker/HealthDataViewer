@@ -68,6 +68,7 @@ import de.achalmgucker.healthdataviewer.data.Stats
 import de.achalmgucker.healthdataviewer.ui.ExerciseDetailState
 import de.achalmgucker.healthdataviewer.ui.theme.HealthDataViewerTheme
 import de.achalmgucker.healthdataviewer.util.AppLabels
+import de.achalmgucker.healthdataviewer.ui.currentLocale
 import de.achalmgucker.healthdataviewer.util.Formatters
 import java.time.Duration
 import java.time.Instant
@@ -130,9 +131,9 @@ private fun ExerciseDetailContent(
             Text(
                 stringResource(
                     R.string.exercise_when,
-                    Formatters.dateWithWeekday(date),
-                    Formatters.time(session.start, zone),
-                    Formatters.timeOnDay(session.end, date, zone),
+                    Formatters.dateWithWeekday(date, currentLocale()),
+                    Formatters.time(session.start, zone, currentLocale()),
+                    Formatters.timeOnDay(session.end, date, zone, currentLocale()),
                 ),
                 style = MaterialTheme.typography.bodyLarge,
             )
@@ -236,7 +237,7 @@ private fun partTimeText(details: ExerciseDetails, start: Instant, end: Instant)
     return if (heartRate == null) {
         stringResource(R.string.exercise_part_time, from, to, duration)
     } else {
-        stringResource(R.string.exercise_part_time_hr, from, to, duration, Formatters.number(heartRate, 0))
+        stringResource(R.string.exercise_part_time_hr, from, to, duration, Formatters.number(heartRate, 0, currentLocale()))
     }
 }
 
@@ -283,7 +284,10 @@ private fun SegmentList(details: ExerciseDetails) {
             Text(segmentName(item.type), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Text(
                 if (item.repetitions > 0) {
-                    stringResource(R.string.exercise_segment_type_summary_reps, item.count, compactDuration(item.total), item.repetitions)
+                    stringResource(
+                        R.string.exercise_segment_type_summary_reps, item.count, compactDuration(item.total),
+                        pluralStringResource(R.plurals.exercise_reps_short, item.repetitions, item.repetitions),
+                    )
                 } else {
                     stringResource(R.string.exercise_segment_type_summary, item.count, compactDuration(item.total))
                 },
@@ -384,7 +388,7 @@ private fun SegmentRow(number: Int, segment: ExerciseSegmentInfo, details: Exerc
             )
         }
         if (repetitions > 0) {
-            Text(stringResource(R.string.exercise_reps_short, repetitions), style = MaterialTheme.typography.bodyLarge)
+            Text(pluralStringResource(R.plurals.exercise_reps_short, repetitions, repetitions), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -413,7 +417,7 @@ private fun LapRow(number: Int, lap: ExerciseLapInfo, details: ExerciseDetails, 
                 ?.let { pace -> stringResource(R.string.pace_value, Formatters.minutesSeconds(pace)) }
         } else {
             ExerciseAnalysis.speedKmh(it, lap.duration)
-                ?.let { speed -> stringResource(R.string.speed_value, Formatters.number(speed, 1)) }
+                ?.let { speed -> stringResource(R.string.speed_value, Formatters.number(speed, 1, currentLocale())) }
         }
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -433,9 +437,9 @@ private fun LapRow(number: Int, lap: ExerciseLapInfo, details: ExerciseDetails, 
 @Composable
 private fun lengthText(meters: Double, inKm: Boolean): String =
     if (inKm) {
-        stringResource(R.string.length_km, Formatters.number(meters / 1000.0, 2))
+        stringResource(R.string.length_km, Formatters.number(meters / 1000.0, 2, currentLocale()))
     } else {
-        stringResource(R.string.length_m, Formatters.number(meters, 0))
+        stringResource(R.string.length_m, Formatters.number(meters, 0, currentLocale()))
     }
 
 @Composable
@@ -467,27 +471,27 @@ private fun SummaryRows(details: ExerciseDetails) {
     StatRow(stringResource(R.string.exercise_duration), durationText(duration))
 
     details.distanceKm?.takeIf { it >= 0.01 }?.let { km ->
-        StatRow(stringResource(R.string.metric_distance), stringResource(R.string.length_km, Formatters.number(km, 2)))
+        StatRow(stringResource(R.string.metric_distance), stringResource(R.string.length_km, Formatters.number(km, 2, currentLocale())))
         if (ExerciseAnalysis.usesPace(details.session.exerciseType)) {
             ExerciseAnalysis.pacePerKm(km, duration)?.let {
                 StatRow(stringResource(R.string.exercise_pace), stringResource(R.string.pace_value, Formatters.minutesSeconds(it)))
             }
         } else {
             ExerciseAnalysis.speedKmh(km, duration)?.let {
-                StatRow(stringResource(R.string.exercise_speed), stringResource(R.string.speed_value, Formatters.number(it, 1)))
+                StatRow(stringResource(R.string.exercise_speed), stringResource(R.string.speed_value, Formatters.number(it, 1, currentLocale())))
             }
         }
     }
     details.activeKcal?.takeIf { it > 0 }?.let {
-        StatRow(stringResource(R.string.metric_active_calories), "${Formatters.number(it, 0)} ${stringResource(R.string.unit_kcal)}")
+        StatRow(stringResource(R.string.metric_active_calories), stringResource(R.string.energy_kcal, Formatters.number(it, 0, currentLocale())))
     }
     details.steps?.takeIf { it > 0 }?.let {
-        StatRow(stringResource(R.string.metric_steps), Formatters.number(it.toDouble(), 0))
+        StatRow(stringResource(R.string.metric_steps), Formatters.number(it.toDouble(), 0, currentLocale()))
     }
     Stats.of(details.heartRate.map { it.value })?.let { stats ->
         StatRow(
             stringResource(R.string.metric_heart_rate),
-            stringResource(R.string.exercise_hr_value, Formatters.number(stats.average, 0), Formatters.number(stats.max, 0)),
+            stringResource(R.string.exercise_hr_value, Formatters.number(stats.average, 0, currentLocale()), Formatters.number(stats.max, 0, currentLocale())),
         )
     }
 }

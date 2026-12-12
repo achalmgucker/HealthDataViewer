@@ -37,6 +37,7 @@ import de.achalmgucker.healthdataviewer.ui.theme.HealthDataViewerTheme
 import de.achalmgucker.healthdataviewer.util.AppLabels
 import de.achalmgucker.healthdataviewer.util.Formatters
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 /**
  * Debug build only: checks for all Health Connect data types whether there is data on this
@@ -199,11 +200,12 @@ private fun FoundCard(result: TypeResult) {
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("${result.dataType.name} · ${result.dataType.group.label}", style = MaterialTheme.typography.titleSmall)
+            // Dates in English like the rest of this developer-only screen.
             Text(
                 "${found.count}${if (found.capped) "+" else ""} records" +
                     (if (found.first != null && found.last != null)
-                        ", ${Formatters.dayMonth(found.first)} ${found.first.year} – " +
-                            "${Formatters.dayMonth(found.last)} ${found.last.year}" else ""),
+                        ", ${Formatters.dayMonth(found.first, Locale.ENGLISH)} ${found.first.year} – " +
+                            "${Formatters.dayMonth(found.last, Locale.ENGLISH)} ${found.last.year}" else ""),
                 style = MaterialTheme.typography.bodyMedium,
             )
             found.sources.entries.sortedByDescending { it.value }.forEach { (pkg, n) ->

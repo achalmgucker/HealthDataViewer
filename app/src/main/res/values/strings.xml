@@ -109,6 +109,7 @@
     <string name="exercise_speed">Speed</string>
     <string name="pace_value">%1$s min/km</string>
     <string name="speed_value">%1$s km/h</string>
+    <string name="energy_kcal">%1$s kcal</string>
     <string name="exercise_hr_value">Avg %1$s · Max %2$s bpm</string>
     <string name="exercise_heart_rate_course">Heart rate</string>
     <string name="exercise_minutes_since_start">x-axis: minutes since start</string>
@@ -125,9 +126,12 @@
     </plurals>
     <string name="exercise_segment_count_with_reps">%1$s · %2$s in total</string>
     <string name="exercise_segment_title">%1$d. %2$s</string>
-    <string name="exercise_reps_short">%1$d reps</string>
+    <plurals name="exercise_reps_short">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
     <string name="exercise_segment_type_summary">%1$d× · %2$s</string>
-    <string name="exercise_segment_type_summary_reps">%1$d× · %2$s · %3$d reps</string>
+    <string name="exercise_segment_type_summary_reps">%1$d× · %2$s · %3$s</string>
     <string name="exercise_segments_show_all" tools:ignore="PluralsCandidate">Show all %1$d segments</string>
     <string name="exercise_segments_show_less">Show less</string>
     <string name="exercise_segments_timeline">Segment timeline</string>

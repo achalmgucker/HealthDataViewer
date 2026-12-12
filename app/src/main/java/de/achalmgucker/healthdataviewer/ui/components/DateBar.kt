@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.achalmgucker.healthdataviewer.R
+import de.achalmgucker.healthdataviewer.ui.currentLocale
 import de.achalmgucker.healthdataviewer.util.Formatters
 import java.time.LocalDate
 
@@ -76,7 +77,7 @@ fun DateSelectorRow(
         FilledTonalButton(onClick = onOpenDatePicker) {
             Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.choose_date))
             Spacer(Modifier.width(8.dp))
-            Text(Formatters.dateWithWeekday(date), maxLines = 1)
+            Text(Formatters.dateWithWeekday(date, currentLocale()), maxLines = 1)
         }
         IconButton(onClick = onNextDay, enabled = !isToday) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.next_day))

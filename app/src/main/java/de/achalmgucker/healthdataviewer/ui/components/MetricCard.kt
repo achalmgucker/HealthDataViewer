@@ -45,6 +45,7 @@ import de.achalmgucker.healthdataviewer.data.SleepStage
 import de.achalmgucker.healthdataviewer.data.Stats
 import de.achalmgucker.healthdataviewer.ui.theme.HealthDataViewerTheme
 import de.achalmgucker.healthdataviewer.util.AppLabels
+import de.achalmgucker.healthdataviewer.ui.currentLocale
 import de.achalmgucker.healthdataviewer.util.Formatters
 import java.time.Duration
 import java.time.LocalDate
@@ -80,11 +81,12 @@ private fun seriesColor(index: Int): Color =
 private fun SamplesContent(data: MetricData.Samples, day: DayRange) {
     val metric = data.metric
     val unit = stringResource(metric.unitRes)
-    fun fmt(v: Double) = Formatters.number(v, metric.decimals)
+    val locale = currentLocale()
+    fun fmt(v: Double) = Formatters.number(v, metric.decimals, locale)
 
     if (data.pointCount == 1) {
         // Exactly one measurement: text only.
-        val time = Formatters.time(data.series.first().points.first().time, day.zone)
+        val time = Formatters.time(data.series.first().points.first().time, day.zone, locale)
         val text = if (data.series.size >= 2) {
             stringResource(
                 R.string.bp_value_at_time,
@@ -129,7 +131,7 @@ private fun CumulativeContent(data: MetricData.Cumulative, day: DayRange) {
     val metric = data.metric
     val unit = stringResource(metric.unitRes)
     Text(
-        stringResource(R.string.total_value, Formatters.number(data.total, metric.decimals), unit),
+        stringResource(R.string.total_value, Formatters.number(data.total, metric.decimals, currentLocale()), unit),
         style = MaterialTheme.typography.headlineSmall,
     )
     if (data.activeHours >= 2) {
@@ -144,6 +146,7 @@ private fun CumulativeContent(data: MetricData.Cumulative, day: DayRange) {
 
 @Composable
 private fun SleepContent(data: MetricData.Sleep, day: DayRange) {
+    val locale = currentLocale()
     Text(
         stringResource(R.string.sleep_total, durationText(data.total)),
         style = MaterialTheme.typography.headlineSmall,
@@ -152,8 +155,8 @@ private fun SleepContent(data: MetricData.Sleep, day: DayRange) {
         Text(
             stringResource(
                 R.string.sleep_session,
-                Formatters.timeOnDay(session.start, day.date, day.zone),
-                Formatters.timeOnDay(session.end, day.date, day.zone),
+                Formatters.timeOnDay(session.start, day.date, day.zone, locale),
+                Formatters.timeOnDay(session.end, day.date, day.zone, locale),
                 durationText(session.duration),
             ),
             style = MaterialTheme.typography.bodyLarge,
@@ -174,7 +177,8 @@ private val SLEEP_PLOT_START = 48.dp
 private fun SleepRespiratoryRate(session: SleepInterval, day: DayRange) {
     val stats = Stats.of(session.respiratoryRate.map { it.value }) ?: return
     val metric = HealthMetric.RESPIRATORY_RATE
-    fun fmt(v: Double) = Formatters.number(v, metric.decimals)
+    val locale = currentLocale()
+    fun fmt(v: Double) = Formatters.number(v, metric.decimals, locale)
     val unit = stringResource(metric.unitRes)
     Text(
         if (stats.count == 1) {
@@ -236,6 +240,7 @@ private fun SleepStageSummary(session: SleepInterval) {
 @Composable
 private fun ExerciseContent(data: MetricData.Exercise, day: DayRange, onClick: (ExerciseInterval) -> Unit) {
     val packageManager = LocalContext.current.packageManager
+    val locale = currentLocale()
     if (data.sessions.isEmpty()) {
         Text(stringResource(R.string.exercise_none_today), style = MaterialTheme.typography.bodyLarge)
     } else {
@@ -257,8 +262,8 @@ private fun ExerciseContent(data: MetricData.Exercise, day: DayRange, onClick: (
                 Text(
                     stringResource(
                         R.string.sleep_session,
-                        Formatters.time(session.start, day.zone),
-                        Formatters.timeOnDay(session.end, day.date, day.zone),
+                        Formatters.time(session.start, day.zone, locale),
+                        Formatters.timeOnDay(session.end, day.date, day.zone, locale),
                         durationText(session.duration),
                     ),
                     style = MaterialTheme.typography.bodyLarge,
@@ -278,10 +283,10 @@ private fun ExerciseContent(data: MetricData.Exercise, day: DayRange, onClick: (
     }
     HorizontalDivider(Modifier.padding(vertical = 4.dp))
     SummaryLine(
-        stringResource(R.string.exercise_week, Formatters.dayMonth(data.week.from), Formatters.dayMonth(data.week.to)),
+        stringResource(R.string.exercise_week, Formatters.dayMonth(data.week.from, locale), Formatters.dayMonth(data.week.to, locale)),
         data.week,
     )
-    SummaryLine(Formatters.monthYear(data.month.from), data.month)
+    SummaryLine(Formatters.monthYear(data.month.from, locale), data.month)
 }
 
 /** A row "period … workout time · count". */
