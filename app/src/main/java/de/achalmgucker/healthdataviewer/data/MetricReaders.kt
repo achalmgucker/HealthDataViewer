@@ -24,20 +24,20 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 import kotlin.reflect.KClass
 
-/** Liest die Daten eines Datentyps für einen Tag aus Health Connect. */
+/** Reads the data of one data type for a day from Health Connect. */
 fun interface MetricReader {
     suspend fun read(client: HealthConnectClient, metric: HealthMetric, day: DayRange): MetricData
 }
 
-/** Ermittelt, an welchen Tagen eines Monats Daten eines Datentyps vorliegen (für den Kalender). */
+/** Determines on which days of a month there is data of a data type (for the calendar). */
 fun interface PresenceReader {
     suspend fun daysWithData(client: HealthConnectClient, month: YearMonth, zone: ZoneId): Set<LocalDate>
 }
 
-/** Wiederverwendbare Lesefunktionen für die verschiedenen Arten von Health-Connect-Daten. */
+/** Reusable readers for the different kinds of Health Connect data. */
 internal object MetricReaders {
 
-    /** Liest alle Records eines Typs im Zeitraum, inklusive aller Ergebnisseiten. */
+    /** Reads all records of a type in the time range, including all result pages. */
     private suspend fun <T : Record> readAll(
         client: HealthConnectClient,
         type: KClass<T>,
@@ -57,7 +57,7 @@ internal object MetricReaders {
 
     private fun DayRange.filter() = TimeRangeFilter.between(start, end)
 
-    /** Records mit genau einem Zeitpunkt und einem Wert (Gewicht, Ruhepuls, SpO₂ …). */
+    /** Records with exactly one point in time and one value (weight, resting heart rate, SpO₂ …). */
     fun <T : Record> instantSamples(
         type: KClass<T>,
         time: (T) -> Instant,
@@ -70,12 +70,12 @@ internal object MetricReaders {
         MetricData.Samples(metric, listOf(Series(points)))
     }
 
-    /** Herzfrequenz: Jeder Record enthält eine Reihe von Samples, die einzeln dargestellt werden. */
+    /** Heart rate: each record contains a series of samples, which are displayed individually. */
     val heartRate = MetricReader { client, metric, day ->
         MetricData.Samples(metric, listOf(Series(heartRateSamples(client, day.start, day.end))))
     }
 
-    /** Alle Pulswerte im Zeitraum [start, end), zeitlich sortiert. */
+    /** All heart rate samples in the range [start, end), sorted by time. */
     suspend fun heartRateSamples(client: HealthConnectClient, start: Instant, end: Instant): List<DataPoint> =
         readAll(client, HeartRateRecord::class, TimeRangeFilter.between(start, end))
             .flatMap { it.samples }
@@ -84,7 +84,7 @@ internal object MetricReaders {
             .distinct()
             .sortedBy { it.time }
 
-    /** Blutdruck: zwei Reihen (systolisch, diastolisch) mit gemeinsamen Zeitpunkten. */
+    /** Blood pressure: two series (systolic, diastolic) with shared points in time. */
     val bloodPressure = MetricReader { client, metric, day ->
         val records = readAll(client, BloodPressureRecord::class, day.filter())
             .filter { it.time in day }
@@ -99,9 +99,9 @@ internal object MetricReaders {
     }
 
     /**
-     * Über Zeiträume summierte Werte: Die Tagessumme kommt aus [HealthConnectClient.aggregate]
-     * (Health Connect entfernt dabei Duplikate mehrerer Quellen), der Verlauf aus stündlich
-     * gruppierten Aggregaten.
+     * Values summed over periods: the daily total comes from [HealthConnectClient.aggregate]
+     * (Health Connect removes duplicates from several sources), the course from hourly grouped
+     * aggregates.
      */
     fun <M : Any> cumulative(
         aggregate: AggregateMetric<M>,
@@ -118,8 +118,8 @@ internal object MetricReaders {
     }
 
     /**
-     * Schlaf wird dem Tag zugeordnet, an dem die Sitzung endet (die Nacht auf diesen Tag).
-     * Deshalb wird ab dem Vortag gelesen.
+     * Sleep is assigned to the day on which the session ends (the night before that day).
+     * Reading therefore starts on the previous day.
      */
     val sleep = MetricReader { client, metric, day ->
         val filter = TimeRangeFilter.between(day.start.minus(Duration.ofDays(1)), day.end)
@@ -131,7 +131,7 @@ internal object MetricReaders {
                 }
                 SleepInterval(record.startTime, record.endTime, SleepAnalysis.clip(stages, record.startTime, record.endTime))
             }
-            // Dieselbe Sitzung aus mehreren Quellen nur einmal zeigen, bevorzugt mit Phasen.
+            // Show the same session from several sources only once, preferably the one with stages.
             .sortedByDescending { it.stages.size }
             .distinctBy { it.start to it.end }
             .sortedBy { it.start }
@@ -139,8 +139,8 @@ internal object MetricReaders {
     }
 
     /**
-     * Ergänzt die Schlafsitzungen um die Atemfrequenz während der Sitzung. Fehlt die Berechtigung
-     * dafür, bleiben die Sitzungen ohne Atemfrequenz; der Schlaf wird trotzdem angezeigt.
+     * Adds the respiratory rate during each sleep session. Without permission for it the sessions
+     * stay without respiratory rate; the sleep is still shown.
      */
     private suspend fun withRespiratoryRate(
         client: HealthConnectClient,
@@ -161,10 +161,10 @@ internal object MetricReaders {
     }
 
     /**
-     * Trainings des Tages sowie Summen der Woche und des Monats. Ein Training wird dem Tag
-     * zugeordnet, an dem es beginnt. Gelesen wird einmal für Woche und Monat zusammen; Health
-     * Connect liefert dabei auch Sitzungen, die nur hineinragen, die Zuordnung filtert sie aus.
-     * Die Woche beginnt am Wochentag der eingestellten Sprache (wie im Kalender).
+     * Workouts of the day plus totals of the week and the month. A workout is assigned to the day
+     * on which it starts. Week and month are read in one go; Health Connect also returns sessions
+     * that merely overlap the range, and the assignment filters them out. The week starts on the
+     * first weekday of the configured locale (as in the calendar).
      */
     val exercise = MetricReader { client, metric, day ->
         val (weekStart, weekEnd) = ExerciseAnalysis.weekOf(day.date, WeekFields.of(Locale.getDefault()).firstDayOfWeek)
@@ -196,8 +196,8 @@ internal object MetricReaders {
     }
 
     /**
-     * Tage mit Daten über ein tageweise gruppiertes Aggregat: eine einzige, günstige Abfrage
-     * pro Monat, unabhängig davon, wie viele Messwerte vorliegen.
+     * Days with data via an aggregate grouped by day: a single, cheap query per month,
+     * regardless of how many measurements there are.
      */
     fun presenceByAggregate(aggregate: AggregateMetric<*>) = PresenceReader { client, month, _ ->
         val start = month.atDay(1).atStartOfDay()
@@ -211,8 +211,8 @@ internal object MetricReaders {
     }
 
     /**
-     * Tage mit Daten durch Lesen der Records, für Datentypen ohne passendes Aggregat oder
-     * mit eigener Tageszuordnung (Schlaf). [lookBehind] erweitert den Lesezeitraum nach vorne.
+     * Days with data by reading the records, for data types without a suitable aggregate or with
+     * their own day assignment (sleep). [lookBehind] extends the read range backwards.
      */
     fun <T : Record> presenceByRecords(
         type: KClass<T>,
@@ -229,13 +229,13 @@ internal object MetricReaders {
     }
 }
 
-/** Reine Logik zum Auffüllen der Stundenwerte (testbar ohne Health Connect). */
+/** Pure logic for filling in the hourly values (testable without Health Connect). */
 object HourlyBuckets {
 
     /**
-     * Erzeugt für jede volle Stunde ab Tagesbeginn einen Wert; Stunden ohne Daten bekommen 0.
-     * Für den heutigen Tag endet die Reihe bei [until]. Die Punkte liegen jeweils in der
-     * Mitte der Stunde, damit das Diagramm den Wert dem richtigen Zeitraum zuordnet.
+     * Creates one value for each full hour from the start of the day; hours without data get 0.
+     * For today the series ends at [until]. Each point lies in the middle of its hour so that
+     * the chart assigns the value to the right period.
      */
     fun fill(day: DayRange, buckets: List<DataPoint>, until: Instant): List<DataPoint> {
         val hours = day.duration.toHours().toInt()

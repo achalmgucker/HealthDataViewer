@@ -62,17 +62,17 @@ import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
 
-/** Frühester im Kalender erreichbarer Monat. */
+/** Earliest month reachable in the calendar. */
 private val MIN_MONTH: YearMonth = YearMonth.of(2000, 1)
 
 /**
- * Datumsauswahl im Material-3-Stil, die Tage mit mindestens einem Training markiert.
+ * Material 3 style date picker that marks days with at least one workout.
  *
- * Der Material-3-`DatePicker` erlaubt keine Dekoration einzelner Tage, daher ist die
- * Monatsansicht hier selbst gebaut. Zukünftige Tage sind nicht auswählbar.
+ * The Material 3 `DatePicker` does not allow decorating individual days, so the month view is
+ * built here. Future days cannot be selected.
  *
- * @param calendar bereits geladene Markierungen je Monat
- * @param onMonthVisible wird für jeden angezeigten Monat aufgerufen, dessen Markierungen fehlen
+ * @param calendar markers already loaded per month
+ * @param onMonthVisible called for every displayed month whose markers are missing
  */
 @Composable
 fun HealthCalendarDialog(
@@ -94,7 +94,7 @@ fun HealthCalendarDialog(
     val scope = rememberCoroutineScope()
     val visibleMonth = MIN_MONTH.plusMonths(pagerState.currentPage.toLong())
 
-    // Markierungen für den sichtbaren Monat nachladen (auch nach einem Verwerfen durch refresh()).
+    // Load the markers for the visible month (also after they were discarded by refresh()).
     val known = calendar.isKnown(visibleMonth)
     LaunchedEffect(visibleMonth, known) {
         if (!known) onMonthVisible(visibleMonth)
@@ -103,7 +103,7 @@ fun HealthCalendarDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = MaterialTheme.shapes.extraLarge, tonalElevation = 6.dp) {
             Column(Modifier.padding(top = 20.dp, bottom = 8.dp)) {
-                // Kopf: gewähltes Datum.
+                // Header: selected date.
                 Text(
                     stringResource(R.string.choose_date),
                     style = MaterialTheme.typography.labelLarge,
@@ -117,7 +117,7 @@ fun HealthCalendarDialog(
                 )
                 HorizontalDivider()
 
-                // Monatsnavigation.
+                // Month navigation.
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -159,7 +159,7 @@ fun HealthCalendarDialog(
                     )
                 }
 
-                // Ladeanzeige bzw. Legende.
+                // Loading indicator or legend.
                 Box(
                     Modifier
                         .fillMaxWidth()
@@ -182,7 +182,7 @@ fun HealthCalendarDialog(
                     }
                 }
 
-                // Aktionen.
+                // Actions.
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -205,7 +205,7 @@ fun HealthCalendarDialog(
     }
 }
 
-/** Aktuelle Locale; über die Configuration gelesen, damit Compose Sprachwechsel bemerkt. */
+/** Current locale; read via the configuration so that Compose notices language changes. */
 @Composable
 private fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 
@@ -234,7 +234,7 @@ private fun WeekdayHeader(modifier: Modifier = Modifier) {
     }
 }
 
-/** Monatsraster; immer sechs Zeilen hoch, damit der Dialog beim Blättern nicht springt. */
+/** Month grid; always six rows high so that the dialog does not jump when paging. */
 @Composable
 private fun MonthGrid(
     month: YearMonth,

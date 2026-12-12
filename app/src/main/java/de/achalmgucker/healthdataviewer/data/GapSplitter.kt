@@ -3,17 +3,17 @@ package de.achalmgucker.healthdataviewer.data
 import java.time.Duration
 
 /**
- * Zerlegt eine Messreihe an Messlücken, damit das Diagramm keine Linie über Zeiträume
- * ohne Messwerte zieht.
+ * Splits a series of measurements at gaps so that the chart does not draw a line across
+ * periods without measurements.
  */
 object GapSplitter {
 
-    /** Standard: Liegt mehr als eine Stunde zwischen zwei Messwerten, gilt das als Lücke. */
+    /** Default: more than one hour between two measurements counts as a gap. */
     val DEFAULT_MAX_GAP: Duration = Duration.ofHours(1)
 
     /**
-     * Teilt die (zeitlich sortierten) [points] in zusammenhängende Abschnitte. Ein neuer
-     * Abschnitt beginnt, wenn der Abstand zum vorherigen Punkt **größer** als [maxGap] ist.
+     * Splits the (chronologically sorted) [points] into contiguous segments. A new segment
+     * starts when the distance to the previous point is **greater** than [maxGap].
      */
     fun split(points: List<DataPoint>, maxGap: Duration = DEFAULT_MAX_GAP): List<List<DataPoint>> {
         if (points.isEmpty()) return emptyList()

@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 /**
- * App-Theme mit Material 3 und Dynamic Color (ab Android 12 immer verfügbar, minSdk ist 33).
+ * App theme with Material 3 and dynamic color (always available from Android 12, minSdk is 33).
  */
 @Composable
 fun HealthDataViewerTheme(

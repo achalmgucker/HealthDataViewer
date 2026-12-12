@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Die App speichert keine Daten; es gibt nichts zu sichern oder zu uebertragen. -->
+<!-- The app stores no data; there is nothing to back up or transfer. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />

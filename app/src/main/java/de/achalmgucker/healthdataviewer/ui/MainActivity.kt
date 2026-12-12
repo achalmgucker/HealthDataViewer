@@ -22,8 +22,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             HealthDataViewerTheme {
-                // Bei jeder Rückkehr in die App Berechtigungen und Daten neu prüfen, da der Nutzer
-                // sie zwischenzeitlich in den Health-Connect-Einstellungen geändert haben kann.
+                // Re-check permissions and data whenever the user returns to the app, since they
+                // may have changed them in the Health Connect settings in the meantime.
                 LifecycleResumeEffect(Unit) {
                     viewModel.refresh()
                     onPauseOrDispose { }
@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Öffnet Health Connect im Play Store (Android 13: Installation oder Update). */
+    /** Opens Health Connect in the Play Store (Android 13: install or update). */
     private fun openPlayStore() {
         val uri = "market://details?id=${HealthConnectRepository.PROVIDER_PACKAGE}&url=healthconnect%3A%2F%2Fonboarding".toUri()
         val intent = Intent(Intent.ACTION_VIEW, uri).apply {
@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Öffnet die Health-Connect-Einstellungen, z. B. um dauerhaft verweigerte Berechtigungen zu ändern. */
+    /** Opens the Health Connect settings, e.g. to change permanently denied permissions. */
     private fun openHealthConnect() {
         try {
             startActivity(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS))

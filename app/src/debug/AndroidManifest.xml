@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Nur in der Debug-Version: Prüfung, welche Health-Connect-Datentypen auf dem Gerät Daten haben.
-    Die zusätzlichen (ausschließlich lesenden) Berechtigungen gelangen nicht in die Release-Version.
+    Debug build only: checks which Health Connect data types have data on the device.
+    The additional (read-only) permissions do not end up in the release build.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -34,11 +34,11 @@
     <uses-permission android:name="android.permission.health.READ_CERVICAL_MUCUS" />
 
     <application>
-        <!-- Eigenes Startsymbol, damit die Prüfung ohne Umweg über die Haupt-App erreichbar ist. -->
+        <!-- Separate launcher icon so that the check can be reached without going through the main app. -->
         <activity
             android:name=".debug.DataTypeCheckActivity"
             android:exported="true"
-            android:label="HDV Datentypen">
+            android:label="HDV data types">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

@@ -7,12 +7,12 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 /**
- * Ebene einer Schlafphase im Hypnogramm, von oben (wach) nach unten (Tiefschlaf) geordnet.
- * [SLEEPING] steht für Schlaf ohne genauere Phase (manche Quellen unterscheiden nur wach/schlafend).
+ * Level of a sleep stage in the hypnogram, ordered from top (awake) to bottom (deep sleep).
+ * [SLEEPING] means sleep without a more specific stage (some sources only distinguish awake/asleep).
  */
 enum class SleepLevel { AWAKE, REM, LIGHT, SLEEPING, DEEP }
 
-/** Eine Schlafphase innerhalb einer Schlafsitzung. */
+/** A sleep stage within a sleep session. */
 data class SleepStage(val start: Instant, val end: Instant, val level: SleepLevel) {
     val duration: Duration get() = Duration.between(start, end)
 }
@@ -20,8 +20,8 @@ data class SleepStage(val start: Instant, val end: Instant, val level: SleepLeve
 object SleepAnalysis {
 
     /**
-     * Ordnet eine `SleepSessionRecord.STAGE_TYPE_*`-Konstante einer Ebene zu. „Wach im Bett“ und
-     * „Nicht im Bett“ zählen als wach; unbekannte Phasen liefern `null` (sie bleiben eine Lücke).
+     * Maps a `SleepSessionRecord.STAGE_TYPE_*` constant to a level. "Awake in bed" and
+     * "out of bed" count as awake; unknown stages return `null` (they remain a gap).
      */
     fun levelOf(stageType: Int): SleepLevel? = when (stageType) {
         SleepSessionRecord.STAGE_TYPE_AWAKE,
@@ -34,7 +34,7 @@ object SleepAnalysis {
         else -> null
     }
 
-    /** Beschneidet die Phasen auf die Sitzung [start] … [end], verwirft leere und sortiert sie. */
+    /** Clips the stages to the session [start] … [end], drops empty ones and sorts them. */
     fun clip(stages: List<SleepStage>, start: Instant, end: Instant): List<SleepStage> =
         stages.mapNotNull { s ->
             val from = maxOf(s.start, start)
@@ -42,7 +42,7 @@ object SleepAnalysis {
             if (from < to) SleepStage(from, to, s.level) else null
         }.sortedBy { it.start }
 
-    /** Dauer je Ebene, in der Reihenfolge von [SleepLevel]; Ebenen ohne Anteil fehlen. */
+    /** Duration per level, in the order of [SleepLevel]; levels without a share are omitted. */
     fun durationsByLevel(stages: List<SleepStage>): Map<SleepLevel, Duration> =
         SleepLevel.entries.mapNotNull { level ->
             val total = stages.filter { it.level == level }
@@ -51,9 +51,9 @@ object SleepAnalysis {
         }.toMap()
 
     /**
-     * Ganzzahlige Prozentanteile der [durations], die zusammen genau 100 ergeben: Jeder Anteil wird
-     * abgerundet, die restlichen Prozentpunkte erhalten die Einträge mit den größten Nachkommaresten
-     * (Hare-Niemeyer). Bei einer Gesamtdauer von null sind alle Anteile 0.
+     * Integer percentages of the [durations] that add up to exactly 100: each share is rounded
+     * down, and the remaining percentage points go to the entries with the largest fractional
+     * remainders (largest remainder method). With a total duration of zero all shares are 0.
      */
     fun <K> percentages(durations: Map<K, Duration>): Map<K, Int> {
         val total = durations.values.sumOf { it.toMillis() }
@@ -67,15 +67,15 @@ object SleepAnalysis {
         return durations.keys.associateWith { result.getValue(it) }
     }
 
-    /** Die Punkte im Zeitraum [start] … [end] (jeweils inklusive), ohne Duplikate und zeitlich sortiert. */
+    /** The points in the range [start] … [end] (both inclusive), without duplicates and sorted by time. */
     fun pointsWithin(points: List<DataPoint>, start: Instant, end: Instant): List<DataPoint> =
         points.filter { !it.time.isBefore(start) && !it.time.isAfter(end) }
             .distinct()
             .sortedBy { it.time }
 
     /**
-     * Volle Stunden zwischen [start] und [end] (jeweils inklusive) als Achsenbeschriftung; der
-     * Abstand wird so gewählt, dass es höchstens [maxTicks] Marken sind.
+     * Full hours between [start] and [end] (both inclusive) as axis labels; the spacing is chosen
+     * so that there are at most [maxTicks] ticks.
      */
     fun hourTicks(start: Instant, end: Instant, zone: ZoneId, maxTicks: Int = 6): List<Instant> {
         if (!start.isBefore(end)) return emptyList()

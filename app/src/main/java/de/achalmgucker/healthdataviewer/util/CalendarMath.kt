@@ -5,15 +5,15 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 
-/** Reine Kalenderlogik für die Monatsansicht (ohne Android-Abhängigkeiten, testbar). */
+/** Pure calendar logic for the month view (no Android dependencies, testable). */
 object CalendarMath {
 
-    /** Wochentage in Anzeigereihenfolge, beginnend mit [firstDayOfWeek]. */
+    /** Weekdays in display order, starting with [firstDayOfWeek]. */
     fun weekdays(firstDayOfWeek: DayOfWeek): List<DayOfWeek> = (0L until 7L).map { firstDayOfWeek.plus(it) }
 
     /**
-     * Zellen des Monatsrasters, zeilenweise: führende `null`s bis zum ersten Tag, dann alle Tage
-     * des Monats, aufgefüllt mit `null` auf volle Wochen.
+     * Cells of the month grid, row by row: leading `null`s up to the first day, then all days of
+     * the month, padded with `null` to full weeks.
      */
     fun monthCells(month: YearMonth, firstDayOfWeek: DayOfWeek): List<LocalDate?> {
         val first = month.atDay(1)
@@ -24,6 +24,6 @@ object CalendarMath {
         return cells + List(trailing) { null }
     }
 
-    /** Anzahl Monate von [from] bis [to] (positiv, wenn [to] später liegt). */
+    /** Number of months from [from] to [to] (positive if [to] is later). */
     fun monthsBetween(from: YearMonth, to: YearMonth): Int = ChronoUnit.MONTHS.between(from, to).toInt()
 }

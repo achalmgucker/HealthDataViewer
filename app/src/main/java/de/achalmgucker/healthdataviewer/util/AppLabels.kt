@@ -4,10 +4,10 @@ import android.content.pm.PackageManager
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Anzeigenamen installierter Apps, z. B. „OHealth“ statt „com.heytap.health.international“.
+ * Display names of installed apps, e.g. "OHealth" instead of "com.heytap.health.international".
  *
- * Seit Android 11 sind andere Apps nur sichtbar, wenn sie im Manifest unter `<queries>` erfasst
- * sind. Ist eine App nicht sichtbar oder nicht installiert, wird der Paketname zurückgegeben.
+ * Since Android 11 other apps are only visible if they are covered by `<queries>` in the
+ * manifest. If an app is not visible or not installed, the package name is returned.
  */
 object AppLabels {
 

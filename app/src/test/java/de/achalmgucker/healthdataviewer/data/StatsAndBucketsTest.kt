@@ -45,7 +45,7 @@ class StatsAndBucketsTest {
         assertEquals(500.0, filled[8].value, 0.0)
         assertEquals(0.0, filled[9].value, 0.0)
         assertEquals(1200.0, filled[10].value, 0.0)
-        // Punkte liegen in der Mitte der Stunde.
+        // Points lie in the middle of the hour.
         assertEquals(day.start.plus(Duration.ofMinutes(8 * 60 + 30)), filled[8].time)
     }
 
@@ -53,7 +53,7 @@ class StatsAndBucketsTest {
     fun hourlyBuckets_endsAtCurrentTimeForToday() {
         val now = day.start.plus(Duration.ofHours(13).plusMinutes(20))
         val filled = HourlyBuckets.fill(day, emptyList(), until = now)
-        assertEquals(14, filled.size) // Stunden 0 … 13
+        assertEquals(14, filled.size) // hours 0 … 13
         assertTrue(filled.all { it.value == 0.0 })
     }
 

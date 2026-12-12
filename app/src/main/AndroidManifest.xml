@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Ausschließlich lesende Health-Connect-Berechtigungen. -->
+    <!-- Read-only Health Connect permissions. -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
     <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
@@ -13,17 +13,17 @@
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
-    <!-- Strecken aller Trainings ohne Rückfrage; fehlt sie, fragt Health Connect pro Training. -->
+    <!-- Routes of all workouts without asking; without it, Health Connect asks per workout. -->
     <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
-    <!-- Erlaubt das Lesen von Daten, die älter als 30 Tage vor der ersten Freigabe sind. -->
+    <!-- Allows reading data older than 30 days before the first grant. -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
 
-    <!-- Unter Android 13 ist Health Connect eine eigene App, deren Paket sichtbar sein muss. -->
+    <!-- On Android 13 Health Connect is a separate app whose package must be visible. -->
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
         <!--
-            Apps, die Daten in Health Connect schreiben, müssen eine dieser Activities anbieten.
-            Damit sind sie sichtbar und ihr Name kann als Quelle eines Trainings angezeigt werden.
+            Apps that write data to Health Connect must offer one of these activities. This makes
+            them visible so that their name can be shown as the source of a workout.
         -->
         <intent>
             <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
@@ -32,7 +32,7 @@
             <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
             <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
         </intent>
-        <!-- OHealth (OnePlus/Oppo-Uhren) zusätzlich ausdrücklich. -->
+        <!-- OHealth (OnePlus/Oppo watches) explicitly as well. -->
         <package android:name="com.heytap.health.international" />
     </queries>
 
@@ -54,7 +54,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Datenschutzerklärung / Berechtigungsbegründung (Android 13, Health-Connect-App). -->
+        <!-- Privacy policy / permission rationale (Android 13, Health Connect app). -->
         <activity
             android:name=".ui.PermissionsRationaleActivity"
             android:exported="true">
@@ -63,7 +63,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Datenschutzerklärung / Berechtigungsbegründung (Android 14+, Health Connect im System). -->
+        <!-- Privacy policy / permission rationale (Android 14+, Health Connect in the system). -->
         <activity-alias
             android:name="ViewPermissionUsageActivity"
             android:exported="true"
@@ -74,7 +74,7 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
-        <!-- Weitergabe exportierter GPX-Strecken an andere Apps (nur auf Knopfdruck). -->
+        <!-- Passing exported GPX routes to other apps (only when the user taps a button). -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

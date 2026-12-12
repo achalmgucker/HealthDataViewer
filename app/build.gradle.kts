@@ -34,8 +34,14 @@ android {
         compose = true
     }
 
+    androidResources {
+        // Generates the locale config from the values-* folders, enabling the per-app language
+        // setting of Android 13+. The default language is set in res/resources.properties.
+        generateLocaleConfig = true
+    }
+
     testOptions {
-        // Android-Framework-Stubs liefern in JVM-Unit-Tests Default-Werte statt Exceptions.
+        // Android framework stubs return default values instead of throwing in JVM unit tests.
         unitTests.isReturnDefaultValues = true
     }
 }

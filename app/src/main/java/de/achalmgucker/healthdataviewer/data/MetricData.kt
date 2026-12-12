@@ -5,19 +5,19 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 
-/** Ein einzelner Messwert zu einem Zeitpunkt. */
+/** A single measurement at a point in time. */
 data class DataPoint(val time: Instant, val value: Double)
 
-/** Eine Messreihe; [nameRes] ist nur gesetzt, wenn ein Datentyp mehrere Reihen hat (z. B. Blutdruck). */
+/** A series of measurements; [nameRes] is only set if a data type has several series (e.g. blood pressure). */
 data class Series(
     val points: List<DataPoint>,
     @StringRes val nameRes: Int? = null,
 )
 
-/** Einfache Kennzahlen einer Messreihe. */
+/** Simple statistics of a series. */
 data class Stats(val min: Double, val max: Double, val average: Double, val count: Int) {
     companion object {
-        /** Liefert `null` für eine leere Liste. */
+        /** Returns `null` for an empty list. */
         fun of(values: List<Double>): Stats? {
             if (values.isEmpty()) return null
             return Stats(
@@ -31,12 +31,12 @@ data class Stats(val min: Double, val max: Double, val average: Double, val coun
 }
 
 /**
- * Eine Schlafsitzung mit Beginn und Ende.
+ * A sleep session with start and end.
  *
- * @property stages Schlafphasen, auf die Sitzung beschnitten und sortiert; leer, wenn die
- *   schreibende App keine Phasen liefert.
- * @property respiratoryRate Atemfrequenz (Atemzüge pro Minute) während der Sitzung, zeitlich
- *   sortiert; leer ohne Messwerte oder ohne Berechtigung.
+ * @property stages Sleep stages, clipped to the session and sorted; empty if the writing app
+ *   provides no stages.
+ * @property respiratoryRate Respiratory rate (breaths per minute) during the session, sorted by
+ *   time; empty without measurements or without permission.
  */
 data class SleepInterval(
     val start: Instant,
@@ -48,12 +48,12 @@ data class SleepInterval(
 }
 
 /**
- * Eine Trainingseinheit.
+ * A workout session.
  *
- * @property exerciseType Sportart als `ExerciseSessionRecord.EXERCISE_TYPE_*`-Konstante.
- * @property title Optionaler Titel, den die schreibende App vergeben hat.
- * @property sourcePackage Paketname der App, die das Training in Health Connect geschrieben hat.
- * @property id ID des Records in Health Connect (für Strecke und Zustimmungsdialog).
+ * @property exerciseType Exercise type as `ExerciseSessionRecord.EXERCISE_TYPE_*` constant.
+ * @property title Optional title assigned by the writing app.
+ * @property sourcePackage Package name of the app that wrote the workout to Health Connect.
+ * @property id ID of the record in Health Connect (for the route and the consent dialog).
  */
 data class ExerciseInterval(
     val start: Instant,
@@ -66,7 +66,7 @@ data class ExerciseInterval(
     val duration: Duration get() = Duration.between(start, end)
 }
 
-/** Trainingssumme eines Zeitraums von [from] bis [to] (Kalendertage, jeweils inklusive). */
+/** Workout totals for the period from [from] to [to] (calendar days, both inclusive). */
 data class ExerciseSummary(
     val from: LocalDate,
     val to: LocalDate,
@@ -74,11 +74,11 @@ data class ExerciseSummary(
     val total: Duration,
 )
 
-/** Die für einen Tag gelesenen Daten eines Datentyps. */
+/** The data of one data type read for a day. */
 sealed interface MetricData {
     val metric: HealthMetric
 
-    /** Einzelne Messwerte (Herzfrequenz, Gewicht, Blutdruck …). */
+    /** Individual measurements (heart rate, weight, blood pressure …). */
     data class Samples(
         override val metric: HealthMetric,
         val series: List<Series>,
@@ -86,17 +86,17 @@ sealed interface MetricData {
         val pointCount: Int get() = series.maxOfOrNull { it.points.size } ?: 0
     }
 
-    /** Über Zeiträume summierte Werte (Schritte, Distanz, Kalorien) mit Stundenwerten. */
+    /** Values summed over periods (steps, distance, calories) with hourly values. */
     data class Cumulative(
         override val metric: HealthMetric,
         val total: Double,
         val hourly: List<DataPoint>,
     ) : MetricData {
-        /** Anzahl der Stunden, in denen tatsächlich etwas erfasst wurde. */
+        /** Number of hours in which something was actually recorded. */
         val activeHours: Int get() = hourly.count { it.value > 0.0 }
     }
 
-    /** Schlafsitzungen, die an diesem Tag enden. */
+    /** Sleep sessions ending on this day. */
     data class Sleep(
         override val metric: HealthMetric,
         val sessions: List<SleepInterval>,
@@ -105,8 +105,8 @@ sealed interface MetricData {
     }
 
     /**
-     * Trainingseinheiten, die an diesem Tag beginnen, sowie die Summen der Woche und des
-     * Monats, in denen der Tag liegt.
+     * Workouts starting on this day, plus the totals of the week and the month containing
+     * the day.
      */
     data class Exercise(
         override val metric: HealthMetric,
@@ -118,7 +118,7 @@ sealed interface MetricData {
     }
 }
 
-/** Ob für einen Datentyp tatsächlich Daten vorliegen. */
+/** Whether there actually is data for a data type. */
 fun MetricData.hasData(): Boolean = when (this) {
     is MetricData.Samples -> series.any { it.points.isNotEmpty() }
     is MetricData.Cumulative -> total > 0.0

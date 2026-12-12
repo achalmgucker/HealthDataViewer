@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German texts. Every string here must also exist in values/strings.xml (English, default). -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">HealthDataViewer</string>
+
+    <!-- Top bar / date selection -->
+    <string name="previous_day">Vorheriger Tag</string>
+    <string name="next_day">Nächster Tag</string>
+    <string name="choose_date">Datum auswählen</string>
+    <string name="refresh">Aktualisieren</string>
+    <string name="today">Heute</string>
+    <string name="previous_month">Vorheriger Monat</string>
+    <string name="next_month">Nächster Monat</string>
+    <string name="calendar_legend">Tage mit Training</string>
+    <string name="calendar_has_data">Training vorhanden</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="privacy_policy">Datenschutz</string>
+
+    <!-- States -->
+    <string name="loading">Daten werden geladen …</string>
+    <string name="error_title">Fehler beim Laden der Daten</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="hc_unavailable_title">Health Connect ist nicht verfügbar</string>
+    <string name="hc_unavailable_text">Dieses Gerät unterstützt Health Connect nicht.</string>
+    <string name="hc_install_title">Health Connect wird benötigt</string>
+    <string name="hc_install_text">Bitte installiere oder aktualisiere die App „Health Connect“ aus dem Play Store und öffne danach HealthDataViewer erneut.</string>
+    <string name="hc_install_button">Im Play Store öffnen</string>
+    <string name="no_permissions_title">Keine Berechtigungen</string>
+    <string name="no_permissions_text">HealthDataViewer benötigt Lesezugriff auf deine Gesundheitsdaten in Health Connect, um sie anzuzeigen. Es werden keine Daten geschrieben, gespeichert oder übertragen.</string>
+    <string name="grant_permissions">Berechtigungen erteilen</string>
+    <string name="open_health_connect">Health Connect öffnen</string>
+    <string name="missing_permissions_text">Ohne Berechtigung nicht angezeigt: %1$s</string>
+    <string name="request_again">Erneut anfragen</string>
+    <string name="history_hint">Dieser Tag liegt mehr als 30 Tage zurück. Ohne die Berechtigung „Vergangene Daten lesen“ zeigt Health Connect eventuell nicht alle Daten an.</string>
+    <string name="history_unsupported_hint">Dieser Tag liegt mehr als 30 Tage zurück. Diese Health-Connect-Version erlaubt eventuell keinen Zugriff auf so alte Daten.</string>
+    <string name="request_history">Zugriff anfragen</string>
+    <string name="no_data_title">Keine Daten an diesem Tag</string>
+    <string name="no_data_for">Keine Daten: %1$s</string>
+
+    <!-- Data types -->
+    <string name="metric_steps">Schritte</string>
+    <string name="metric_heart_rate">Herzfrequenz</string>
+    <string name="metric_resting_heart_rate">Ruhepuls</string>
+    <string name="metric_weight">Gewicht</string>
+    <string name="metric_blood_pressure">Blutdruck</string>
+    <string name="metric_oxygen_saturation">Sauerstoffsättigung</string>
+    <string name="metric_respiratory_rate">Atemfrequenz</string>
+    <string name="metric_distance">Distanz</string>
+    <string name="metric_active_calories">Aktive Kalorien</string>
+    <string name="metric_sleep">Schlaf</string>
+    <string name="metric_exercise">Training</string>
+
+    <!-- Units -->
+    <string name="unit_steps">Schritte</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_mmhg">mmHg</string>
+    <string name="unit_percent">%</string>
+    <string name="unit_breaths_per_minute">Atemzüge/min</string>
+    <string name="unit_km">km</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_none" />
+
+    <!-- Card texts -->
+    <string name="series_systolic">Systolisch</string>
+    <string name="series_diastolic">Diastolisch</string>
+    <string name="value_at_time">%1$s %2$s um %3$s</string>
+    <string name="bp_value_at_time">%1$s/%2$s %3$s um %4$s</string>
+    <string name="stat_line">Min %1$s · Ø %2$s · Max %3$s %4$s</string>
+    <string name="stat_line_named">%1$s: Min %2$s · Ø %3$s · Max %4$s %5$s</string>
+    <plurals name="measurement_count">
+        <item quantity="one">%1$d Messwert</item>
+        <item quantity="other">%1$d Messwerte</item>
+    </plurals>
+    <string name="total_value">Summe: %1$s %2$s</string>
+    <string name="hourly_hint">Verlauf pro Stunde</string>
+    <string name="sleep_total">Gesamt: %1$s</string>
+    <string name="sleep_session">%1$s – %2$s (%3$s)</string>
+    <string name="sleep_stages_chart">Schlafphasen</string>
+    <string name="sleep_respiratory_rate">Atemfrequenz: Ø %1$s (%2$s–%3$s) %4$s</string>
+    <string name="sleep_respiratory_rate_single">Atemfrequenz: %1$s %2$s</string>
+    <string name="sleep_respiratory_rate_chart">Atemfrequenz während des Schlafs</string>
+    <string name="sleep_stage_awake">Wach</string>
+    <string name="sleep_stage_rem">REM</string>
+    <string name="sleep_stage_light">Leicht</string>
+    <string name="sleep_stage_deep">Tief</string>
+    <string name="sleep_stage_sleeping">Schlaf</string>
+    <string name="sleep_stage_share">%1$s (%2$d %%)</string>
+    <string name="exercise_total">Trainingszeit: %1$s</string>
+    <string name="exercise_source">Quelle: %1$s</string>
+    <string name="exercise_show_details">Details anzeigen</string>
+    <string name="exercise_none_today">Kein Training an diesem Tag</string>
+    <string name="exercise_week">Woche %1$s – %2$s</string>
+    <string name="exercise_none">kein Training</string>
+    <string name="exercise_summary_value">%1$s · %2$s</string>
+    <string name="exercise_name_with_title">%1$s – %2$s</string>
+    <plurals name="exercise_count">
+        <item quantity="one">%1$d Training</item>
+        <item quantity="other">%1$d Trainings</item>
+    </plurals>
+
+    <!-- Exercise details -->
+    <string name="exercise_when">%1$s, %2$s – %3$s</string>
+    <string name="exercise_detail_error">Die Trainingsdaten konnten nicht geladen werden: %1$s</string>
+    <string name="exercise_summary">Übersicht</string>
+    <string name="exercise_duration">Dauer</string>
+    <string name="exercise_pace">Tempo</string>
+    <string name="exercise_speed">Geschwindigkeit</string>
+    <string name="pace_value">%1$s min/km</string>
+    <string name="speed_value">%1$s km/h</string>
+    <string name="exercise_hr_value">Ø %1$s · Max %2$s bpm</string>
+    <string name="exercise_heart_rate_course">Pulsverlauf</string>
+    <string name="exercise_minutes_since_start">x-Achse: Minuten seit Beginn</string>
+    <string name="exercise_no_heart_rate">Keine Pulswerte während des Trainings.</string>
+    <string name="exercise_zones">Pulszonen</string>
+    <string name="exercise_segments">Abschnitte</string>
+    <plurals name="exercise_segment_count">
+        <item quantity="one">%1$d Abschnitt</item>
+        <item quantity="other">%1$d Abschnitte</item>
+    </plurals>
+    <plurals name="exercise_repetitions">
+        <item quantity="one">%1$d Wiederholung</item>
+        <item quantity="other">%1$d Wiederholungen</item>
+    </plurals>
+    <string name="exercise_segment_count_with_reps">%1$s · insgesamt %2$s</string>
+    <string name="exercise_segment_title">%1$d. %2$s</string>
+    <string name="exercise_reps_short">%1$d Wdh.</string>
+    <string name="exercise_segment_type_summary">%1$d× · %2$s</string>
+    <string name="exercise_segment_type_summary_reps">%1$d× · %2$s · %3$d Wdh.</string>
+    <string name="exercise_segments_show_all" tools:ignore="PluralsCandidate">Alle %1$d Abschnitte zeigen</string>
+    <string name="exercise_segments_show_less">Weniger zeigen</string>
+    <string name="exercise_segments_timeline">Zeitleiste der Abschnitte</string>
+    <string name="exercise_part_time">%1$s–%2$s · Dauer %3$s</string>
+    <string name="exercise_part_time_hr">%1$s–%2$s · Dauer %3$s · Ø %4$s bpm</string>
+    <string name="length_m">%1$s m</string>
+    <string name="length_km">%1$s km</string>
+    <string name="duration_min_sec">%1$s Min.</string>
+    <string name="exercise_laps">Runden</string>
+    <string name="exercise_lap_title">Runde %1$d</string>
+    <string name="exercise_lap_title_length">Runde %1$d · %2$s</string>
+    <string name="exercise_times_since_start">Zeiten ab Trainingsbeginn (Minuten:Sekunden)</string>
+    <string name="zones_need_max_hr">Für die Pulszonen wird dein Maximalpuls benötigt. Health Connect stellt ihn nicht bereit.</string>
+    <string name="zones_enter_max_hr">Maximalpuls eingeben</string>
+    <string name="zones_based_on">Bezogen auf einen Maximalpuls von %1$d bpm</string>
+    <string name="zone_label">Zone %1$d · %2$d–%3$d bpm</string>
+    <string name="zone_below">Unter %1$d bpm</string>
+    <string name="change">Ändern</string>
+    <string name="remove">Entfernen</string>
+    <string name="max_hr_title">Maximalpuls</string>
+    <string name="max_hr_text">Faustformel: 220 minus Lebensalter. Ein in einem Belastungstest gemessener Wert ist genauer. Der Wert wird nur auf diesem Gerät gespeichert.</string>
+    <string name="max_hr_label">Maximalpuls (bpm)</string>
+    <string name="route_title">Strecke</string>
+    <string name="route_consent_text">Health Connect gibt GPS-Strecken anderer Apps nur nach deiner Zustimmung frei. Im folgenden Dialog kannst du auch alle Strecken dauerhaft freigeben.</string>
+    <string name="route_consent_denied">Die Strecke wurde nicht freigegeben.</string>
+    <string name="route_not_provided">%1$s hat für dieses Training keine GPS-Strecke an Health Connect übergeben. In %1$s selbst kann sie trotzdem vorhanden sein.</string>
+    <string name="route_show">Strecke anzeigen</string>
+    <string name="route_gps_distance">GPS-Distanz</string>
+    <string name="route_ascent">Anstieg</string>
+    <string name="route_altitude_range">Höhe</string>
+    <string name="meters_value">%1$s m</string>
+    <string name="altitude_range_value">%1$s – %2$s m</string>
+    <string name="route_elevation_profile">Höhenprofil (m, x-Achse: Minuten seit Beginn)</string>
+    <string name="route_drawing_description">Verlauf der GPS-Strecke mit Start (grüner Kreis) und Ziel (rotes Quadrat), Norden oben</string>
+    <string name="route_north">N ↑</string>
+    <string name="route_open_in">In Karten-App öffnen</string>
+    <string name="route_share">Als GPX teilen</string>
+    <!-- File name of an exported route; %1$s = local start time such as 2026-12-05_0712. -->
+    <string name="route_file_name">Training_%1$s.gpx</string>
+    <string name="max_hr_range">Erlaubt: %1$d–%2$d</string>
+    <string name="duration_m" tools:ignore="PluralsCandidate">%1$d Min.</string>
+    <string name="duration_hm" tools:ignore="PluralsCandidate">%1$d Std. %2$d Min.</string>
+
+    <!-- Exercise types -->
+    <string name="exercise_unknown">Training (Typ %1$d)</string>
+    <string name="exercise_other">Sonstiges Training</string>
+    <string name="exercise_running">Laufen</string>
+    <string name="exercise_running_treadmill">Laufband</string>
+    <string name="exercise_walking">Gehen</string>
+    <string name="exercise_hiking">Wandern</string>
+    <string name="exercise_biking">Radfahren</string>
+    <string name="exercise_biking_stationary">Heimtrainer</string>
+    <string name="exercise_swimming_pool">Schwimmen (Becken)</string>
+    <string name="exercise_swimming_open_water">Freiwasserschwimmen</string>
+    <string name="exercise_rowing">Rudern</string>
+    <string name="exercise_rowing_machine">Rudergerät</string>
+    <string name="exercise_elliptical">Crosstrainer</string>
+    <string name="exercise_stair_climbing">Treppensteigen</string>
+    <string name="exercise_stair_climbing_machine">Stepper</string>
+    <string name="exercise_strength_training">Krafttraining</string>
+    <string name="exercise_weightlifting">Gewichtheben</string>
+    <string name="exercise_calisthenics">Calisthenics</string>
+    <string name="exercise_hiit">HIIT</string>
+    <string name="exercise_yoga">Yoga</string>
+    <string name="exercise_pilates">Pilates</string>
+    <string name="exercise_stretching">Dehnen</string>
+    <string name="exercise_dancing">Tanzen</string>
+    <string name="exercise_soccer">Fußball</string>
+    <string name="exercise_basketball">Basketball</string>
+    <string name="exercise_volleyball">Volleyball</string>
+    <string name="exercise_tennis">Tennis</string>
+    <string name="exercise_table_tennis">Tischtennis</string>
+    <string name="exercise_badminton">Badminton</string>
+    <string name="exercise_golf">Golf</string>
+    <string name="exercise_skiing">Skifahren</string>
+    <string name="exercise_snowboarding">Snowboarden</string>
+    <string name="exercise_boxing">Boxen</string>
+    <string name="exercise_martial_arts">Kampfsport</string>
+
+    <!-- Segment types (ExerciseSegment.EXERCISE_SEGMENT_TYPE_*) -->
+    <string name="segment_unknown">Abschnitt (Typ %1$d)</string>
+    <string name="segment_arm_curl">Bizepscurl</string>
+    <string name="segment_back_extension">Rückenstrecker</string>
+    <string name="segment_ball_slam">Ball Slam</string>
+    <string name="segment_barbell_shoulder_press">Schulterdrücken (Langhantel)</string>
+    <string name="segment_bench_press">Bankdrücken</string>
+    <string name="segment_bench_sit_up">Sit-up auf der Bank</string>
+    <string name="segment_biking">Radfahren</string>
+    <string name="segment_biking_stationary">Heimtrainer</string>
+    <string name="segment_burpee">Burpee</string>
+    <string name="segment_crunch">Crunch</string>
+    <string name="segment_deadlift">Kreuzheben</string>
+    <string name="segment_double_arm_triceps_extension">Trizepsstrecken (beidarmig)</string>
+    <string name="segment_dumbbell_curl_left_arm">Kurzhantelcurl links</string>
+    <string name="segment_dumbbell_curl_right_arm">Kurzhantelcurl rechts</string>
+    <string name="segment_dumbbell_front_raise">Frontheben (Kurzhantel)</string>
+    <string name="segment_dumbbell_lateral_raise">Seitheben (Kurzhantel)</string>
+    <string name="segment_dumbbell_row">Kurzhantelrudern</string>
+    <string name="segment_dumbbell_triceps_extension_left_arm">Trizepsstrecken links (Kurzhantel)</string>
+    <string name="segment_dumbbell_triceps_extension_right_arm">Trizepsstrecken rechts (Kurzhantel)</string>
+    <string name="segment_dumbbell_triceps_extension_two_arm">Trizepsstrecken beidarmig (Kurzhantel)</string>
+    <string name="segment_elliptical">Crosstrainer</string>
+    <string name="segment_forward_twist">Vorwärtsdrehung</string>
+    <string name="segment_front_raise">Frontheben</string>
+    <string name="segment_hiit">HIIT</string>
+    <string name="segment_hip_thrust">Hip Thrust</string>
+    <string name="segment_hula_hoop">Hula-Hoop</string>
+    <string name="segment_jumping_jack">Hampelmann</string>
+    <string name="segment_jump_rope">Seilspringen</string>
+    <string name="segment_kettlebell_swing">Kettlebell-Swing</string>
+    <string name="segment_lateral_raise">Seitheben</string>
+    <string name="segment_lat_pull_down">Latziehen</string>
+    <string name="segment_leg_curl">Beinbeuger</string>
+    <string name="segment_leg_extension">Beinstrecker</string>
+    <string name="segment_leg_press">Beinpresse</string>
+    <string name="segment_leg_raise">Beinheben</string>
+    <string name="segment_lunge">Ausfallschritt</string>
+    <string name="segment_mountain_climber">Mountain Climber</string>
+    <string name="segment_other_workout">Sonstige Übung</string>
+    <string name="segment_pause">Pause</string>
+    <string name="segment_pilates">Pilates</string>
+    <string name="segment_plank">Unterarmstütz</string>
+    <string name="segment_pull_up">Klimmzug</string>
+    <string name="segment_punch">Schlag</string>
+    <string name="segment_rest">Erholung</string>
+    <string name="segment_rowing_machine">Rudergerät</string>
+    <string name="segment_running">Laufen</string>
+    <string name="segment_running_treadmill">Laufband</string>
+    <string name="segment_shoulder_press">Schulterdrücken</string>
+    <string name="segment_single_arm_triceps_extension">Trizepsstrecken (einarmig)</string>
+    <string name="segment_sit_up">Sit-up</string>
+    <string name="segment_squat">Kniebeuge</string>
+    <string name="segment_stair_climbing">Treppensteigen</string>
+    <string name="segment_stair_climbing_machine">Stepper</string>
+    <string name="segment_stretching">Dehnen</string>
+    <string name="segment_swimming_backstroke">Rückenschwimmen</string>
+    <string name="segment_swimming_breaststroke">Brustschwimmen</string>
+    <string name="segment_swimming_butterfly">Schmetterling</string>
+    <string name="segment_swimming_freestyle">Freistil</string>
+    <string name="segment_swimming_mixed">Lagenschwimmen</string>
+    <string name="segment_swimming_open_water">Freiwasserschwimmen</string>
+    <string name="segment_swimming_other">Schwimmen (sonstiges)</string>
+    <string name="segment_swimming_pool">Schwimmen (Becken)</string>
+    <string name="segment_upper_twist">Oberkörperdrehung</string>
+    <string name="segment_walking">Gehen</string>
+    <string name="segment_weightlifting">Gewichtheben</string>
+    <string name="segment_wheelchair">Rollstuhl</string>
+    <string name="segment_yoga">Yoga</string>
+
+    <!-- Privacy -->
+    <string name="rationale_title">Datenschutz &amp; Berechtigungen</string>
+    <string name="rationale_text">HealthDataViewer liest Gesundheitsdaten aus Health Connect ausschließlich, um sie auf diesem Gerät anzuzeigen.\n\n• Es werden nur Leseberechtigungen angefragt; die App schreibt keine Daten.\n• Es werden keine Gesundheitsdaten gespeichert, an Server übertragen oder mit Dritten geteilt. Nur ein selbst eingegebener Maximalpuls für die Pulszonen wird auf diesem Gerät gespeichert.\n• GPS-Strecken von Trainings werden ohne Karte angezeigt. Nur wenn du „In Karten-App öffnen“ oder „Als GPX teilen“ wählst, wird die Strecke als Datei an die von dir gewählte App übergeben.\n• Die App hat keinen Internetzugriff.\n\nGelesen werden: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Atemfrequenz, Distanz, aktive Kalorien, Schlaf sowie Trainingseinheiten mit GPS-Strecke. Die Berechtigung „Vergangene Daten lesen“ ermöglicht die Anzeige von Tagen, die länger als 30 Tage zurückliegen.\n\nDu kannst die Berechtigungen jederzeit in den Health-Connect-Einstellungen widerrufen.</string>
+    <string name="close">Schließen</string>
+</resources>

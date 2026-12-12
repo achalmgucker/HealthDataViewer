@@ -39,9 +39,11 @@ import de.achalmgucker.healthdataviewer.util.Formatters
 import kotlinx.coroutines.launch
 
 /**
- * Nur in der Debug-Version: prüft für alle Health-Connect-Datentypen, ob auf diesem Gerät Daten
- * vorliegen, von welchen Apps und Geräten sie stammen und welche Unterstrukturen sie enthalten.
- * Das Ergebnis steht auf dem Bildschirm und zusätzlich im Logcat (Tag [TAG]).
+ * Debug build only: checks for all Health Connect data types whether there is data on this
+ * device, which apps and devices it comes from and which substructures it contains. The result
+ * is shown on screen and also written to Logcat (tag [TAG]).
+ *
+ * Developer-facing and never shipped, so its texts are English only and not string resources.
  */
 class DataTypeCheckActivity : ComponentActivity() {
 
@@ -64,7 +66,7 @@ class DataTypeCheckActivity : ComponentActivity() {
 
         setContent {
             HealthDataViewerTheme {
-                Scaffold(topBar = { TopAppBar(title = { Text("Datentypen in Health Connect") }) }) { padding ->
+                Scaffold(topBar = { TopAppBar(title = { Text("Data types in Health Connect") }) }) { padding ->
                     CheckScreen(
                         results = results.value,
                         running = running.value,
@@ -102,12 +104,12 @@ class DataTypeCheckActivity : ComponentActivity() {
     private fun logLine(result: TypeResult): String {
         val name = "${result.dataType.group.name}/${result.dataType.name}"
         return when (val s = result.status) {
-            TypeStatus.Unsupported -> "$name: nicht unterstützt"
-            TypeStatus.NoPermission -> "$name: keine Berechtigung"
-            is TypeStatus.Failed -> "$name: Fehler ${s.message}"
+            TypeStatus.Unsupported -> "$name: not supported"
+            TypeStatus.NoPermission -> "$name: no permission"
+            is TypeStatus.Failed -> "$name: error ${s.message}"
             is TypeStatus.Found -> if (s.count == 0) "$name: 0" else
                 "$name: ${s.count}${if (s.capped) "+" else ""} [${s.first} … ${s.last}] " +
-                    "Quellen=${s.sources} Geräte=${s.devices} ${s.details}"
+                    "sources=${s.sources} devices=${s.devices} ${s.details}"
         }
     }
 
@@ -138,30 +140,30 @@ private fun CheckScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Zeitraum: ältester bis neuester Eintrag. Anzahl, Quellen und Details: die neuesten " +
-                        "höchstens 5000 Einträge je Typ. Es wird nichts geschrieben.",
+                    "Time span: oldest to newest record. Count, sources and details: the newest " +
+                        "5000 records per type at most. Nothing is written.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (missingPermissions > 0) {
                     Text(
-                        "Für $missingPermissions Datentypen fehlt die Leseberechtigung.",
+                        "Read permission is missing for $missingPermissions data types.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onRequestPermissions, enabled = !running) { Text("Berechtigungen") }
-                    OutlinedButton(onClick = onRun, enabled = !running) { Text("Erneut prüfen") }
+                    Button(onClick = onRequestPermissions, enabled = !running) { Text("Permissions") }
+                    OutlinedButton(onClick = onRun, enabled = !running) { Text("Check again") }
                 }
                 if (running) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
         }
         if (withData.isNotEmpty()) {
-            item { SectionTitle("Mit Daten (${withData.size})") }
+            item { SectionTitle("With data (${withData.size})") }
             items(withData, key = { it.dataType.name }) { FoundCard(it) }
         }
         if (without.isNotEmpty()) {
-            item { SectionTitle("Ohne Daten (${without.size})") }
+            item { SectionTitle("Without data (${without.size})") }
             items(without, key = { "none-" + it.dataType.name }) { result ->
                 Text(
                     "${result.dataType.name} · ${result.dataType.group.label} · ${statusText(result.status)}",
@@ -179,10 +181,10 @@ private fun SectionTitle(text: String) {
 }
 
 private fun statusText(status: TypeStatus): String = when (status) {
-    TypeStatus.Unsupported -> "von Health Connect nicht unterstützt"
-    TypeStatus.NoPermission -> "keine Berechtigung"
-    is TypeStatus.Failed -> "Fehler: ${status.message}"
-    is TypeStatus.Found -> "keine Einträge"
+    TypeStatus.Unsupported -> "not supported by Health Connect"
+    TypeStatus.NoPermission -> "no permission"
+    is TypeStatus.Failed -> "error: ${status.message}"
+    is TypeStatus.Found -> "no records"
 }
 
 @Composable
@@ -198,7 +200,7 @@ private fun FoundCard(result: TypeResult) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("${result.dataType.name} · ${result.dataType.group.label}", style = MaterialTheme.typography.titleSmall)
             Text(
-                "${found.count}${if (found.capped) "+" else ""} Einträge" +
+                "${found.count}${if (found.capped) "+" else ""} records" +
                     (if (found.first != null && found.last != null)
                         ", ${Formatters.dayMonth(found.first)} ${found.first.year} – " +
                             "${Formatters.dayMonth(found.last)} ${found.last.year}" else ""),
@@ -206,12 +208,12 @@ private fun FoundCard(result: TypeResult) {
             )
             found.sources.entries.sortedByDescending { it.value }.forEach { (pkg, n) ->
                 Text(
-                    "Quelle: ${AppLabels.label(packageManager, pkg)} ($n)",
+                    "Source: ${AppLabels.label(packageManager, pkg)} ($n)",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
             if (found.devices.isNotEmpty()) {
-                Text("Geräte: ${found.devices.joinToString()}", style = MaterialTheme.typography.bodySmall)
+                Text("Devices: ${found.devices.joinToString()}", style = MaterialTheme.typography.bodySmall)
             }
             found.details.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         }

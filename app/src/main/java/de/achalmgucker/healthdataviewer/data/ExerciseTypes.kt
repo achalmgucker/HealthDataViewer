@@ -6,10 +6,10 @@ import androidx.health.connect.client.records.ExerciseSessionRecord as E
 import de.achalmgucker.healthdataviewer.R
 
 /**
- * Anzeigenamen der Sportarten aus Health Connect.
+ * Display names of the Health Connect exercise types.
  *
- * Nicht aufgeführte Sportarten werden als „Training (Typ n)“ angezeigt; die Nummer lässt sich
- * in der Health-Connect-Dokumentation (`ExerciseSessionRecord.EXERCISE_TYPE_*`) nachschlagen.
+ * Exercise types not listed here are shown as "Workout (type n)"; the number can be looked up
+ * in the Health Connect documentation (`ExerciseSessionRecord.EXERCISE_TYPE_*`).
  */
 object ExerciseTypes {
 
@@ -49,7 +49,7 @@ object ExerciseTypes {
         E.EXERCISE_TYPE_MARTIAL_ARTS to R.string.exercise_martial_arts,
     )
 
-    /** String-Ressource der Sportart oder `null`, wenn sie nicht übersetzt ist. */
+    /** String resource of the exercise type, or `null` if it has no translation. */
     @StringRes
     fun labelRes(exerciseType: Int): Int? = names[exerciseType]
 
@@ -124,21 +124,21 @@ object ExerciseTypes {
     )
 
     /**
-     * String-Ressource der Abschnittsart (`ExerciseSegment.EXERCISE_SEGMENT_TYPE_*`) oder `null`
-     * für unbekannte Arten.
+     * String resource of the segment type (`ExerciseSegment.EXERCISE_SEGMENT_TYPE_*`), or `null`
+     * for unknown types.
      */
     @StringRes
     fun segmentLabelRes(segmentType: Int): Int? = segmentNames[segmentType]
 
     private val RESTING_SEGMENTS = setOf(S.EXERCISE_SEGMENT_TYPE_PAUSE, S.EXERCISE_SEGMENT_TYPE_REST)
 
-    /** Ob der Abschnitt eine Pause oder Erholung ist (wird grau und zurückhaltender gezeigt). */
+    /** Whether the segment is a pause or rest (shown greyed out and less prominently). */
     fun isRestingSegment(segmentType: Int): Boolean = segmentType in RESTING_SEGMENTS
 
     /**
-     * Abschnittsarten, bei denen Wiederholungen eine Bedeutung haben (Kraft- und
-     * Körpergewichtsübungen). Bei Ausdauer-Abschnitten und Pausen setzen manche Apps
-     * (z. B. OHealth) die Wiederholungen pauschal auf 1; sie werden dort nicht angezeigt.
+     * Segment types for which repetitions are meaningful (strength and bodyweight exercises).
+     * For endurance segments and pauses some apps (e.g. OHealth) set the repetitions to 1
+     * across the board; they are not shown there.
      */
     private val COUNTABLE_SEGMENTS = setOf(
         S.EXERCISE_SEGMENT_TYPE_ARM_CURL, S.EXERCISE_SEGMENT_TYPE_BACK_EXTENSION, S.EXERCISE_SEGMENT_TYPE_BALL_SLAM,
@@ -160,6 +160,6 @@ object ExerciseTypes {
         S.EXERCISE_SEGMENT_TYPE_SQUAT, S.EXERCISE_SEGMENT_TYPE_UPPER_TWIST, S.EXERCISE_SEGMENT_TYPE_WEIGHTLIFTING,
     )
 
-    /** Ob Wiederholungen bei dieser Abschnittsart sinnvoll sind (siehe [COUNTABLE_SEGMENTS]). */
+    /** Whether repetitions are meaningful for this segment type (see [COUNTABLE_SEGMENTS]). */
     fun hasRepetitions(segmentType: Int): Boolean = segmentType in COUNTABLE_SEGMENTS
 }

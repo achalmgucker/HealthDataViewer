@@ -6,11 +6,11 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Zeitraum eines Kalendertags in einer bestimmten Zeitzone: von 00:00 Uhr (inklusive)
- * bis 00:00 Uhr des Folgetags (exklusive).
+ * Time span of a calendar day in a given time zone: from 00:00 (inclusive) to 00:00 of the
+ * following day (exclusive).
  *
- * An Tagen mit Zeitumstellung ist der Tag 23 bzw. 25 Stunden lang; deshalb werden die
- * Grenzen immer über [LocalDate.atStartOfDay] berechnet und nie durch Addition von 24 h.
+ * On days with a daylight saving time change the day is 23 or 25 hours long; the bounds are
+ * therefore always computed via [LocalDate.atStartOfDay] and never by adding 24 h.
  */
 data class DayRange(
     val date: LocalDate,
@@ -18,14 +18,14 @@ data class DayRange(
     val start: Instant,
     val end: Instant,
 ) {
-    /** Tatsächliche Länge des Tages (23, 24 oder 25 Stunden). */
+    /** Actual length of the day (23, 24 or 25 hours). */
     val duration: Duration get() = Duration.between(start, end)
 
     operator fun contains(instant: Instant): Boolean = !instant.isBefore(start) && instant.isBefore(end)
 
     /**
-     * Position eines Zeitpunkts im Tag als Anteil 0.0 … 1.0 (für die x-Achse im Diagramm).
-     * Zeitpunkte außerhalb des Tages werden auf den Rand begrenzt.
+     * Position of an instant within the day as a fraction 0.0 … 1.0 (for the chart's x-axis).
+     * Instants outside the day are clamped to the edge.
      */
     fun fractionOf(instant: Instant): Float {
         val total = duration.toMillis().toDouble()
@@ -33,7 +33,7 @@ data class DayRange(
         return (offset / total).coerceIn(0.0, 1.0).toFloat()
     }
 
-    /** Zeitpunkt der lokalen Uhrzeit [hour]:00 dieses Tages; 24 entspricht dem Tagesende. */
+    /** Instant of the local time [hour]:00 on this day; 24 means the end of the day. */
     fun instantAtLocalHour(hour: Int): Instant =
         if (hour >= 24) end else date.atTime(hour, 0).atZone(zone).toInstant()
 

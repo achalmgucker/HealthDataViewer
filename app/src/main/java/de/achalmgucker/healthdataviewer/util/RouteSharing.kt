@@ -7,14 +7,14 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 /**
- * Gibt eine GPX-Datei an andere Apps weiter. Die Datei liegt nur im Cache der App und wird
- * ausschließlich auf Knopfdruck des Nutzers über das Android-Auswahlmenü geteilt.
+ * Passes a GPX file to other apps. The file lives only in the app's cache and is shared solely
+ * when the user taps a button, via the Android chooser.
  */
 object RouteSharing {
 
     private const val MIME_GPX = "application/gpx+xml"
 
-    /** Schreibt [content] als [fileName] in den Cache (ältere Exporte werden gelöscht). */
+    /** Writes [content] as [fileName] to the cache (older exports are deleted). */
     fun writeGpx(context: Context, fileName: String, content: String): Uri {
         val dir = File(context.cacheDir, "routes").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
@@ -22,7 +22,7 @@ object RouteSharing {
         return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     }
 
-    /** Öffnet die Datei in einer App, die GPX anzeigen kann (z. B. OsmAnd, Google Earth). */
+    /** Opens the file in an app that can display GPX (e.g. OsmAnd, Google Earth). */
     fun open(context: Context, uri: Uri, chooserTitle: String) {
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, MIME_GPX)
@@ -30,7 +30,7 @@ object RouteSharing {
         context.startActivity(Intent.createChooser(intent, chooserTitle))
     }
 
-    /** Teilt die Datei, z. B. per Mail, Messenger oder an Komoot. */
+    /** Shares the file, e.g. by e-mail, messenger or with Komoot. */
     fun share(context: Context, uri: Uri, chooserTitle: String) {
         val intent = Intent(Intent.ACTION_SEND)
             .setType(MIME_GPX)

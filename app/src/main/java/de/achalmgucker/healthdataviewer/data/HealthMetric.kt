@@ -18,14 +18,14 @@ import de.achalmgucker.healthdataviewer.R
 import kotlin.reflect.KClass
 
 /**
- * Zentrale Liste aller unterstützten Datentypen.
+ * Central list of all supported data types.
  *
- * Um einen weiteren Datentyp zu ergänzen:
- * 1. hier einen Eintrag mit Anzeigename, Einheit, Record-Typ, Lesefunktion und
- *    Kalender-Abfrage (an welchen Tagen gibt es Daten?) anlegen,
- * 2. die passende `READ_*`-Berechtigung im AndroidManifest deklarieren.
+ * To add another data type:
+ * 1. add an entry here with display name, unit, record type, reader and calendar query
+ *    (on which days is there data?),
+ * 2. declare the matching `READ_*` permission in the AndroidManifest.
  *
- * @property decimals Anzahl der Nachkommastellen für die Anzeige.
+ * @property decimals Number of decimal places for display.
  */
 enum class HealthMetric(
     @StringRes val labelRes: Int,
@@ -63,13 +63,13 @@ enum class HealthMetric(
     OXYGEN_SATURATION(
         R.string.metric_oxygen_saturation, R.string.unit_percent, OxygenSaturationRecord::class, 0,
         MetricReaders.instantSamples(OxygenSaturationRecord::class, { it.time }) { it.percentage.value },
-        // Für SpO₂ gibt es kein Aggregat; Messwerte sind aber meist spärlich.
+        // There is no aggregate for SpO₂, but measurements are usually sparse.
         MetricReaders.presenceByRecords(OxygenSaturationRecord::class) { it.time },
     ),
     RESPIRATORY_RATE(
         R.string.metric_respiratory_rate, R.string.unit_breaths_per_minute, RespiratoryRateRecord::class, 1,
         MetricReaders.instantSamples(RespiratoryRateRecord::class, { it.time }) { it.rate },
-        // Für die Atemfrequenz gibt es kein Aggregat.
+        // There is no aggregate for the respiratory rate.
         MetricReaders.presenceByRecords(RespiratoryRateRecord::class) { it.time },
     ),
     DISTANCE(
@@ -85,7 +85,7 @@ enum class HealthMetric(
     SLEEP(
         R.string.metric_sleep, R.string.unit_none, SleepSessionRecord::class, 0,
         MetricReaders.sleep,
-        // Wie in der Tagesansicht zählt eine Schlafsitzung zu dem Tag, an dem sie endet.
+        // As in the day view, a sleep session counts towards the day on which it ends.
         MetricReaders.presenceByRecords(SleepSessionRecord::class, lookBehind = java.time.Duration.ofDays(1)) {
             it.endTime.minusNanos(1)
         },
@@ -93,11 +93,11 @@ enum class HealthMetric(
     EXERCISE(
         R.string.metric_exercise, R.string.unit_none, ExerciseSessionRecord::class, 0,
         MetricReaders.exercise,
-        // Wie in der Tagesansicht zählt ein Training zu dem Tag, an dem es beginnt. Das Aggregat
-        // EXERCISE_DURATION_TOTAL würde ein Training über Mitternacht auf beide Tage verteilen.
+        // As in the day view, a workout counts towards the day on which it starts. The aggregate
+        // EXERCISE_DURATION_TOTAL would split a workout across midnight between both days.
         MetricReaders.presenceByRecords(ExerciseSessionRecord::class) { it.startTime },
     );
 
-    /** Die Health-Connect-Leseberechtigung dieses Datentyps. */
+    /** The Health Connect read permission of this data type. */
     val readPermission: String get() = HealthPermission.getReadPermission(recordType)
 }

@@ -11,7 +11,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Ein Punkt einer GPS-Strecke; [altitude] in Metern, falls die Quelle sie liefert. */
+/** A point of a GPS route; [altitude] in meters if the source provides it. */
 data class RoutePoint(
     val time: Instant,
     val latitude: Double,
@@ -19,28 +19,28 @@ data class RoutePoint(
     val altitude: Double?,
 )
 
-/** Ob und wie die GPS-Strecke eines Trainings verfügbar ist. */
+/** Whether and how the GPS route of a workout is available. */
 sealed interface RouteState {
-    /** Die Strecke liegt vor. */
+    /** The route is available. */
     data class Data(val points: List<RoutePoint>) : RouteState
 
-    /** Health Connect gibt die Strecke erst nach Zustimmung des Nutzers frei. */
+    /** Health Connect only releases the route after the user consents. */
     data object ConsentRequired : RouteState
 
-    /** Zu diesem Training gibt es keine Strecke. */
+    /** There is no route for this workout. */
     data object NoData : RouteState
 }
 
-/** Wandelt eine Health-Connect-Strecke in zeitlich sortierte [RoutePoint]s. */
+/** Converts a Health Connect route into [RoutePoint]s sorted by time. */
 fun ExerciseRoute.toRoutePoints(): List<RoutePoint> =
     route.map { RoutePoint(it.time, it.latitude, it.longitude, it.altitude?.inMeters) }.sortedBy { it.time }
 
-/** Reine Geometrie für die Streckendarstellung (testbar ohne Android). */
+/** Pure geometry for drawing routes (testable without Android). */
 object RouteGeometry {
 
     private const val EARTH_RADIUS_M = 6_371_000.0
 
-    /** Entfernung zweier Punkte in Metern (Haversine-Formel). */
+    /** Distance between two points in meters (haversine formula). */
     fun distanceMeters(a: RoutePoint, b: RoutePoint): Double {
         val lat1 = Math.toRadians(a.latitude)
         val lat2 = Math.toRadians(b.latitude)
@@ -50,14 +50,14 @@ object RouteGeometry {
         return 2 * EARTH_RADIUS_M * asin(sqrt(h.coerceIn(0.0, 1.0)))
     }
 
-    /** Länge der Strecke in Metern. */
+    /** Length of the route in meters. */
     fun totalDistanceMeters(points: List<RoutePoint>): Double =
         points.zipWithNext().sumOf { (a, b) -> distanceMeters(a, b) }
 
     /**
-     * Projiziert die Punkte in ein ebenes Koordinatensystem in Metern (x nach Osten, y nach
-     * Norden) um die Mitte der Strecke. Für Strecken von einigen Kilometern ist der Fehler
-     * vernachlässigbar.
+     * Projects the points into a planar coordinate system in meters (x to the east, y to the
+     * north) around the center of the route. For routes of a few kilometers the error is
+     * negligible.
      */
     fun project(points: List<RoutePoint>): List<Pair<Double, Double>> {
         if (points.isEmpty()) return emptyList()
@@ -70,7 +70,7 @@ object RouteGeometry {
         }
     }
 
-    /** Größte „runde“ Länge (1, 2 oder 5 × 10ⁿ Meter), die höchstens [maxMeters] lang ist. */
+    /** Largest "round" length (1, 2 or 5 × 10ⁿ meters) that is at most [maxMeters] long. */
     fun niceScaleLength(maxMeters: Double): Double {
         if (maxMeters < 1.0) return 0.0
         val power = 10.0.pow(floor(log10(maxMeters)))
@@ -78,8 +78,8 @@ object RouteGeometry {
     }
 
     /**
-     * Summe der Anstiege in Metern. Schwankungen unter [threshold] werden ignoriert, damit
-     * GPS-Rauschen den Wert nicht aufbläht.
+     * Total ascent in meters. Fluctuations below [threshold] are ignored so that GPS noise does
+     * not inflate the value.
      */
     fun ascentMeters(altitudes: List<Double>, threshold: Double = 3.0): Double {
         if (altitudes.isEmpty()) return 0.0
@@ -98,7 +98,7 @@ object RouteGeometry {
     }
 }
 
-/** Erzeugt GPX-1.1-Dateien, die Karten-Apps wie OsmAnd, Komoot oder Google Earth lesen. */
+/** Creates GPX 1.1 files readable by map apps such as OsmAnd, Komoot or Google Earth. */
 object GpxWriter {
 
     fun write(name: String, points: List<RoutePoint>): String = buildString {

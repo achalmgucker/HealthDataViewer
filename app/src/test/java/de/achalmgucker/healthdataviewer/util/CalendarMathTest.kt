@@ -18,7 +18,7 @@ class CalendarMathTest {
 
     @Test
     fun november2026_mondayFirst() {
-        // 1. November 2026 ist ein Sonntag -> 6 Leerzellen bei Wochenbeginn Montag.
+        // 1 November 2026 is a Sunday -> 6 empty cells when the week starts on Monday.
         val cells = CalendarMath.monthCells(YearMonth.of(2026, 11), DayOfWeek.MONDAY)
         assertEquals(6, cells.takeWhile { it == null }.size)
         assertEquals(LocalDate.of(2026, 11, 1), cells[6])
@@ -36,7 +36,7 @@ class CalendarMathTest {
 
     @Test
     fun february2027_fitsExactlyFourWeeks() {
-        // 1. Februar 2027 ist ein Montag, 28 Tage -> genau 4 volle Wochen.
+        // 1 February 2027 is a Monday, 28 days -> exactly 4 full weeks.
         val cells = CalendarMath.monthCells(YearMonth.of(2027, 2), DayOfWeek.MONDAY)
         assertEquals(28, cells.size)
         assertEquals(LocalDate.of(2027, 2, 1), cells.first())

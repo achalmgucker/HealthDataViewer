@@ -20,26 +20,26 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 
-/** Verfügbarkeit von Health Connect auf dem Gerät. */
+/** Availability of Health Connect on the device. */
 enum class Availability {
-    /** Health Connect kann verwendet werden. */
+    /** Health Connect can be used. */
     AVAILABLE,
 
-    /** Android 13: Die Health-Connect-App fehlt oder muss aktualisiert werden. */
+    /** Android 13: the Health Connect app is missing or needs an update. */
     NEEDS_INSTALL_OR_UPDATE,
 
-    /** Das Gerät unterstützt Health Connect nicht. */
+    /** The device does not support Health Connect. */
     UNAVAILABLE,
 }
 
-/** Ergebnis einer Abfrage: gelesene Daten sowie Datentypen, deren Berechtigung entzogen wurde. */
+/** Result of a query: the data read and the data types whose permission was revoked. */
 data class DayReadResult(
     val data: List<MetricData>,
     val deniedMetrics: Set<HealthMetric>,
 )
 
 /**
- * Kapselt den gesamten (ausschließlich lesenden) Zugriff auf Health Connect.
+ * Encapsulates all (read-only) access to Health Connect.
  */
 class HealthConnectRepository(private val context: Context) {
 
@@ -53,19 +53,19 @@ class HealthConnectRepository(private val context: Context) {
 
     suspend fun grantedPermissions(): Set<String> = client.permissionController.getGrantedPermissions()
 
-    /** Ob die installierte Health-Connect-Version das Lesen älterer Daten unterstützt. */
+    /** Whether the installed Health Connect version supports reading older data. */
     fun isHistoryFeatureAvailable(): Boolean =
         client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY) ==
             HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
 
-    /** Liest die Daten aller übergebenen Datentypen für einen Tag (parallel). */
+    /** Reads the data of all given data types for one day (in parallel). */
     suspend fun readDay(metrics: Collection<HealthMetric>, day: DayRange): DayReadResult = coroutineScope {
         val results = metrics.map { metric ->
             async {
                 try {
                     metric to metric.reader.read(client, metric, day)
                 } catch (_: SecurityException) {
-                    // Berechtigung wurde zwischenzeitlich entzogen.
+                    // The permission has been revoked in the meantime.
                     metric to null
                 }
             }
@@ -77,10 +77,10 @@ class HealthConnectRepository(private val context: Context) {
     }
 
     /**
-     * Liest die Daten für die Detailansicht eines Trainings: Pulswerte sowie Distanz, aktive
-     * Kalorien und Schritte im Zeitraum des Trainings. Health Connect führt dabei Daten mehrerer
-     * Quellen (z. B. Uhr und Handy) nach der eingestellten Priorität zusammen. Datentypen ohne
-     * Berechtigung werden übersprungen und in [ExerciseDetails.missingMetrics] gemeldet.
+     * Reads the data for the detail view of a workout: heart rate samples as well as distance,
+     * active calories and steps during the workout. Health Connect merges data from several
+     * sources (e.g. watch and phone) according to the configured priority. Data types without
+     * permission are skipped and reported in [ExerciseDetails.missingMetrics].
      */
     suspend fun readExerciseDetails(
         session: ExerciseInterval,
@@ -118,7 +118,7 @@ class HealthConnectRepository(private val context: Context) {
         )
     }
 
-    /** Was ein Training selbst enthält: GPS-Strecke, Abschnitte und Runden. */
+    /** What a workout itself contains: GPS route, segments and laps. */
     private data class SessionParts(
         val route: RouteState,
         val segments: List<ExerciseSegmentInfo>,
@@ -126,10 +126,9 @@ class HealthConnectRepository(private val context: Context) {
     )
 
     /**
-     * Liest das Training erneut, um Strecke, Abschnitte und Runden zu erhalten. Strecken anderer
-     * Apps gibt Health Connect nur frei, wenn `READ_EXERCISE_ROUTES` erteilt ist oder der Nutzer
-     * pro Training zustimmt; sonst [RouteState.ConsentRequired]. Fehler führen nicht zum Abbruch
-     * der Detailansicht.
+     * Reads the workout again to get its route, segments and laps. Health Connect only releases
+     * routes of other apps if `READ_EXERCISE_ROUTES` is granted or the user consents per
+     * workout; otherwise [RouteState.ConsentRequired]. Errors do not abort the detail view.
      */
     private suspend fun readSessionParts(session: ExerciseInterval): SessionParts {
         val empty = SessionParts(RouteState.NoData, emptyList(), emptyList())
@@ -154,15 +153,15 @@ class HealthConnectRepository(private val context: Context) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Strecke, Abschnitte und Runden für Training ${session.id} konnten nicht gelesen werden", e)
+            Log.w(TAG, "Could not read route, segments and laps of workout ${session.id}", e)
             empty
         }
     }
 
     /**
-     * Alle Tage des Monats, an denen für mindestens einen der übergebenen Datentypen Daten
-     * vorliegen. Fehler einzelner Datentypen werden protokolliert und übersprungen, damit der
-     * Kalender trotzdem die übrigen Markierungen zeigt.
+     * All days of the month with data for at least one of the given data types. Errors of
+     * individual data types are logged and skipped so that the calendar still shows the
+     * remaining markers.
      */
     suspend fun daysWithData(
         metrics: Collection<HealthMetric>,
@@ -176,7 +175,7 @@ class HealthConnectRepository(private val context: Context) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.w(TAG, "Kalenderabfrage für $metric im Monat $month fehlgeschlagen", e)
+                    Log.w(TAG, "Calendar query for $metric in month $month failed", e)
                     emptySet()
                 }
             }
@@ -186,17 +185,17 @@ class HealthConnectRepository(private val context: Context) {
     companion object {
         private const val TAG = "HealthConnectRepo"
 
-        /** Paketname der Health-Connect-App (Android 13). */
+        /** Package name of the Health Connect app (Android 13). */
         const val PROVIDER_PACKAGE = "com.google.android.apps.healthdata"
 
         const val HISTORY_PERMISSION = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
 
-        /** Datentypen, die in der Detailansicht eines Trainings ausgewertet werden. */
+        /** Data types evaluated in the detail view of a workout. */
         private val DETAIL_METRICS = setOf(
             HealthMetric.HEART_RATE, HealthMetric.DISTANCE, HealthMetric.ACTIVE_CALORIES, HealthMetric.STEPS,
         )
 
-        /** Alle Leseberechtigungen der unterstützten Datentypen. */
+        /** All read permissions of the supported data types. */
         val metricPermissions: Set<String> get() = HealthMetric.entries.map { it.readPermission }.toSet()
     }
 }

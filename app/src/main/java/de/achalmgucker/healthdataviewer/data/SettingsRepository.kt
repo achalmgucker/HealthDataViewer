@@ -4,8 +4,8 @@ import android.content.Context
 import androidx.core.content.edit
 
 /**
- * Einstellungen der App, gespeichert nur auf diesem Gerät (keine Sicherung, siehe Manifest).
- * Derzeit nur der selbst eingegebene Maximalpuls für die Pulszonen.
+ * App settings, stored only on this device (no backup, see manifest).
+ * Currently only the user-entered maximum heart rate for the heart rate zones.
  */
 class SettingsRepository(context: Context) {
 

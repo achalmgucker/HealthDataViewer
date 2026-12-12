@@ -26,11 +26,11 @@ import de.achalmgucker.healthdataviewer.util.Formatters
 import kotlin.math.sin
 
 /**
- * Eine Messreihe für das Diagramm.
+ * A series of measurements for the chart.
  *
- * @property segments Zusammenhängende Abschnitte der Reihe; zwischen zwei Abschnitten wird keine
- *   Linie gezeichnet (Messlücke). Jeder Punkt ist ein Paar aus x-Position (Anteil des Tages,
- *   0.0 … 1.0) und Messwert.
+ * @property segments Contiguous segments of the series; no line is drawn between two segments
+ *   (missing data). Each point is a pair of x position (fraction of the day, 0.0 … 1.0) and
+ *   measured value.
  */
 data class ChartSeries(
     val segments: List<List<Pair<Float, Double>>>,
@@ -39,17 +39,17 @@ data class ChartSeries(
     val pointCount: Int get() = segments.sumOf { it.size }
 }
 
-/** Beschriftung der x-Achse an Position [fraction] (0.0 … 1.0). */
+/** x-axis label at position [fraction] (0.0 … 1.0). */
 data class XLabel(val fraction: Float, val text: String)
 
-/** Ab dieser Punktzahl werden keine einzelnen Messpunkte mehr gezeichnet, nur die Linie. */
+/** From this number of points on, individual dots are no longer drawn, only the line. */
 private const val MAX_DOTS = 120
 
 /**
- * Selbst gezeichnetes y/t-Liniendiagramm: x-Achse = Uhrzeit (meist des Tages), y-Achse = Messwert.
+ * Custom-drawn y/t line chart: x-axis = time (usually of the day), y-axis = measured value.
  *
- * @param minPlotStart Mindestabstand der Zeichenfläche vom linken Rand; damit lassen sich die
- *   Zeitachsen mehrerer untereinander stehender Diagramme bündig ausrichten.
+ * @param minPlotStart Minimum distance of the plot area from the left edge; this aligns the
+ *   time axes of several charts stacked vertically.
  */
 @Composable
 fun LineChart(
@@ -92,23 +92,23 @@ fun LineChart(
         fun xPos(fraction: Float) = left + fraction * plotWidth
         fun yPos(value: Double) = bottom - scale.fractionOf(value) * plotHeight
 
-        // Horizontale Gitterlinien mit y-Beschriftung.
+        // Horizontal grid lines with y labels.
         yLayouts.forEach { (value, layout) ->
             val y = yPos(value)
             drawLine(gridColor, Offset(left, y), Offset(right, y), strokeWidth = 1.dp.toPx())
             drawText(layout, topLeft = Offset(left - gap - layout.size.width, y - layout.size.height / 2f))
         }
-        // Vertikale Hilfslinien mit Uhrzeit.
+        // Vertical guide lines with time labels.
         xLayouts.forEach { (fraction, layout) ->
             val x = xPos(fraction)
             drawLine(gridColor, Offset(x, top), Offset(x, bottom), strokeWidth = 1.dp.toPx())
             drawText(layout, topLeft = Offset(x - layout.size.width / 2f, bottom + gap))
         }
-        // Achsen.
+        // Axes.
         drawLine(axisColor, Offset(left, bottom), Offset(right, bottom), strokeWidth = 1.dp.toPx())
         drawLine(axisColor, Offset(left, top), Offset(left, bottom), strokeWidth = 1.dp.toPx())
 
-        // Messreihen.
+        // Series.
         series.forEach { s ->
             val showAllDots = s.pointCount <= MAX_DOTS
             s.segments.forEach { segment ->
@@ -123,7 +123,7 @@ fun LineChart(
                         style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
                     )
                 }
-                // Einzelne, isolierte Messwerte immer als Punkt zeigen, sonst wären sie unsichtbar.
+                // Always show single, isolated values as a dot, otherwise they would be invisible.
                 if (showAllDots || offsets.size == 1) {
                     offsets.forEach { drawCircle(s.color, radius = 3.dp.toPx(), center = it) }
                 }
@@ -132,7 +132,7 @@ fun LineChart(
     }
 }
 
-/** Standardbeschriftung der x-Achse: 0, 6, 12, 18 und 24 Uhr. */
+/** Default x-axis labels: 0, 6, 12, 18 and 24 o'clock. */
 fun defaultHourLabels(fractionOfHour: (Int) -> Float): List<XLabel> =
     listOf(0, 6, 12, 18, 24).map { XLabel(fractionOfHour(it), "$it") }
 

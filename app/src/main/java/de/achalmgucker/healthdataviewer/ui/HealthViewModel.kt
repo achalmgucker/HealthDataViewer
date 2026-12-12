@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 
-/** Gesamter Zustand des Hauptbildschirms. */
+/** Complete state of the main screen. */
 data class UiState(
     val date: LocalDate,
     val availability: Availability? = null,
@@ -41,7 +41,7 @@ data class UiState(
 ) {
     val missingMetrics: List<HealthMetric> get() = HealthMetric.entries.filter { it !in grantedMetrics }
 
-    /** Tage, die mehr als 30 Tage zurückliegen, benötigen ggf. die History-Berechtigung. */
+    /** Days more than 30 days ago may require the history permission. */
     val showHistoryHint: Boolean
         get() = !historyGranted && grantedMetrics.isNotEmpty() && date.isBefore(LocalDate.now().minusDays(30))
 
@@ -49,7 +49,7 @@ data class UiState(
 }
 
 /**
- * Markierungen für den Kalender: Tage mit Training je Monat sowie Monate, die gerade geladen werden.
+ * Calendar markers: days with workouts per month, plus the months currently being loaded.
  */
 data class CalendarState(
     val daysWithData: Map<YearMonth, Set<LocalDate>> = emptyMap(),
@@ -58,13 +58,13 @@ data class CalendarState(
     fun isKnown(month: YearMonth) = month in daysWithData || month in loadingMonths
 }
 
-/** Zustand der Detailansicht eines Trainings. */
+/** State of the detail view of a workout. */
 data class ExerciseDetailState(
     val session: ExerciseInterval,
     val isLoading: Boolean = true,
     val details: ExerciseDetails? = null,
     val error: String? = null,
-    /** Der Nutzer hat die Freigabe der Strecke im Health-Connect-Dialog abgelehnt. */
+    /** The user declined to share the route in the Health Connect dialog. */
     val routeConsentDenied: Boolean = false,
 )
 
@@ -76,7 +76,7 @@ class HealthViewModel(
     private val repository = HealthConnectRepository(application)
 
     private val _state = MutableStateFlow(
-        // Das gewählte Datum überlebt Konfigurationsänderungen und Prozess-Neustarts.
+        // The selected date survives configuration changes and process restarts.
         UiState(date = savedStateHandle.get<Long>(KEY_DATE)?.let(LocalDate::ofEpochDay) ?: LocalDate.now())
     )
     val state: StateFlow<UiState> = _state.asStateFlow()
@@ -88,19 +88,19 @@ class HealthViewModel(
 
     private val _exerciseDetail = MutableStateFlow<ExerciseDetailState?>(null)
 
-    /** Geöffnete Detailansicht eines Trainings oder `null`. */
+    /** Open detail view of a workout, or `null`. */
     val exerciseDetail: StateFlow<ExerciseDetailState?> = _exerciseDetail.asStateFlow()
 
     private val _maxHeartRate = MutableStateFlow(settings.maxHeartRate())
 
-    /** Selbst eingegebener Maximalpuls für die Pulszonen oder `null`. */
+    /** User-entered maximum heart rate for the heart rate zones, or `null`. */
     val maxHeartRate: StateFlow<Int?> = _maxHeartRate.asStateFlow()
 
     private var loadJob: Job? = null
     private var detailJob: Job? = null
     private val monthJobs = mutableMapOf<YearMonth, Job>()
 
-    /** Alle Berechtigungen, die beim Anfragen an Health Connect übergeben werden. */
+    /** All permissions passed to Health Connect when requesting access. */
     val requestedPermissions: Set<String>
         get() = buildSet {
             addAll(HealthConnectRepository.metricPermissions)
@@ -119,9 +119,9 @@ class HealthViewModel(
     fun nextDay() = selectDate(_state.value.date.plusDays(1))
 
     /**
-     * Prüft Verfügbarkeit und Berechtigungen erneut, verwirft die Kalendermarkierungen und lädt
-     * die Daten des gewählten Tages. Wird bei jedem Fortsetzen der Activity, nach der
-     * Berechtigungsanfrage und manuell aufgerufen.
+     * Checks availability and permissions again, discards the calendar markers and loads the
+     * data of the selected day. Called on every resume of the activity, after the permission
+     * request and manually.
      */
     fun refresh() {
         invalidateCalendar()
@@ -129,8 +129,8 @@ class HealthViewModel(
     }
 
     /**
-     * Lädt für den Kalender, an welchen Tagen des Monats mindestens ein Training vorliegt
-     * (einmal pro Monat, danach aus dem Zwischenspeicher bis zum nächsten [refresh]).
+     * Loads for the calendar on which days of the month there is at least one workout
+     * (once per month, then from the cache until the next [refresh]).
      */
     fun loadMonth(month: YearMonth) {
         if (_calendar.value.isKnown(month)) return
@@ -146,7 +146,7 @@ class HealthViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Ohne Markierungen weiter; ein erneuter Versuch erfolgt beim nächsten refresh().
+                // Continue without markers; the next refresh() tries again.
                 emptySet()
             }
             _calendar.update {
@@ -156,7 +156,7 @@ class HealthViewModel(
         }
     }
 
-    /** Öffnet die Detailansicht eines Trainings und lädt die zugehörigen Messwerte. */
+    /** Opens the detail view of a workout and loads its measurements. */
     fun openExercise(session: ExerciseInterval) {
         detailJob?.cancel()
         _exerciseDetail.value = ExerciseDetailState(session)
@@ -174,7 +174,7 @@ class HealthViewModel(
         }
     }
 
-    /** Ergebnis des Health-Connect-Dialogs zur Freigabe einer Strecke (`null` = abgelehnt). */
+    /** Result of the Health Connect dialog for sharing a route (`null` = declined). */
     fun onRouteConsentResult(route: ExerciseRoute?) {
         _exerciseDetail.update { detail ->
             val details = detail?.details ?: return@update detail
@@ -251,7 +251,7 @@ class HealthViewModel(
     private companion object {
         const val KEY_DATE = "selected_date"
 
-        /** Datentypen, deren Tage im Kalender markiert werden: nur Trainings. */
+        /** Data types whose days are marked in the calendar: workouts only. */
         val CALENDAR_METRICS = setOf(HealthMetric.EXERCISE)
     }
 }

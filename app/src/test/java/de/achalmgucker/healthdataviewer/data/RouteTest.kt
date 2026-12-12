@@ -19,7 +19,7 @@ class RouteTest {
 
     @Test
     fun totalDistance_sumsSegments() {
-        // Zwei Abschnitte von je etwa 100 m nach Norden.
+        // Two segments of about 100 m each to the north.
         val points = listOf(point(0, 47.10, 11.21), point(30, 47.1009, 11.21), point(60, 47.1018, 11.21))
         assertEquals(200.0, RouteGeometry.totalDistanceMeters(points), 1.0)
         assertEquals(0.0, RouteGeometry.totalDistanceMeters(points.take(1)), 0.0)
@@ -31,8 +31,8 @@ class RouteTest {
         val (a, b) = RouteGeometry.project(points)
         val projected = kotlin.math.hypot(b.first - a.first, b.second - a.second)
         assertEquals(RouteGeometry.distanceMeters(points[0], points[1]), projected, 0.5)
-        assertTrue("Osten ist positives x", b.first > a.first)
-        assertTrue("Norden ist positives y", b.second > a.second)
+        assertTrue("east is positive x", b.first > a.first)
+        assertTrue("north is positive y", b.second > a.second)
     }
 
     @Test
@@ -48,16 +48,16 @@ class RouteTest {
     fun ascent_ignoresNoiseBelowThreshold() {
         assertEquals(0.0, RouteGeometry.ascentMeters(listOf(300.0, 301.0, 300.0, 302.0, 300.5)), 0.0)
         assertEquals(20.0, RouteGeometry.ascentMeters(listOf(300.0, 305.0, 310.0, 320.0)), 0.0)
-        // 10 m hoch, 10 m runter, 5 m hoch.
+        // 10 m up, 10 m down, 5 m up.
         assertEquals(15.0, RouteGeometry.ascentMeters(listOf(300.0, 310.0, 300.0, 305.0)), 0.0)
         assertEquals(0.0, RouteGeometry.ascentMeters(emptyList()), 0.0)
     }
 
     @Test
     fun gpx_containsPointsAndEscapesName() {
-        val gpx = GpxWriter.write("Laufen <Abend> & mehr", listOf(point(0, 47.10, 11.21, 380.25), point(5, 47.1001, 11.2101)))
+        val gpx = GpxWriter.write("Running <evening> & more", listOf(point(0, 47.10, 11.21, 380.25), point(5, 47.1001, 11.2101)))
         assertTrue(gpx.startsWith("<?xml"))
-        assertTrue(gpx.contains("<name>Laufen &lt;Abend&gt; &amp; mehr</name>"))
+        assertTrue(gpx.contains("<name>Running &lt;evening&gt; &amp; more</name>"))
         assertTrue(gpx.contains("<trkpt lat=\"47.1000000\" lon=\"11.2100000\"><ele>380.3</ele><time>2026-12-05T07:00:00Z</time></trkpt>"))
         assertTrue(gpx.contains("<trkpt lat=\"47.1001000\" lon=\"11.2101000\"><time>2026-12-05T07:00:05Z</time></trkpt>"))
         assertTrue(gpx.trimEnd().endsWith("</gpx>"))

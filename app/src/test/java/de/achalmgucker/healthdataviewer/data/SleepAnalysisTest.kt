@@ -56,7 +56,7 @@ class SleepAnalysisTest {
 
     @Test
     fun percentages_alwaysSumTo100() {
-        // Einzeln gerundet ergäbe das 6 + 29 + 46 + 20 = 101 %.
+        // Rounded individually this would give 6 + 29 + 46 + 20 = 101 %.
         val durations = linkedMapOf(
             SleepLevel.AWAKE to Duration.ofMinutes(20),
             SleepLevel.REM to Duration.ofMinutes(100),
@@ -104,7 +104,7 @@ class SleepAnalysisTest {
 
     @Test
     fun hourTicks_thinsOutLongNights() {
-        // 22:30 … 7:30 ergibt 9 volle Stunden, bei höchstens 6 Marken jede zweite (gerade Stunden).
+        // 22:30 … 7:30 gives 9 full hours; with at most 6 ticks every second one (even hours).
         val ticks = SleepAnalysis.hourTicks(at(14, 22, 30), at(15, 7, 30), zone)
         assertEquals(listOf(at(15, 0), at(15, 2), at(15, 4), at(15, 6)), ticks)
     }

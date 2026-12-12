@@ -50,7 +50,7 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Karte mit den Daten eines Datentyps für den gewählten Tag. */
+/** Card with the data of one data type for the selected day. */
 @Composable
 fun MetricCard(
     data: MetricData,
@@ -71,7 +71,7 @@ fun MetricCard(
     }
 }
 
-/** Farben der Messreihen: erste Reihe Primärfarbe, zweite Reihe Tertiärfarbe. */
+/** Series colors: first series primary color, second series tertiary color. */
 @Composable
 private fun seriesColor(index: Int): Color =
     if (index == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
@@ -83,7 +83,7 @@ private fun SamplesContent(data: MetricData.Samples, day: DayRange) {
     fun fmt(v: Double) = Formatters.number(v, metric.decimals)
 
     if (data.pointCount == 1) {
-        // Genau ein Messwert: nur als Text.
+        // Exactly one measurement: text only.
         val time = Formatters.time(data.series.first().points.first().time, day.zone)
         val text = if (data.series.size >= 2) {
             stringResource(
@@ -97,7 +97,7 @@ private fun SamplesContent(data: MetricData.Samples, day: DayRange) {
         return
     }
 
-    // Mehrere Messwerte: Kennzahlen + Diagramm.
+    // Several measurements: statistics + chart.
     Text(
         pluralStringResource(R.plurals.measurement_count, data.pointCount, data.pointCount),
         style = MaterialTheme.typography.bodySmall,
@@ -166,10 +166,10 @@ private fun SleepContent(data: MetricData.Sleep, day: DayRange) {
     }
 }
 
-/** Gemeinsamer linker Rand von Hypnogramm und Atemfrequenz, damit die Zeitachsen bündig sind. */
+/** Shared left edge of hypnogram and respiratory rate chart so that the time axes are aligned. */
 private val SLEEP_PLOT_START = 48.dp
 
-/** Atemfrequenz einer Schlafsitzung: Ø und Bereich, ab zwei Messwerten zusätzlich der Verlauf. */
+/** Respiratory rate of a sleep session: average and range, plus the course from two measurements on. */
 @Composable
 private fun SleepRespiratoryRate(session: SleepInterval, day: DayRange) {
     val stats = Stats.of(session.respiratoryRate.map { it.value }) ?: return
@@ -204,7 +204,7 @@ private fun SleepRespiratoryRate(session: SleepInterval, day: DayRange) {
     )
 }
 
-/** Dauer und Anteil je Schlafebene einer Sitzung, z. B. „● Tief  1 Std. 20 Min. (18 %)“. */
+/** Duration and share per sleep level of a session, e.g. "● Deep  1 h 20 min (18 %)". */
 @Composable
 private fun SleepStageSummary(session: SleepInterval) {
     val durations = SleepAnalysis.durationsByLevel(session.stages)
@@ -284,7 +284,7 @@ private fun ExerciseContent(data: MetricData.Exercise, day: DayRange, onClick: (
     SummaryLine(Formatters.monthYear(data.month.from), data.month)
 }
 
-/** Eine Zeile „Zeitraum … Trainingszeit · Anzahl“. */
+/** A row "period … workout time · count". */
 @Composable
 private fun SummaryLine(label: String, summary: ExerciseSummary) {
     Row(Modifier.fillMaxWidth()) {
@@ -304,15 +304,19 @@ private fun SummaryLine(label: String, summary: ExerciseSummary) {
     }
 }
 
-/** Sportart, bei vorhandenem Titel ergänzt um diesen, z. B. „Laufen – Abendrunde“. */
+/** Exercise type, followed by the title if there is one, e.g. "Running – Evening run". */
 @Composable
 internal fun exerciseName(session: ExerciseInterval): String {
     val type = ExerciseTypes.labelRes(session.exerciseType)?.let { stringResource(it) }
         ?: stringResource(R.string.exercise_unknown, session.exerciseType)
-    return if (session.title != null && session.title != type) "$type – ${session.title}" else type
+    return if (session.title != null && session.title != type) {
+        stringResource(R.string.exercise_name_with_title, type, session.title)
+    } else {
+        type
+    }
 }
 
-/** Dauer als „1 Std. 5 Min.“ bzw. unter einer Stunde als „46 Min.“. */
+/** Duration as "1 h 5 min", or below one hour as "46 min". */
 @Composable
 internal fun durationText(duration: Duration): String {
     val (h, m) = Formatters.hoursAndMinutes(duration)
@@ -344,7 +348,7 @@ internal fun LegendDot(color: Color) {
     )
 }
 
-// ---------- Previews mit Beispieldaten ----------
+// ---------- Previews with sample data ----------
 
 private val previewDay = DayRange.of(LocalDate.of(2026, 11, 15), ZoneId.of("Europe/Berlin"))
 
@@ -356,7 +360,7 @@ private fun previewPoints(count: Int, base: Double, amplitude: Double): List<Dat
         )
     }
 
-/** Beispielnacht: Abfolge von Ebene und Dauer in Minuten ab [start]. */
+/** Sample night: sequence of level and duration in minutes from [start]. */
 private fun previewSleepStages(start: java.time.Instant): List<SleepStage> {
     val pattern = listOf(
         SleepLevel.AWAKE to 10, SleepLevel.LIGHT to 25, SleepLevel.DEEP to 50, SleepLevel.LIGHT to 30,

@@ -25,7 +25,7 @@ import de.achalmgucker.healthdataviewer.data.SleepLevel
 import java.time.Duration
 import java.time.ZoneId
 
-/** Name einer Schlafebene. */
+/** Name of a sleep level. */
 @StringRes
 internal fun sleepLevelLabel(level: SleepLevel): Int = when (level) {
     SleepLevel.AWAKE -> R.string.sleep_stage_awake
@@ -35,7 +35,7 @@ internal fun sleepLevelLabel(level: SleepLevel): Int = when (level) {
     SleepLevel.DEEP -> R.string.sleep_stage_deep
 }
 
-/** Farbe einer Schlafebene: je tiefer der Schlaf, desto kräftiger die Primärfarbe. */
+/** Color of a sleep level: the deeper the sleep, the stronger the primary color. */
 @Composable
 internal fun sleepLevelColor(level: SleepLevel): Color = when (level) {
     SleepLevel.AWAKE -> Color(0xFFF2A65A)
@@ -44,12 +44,12 @@ internal fun sleepLevelColor(level: SleepLevel): Color = when (level) {
     SleepLevel.DEEP -> MaterialTheme.colorScheme.primary
 }
 
-/** Zwei Phasen gelten als lückenlos aufeinanderfolgend, wenn dazwischen weniger als das liegt. */
+/** Two stages count as directly consecutive if less than this lies between them. */
 private val CONNECT_GAP: Duration = Duration.ofMinutes(1)
 
 /**
- * Hypnogramm einer Schlafsitzung: x-Achse = Uhrzeit von Beginn bis Ende der Sitzung, je Zeile
- * eine Schlafebene (oben wach, unten Tiefschlaf). Gezeigt werden nur die Ebenen, die vorkommen.
+ * Hypnogram of a sleep session: x-axis = time of day from start to end of the session, one row
+ * per sleep level (awake at the top, deep sleep at the bottom). Only levels that occur are shown.
  */
 @Composable
 fun Hypnogram(
@@ -96,20 +96,20 @@ fun Hypnogram(
             left + Duration.between(session.start, instant).toMillis() / totalMillis * (right - left)
         fun rowCenter(level: SleepLevel): Float = top + (levels.indexOf(level) + 0.5f) * rowPx
 
-        // Zeilenbeschriftung und Trennlinien der Ebenen.
+        // Row labels and separator lines of the levels.
         nameLayouts.forEachIndexed { i, layout ->
             val center = top + (i + 0.5f) * rowPx
             drawText(layout, topLeft = Offset(0f, center - layout.size.height / 2f))
         }
         drawLine(gridColor, Offset(left, bottom), Offset(right, bottom), strokeWidth = 1.dp.toPx())
-        // Uhrzeiten an vollen Stunden.
+        // Times at full hours.
         ticks.zip(tickLayouts).forEach { (instant, layout) ->
             val x = xPos(instant)
             drawLine(gridColor, Offset(x, top), Offset(x, bottom), strokeWidth = 1.dp.toPx())
             drawText(layout, topLeft = Offset(x - layout.size.width / 2f, bottom + gap))
         }
 
-        // Verbindungslinien zwischen aufeinanderfolgenden Phasen (Treppenform).
+        // Connecting lines between consecutive stages (step shape).
         stages.zipWithNext().forEach { (a, b) ->
             if (a.level != b.level && Duration.between(a.end, b.start) < CONNECT_GAP) {
                 val x = xPos(b.start)
@@ -120,7 +120,7 @@ fun Hypnogram(
                 )
             }
         }
-        // Balken der Phasen; sehr kurze Phasen bleiben mindestens 1 dp breit sichtbar.
+        // Stage bars; very short stages stay visible at least 1 dp wide.
         val minWidth = 1.dp.toPx()
         stages.forEach { stage ->
             val x0 = xPos(stage.start)

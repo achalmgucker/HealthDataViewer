@@ -20,7 +20,7 @@ class ExerciseAnalysisTest {
 
     @Test
     fun zoneOf_usesLowerBoundsInclusive() {
-        // Maximalpuls 200: Zone 1 ab 100, Zone 2 ab 120, … Zone 5 ab 180.
+        // Maximum heart rate 200: zone 1 from 100, zone 2 from 120, … zone 5 from 180.
         assertEquals(0, ExerciseAnalysis.zoneOf(99.0, 200))
         assertEquals(1, ExerciseAnalysis.zoneOf(100.0, 200))
         assertEquals(2, ExerciseAnalysis.zoneOf(139.0, 200))
@@ -53,7 +53,7 @@ class ExerciseAnalysisTest {
     fun timeInZones_skipsGapsLongerThanMaxGap() {
         val samples = listOf(at(0, 110.0), at(600, 110.0))
         val zones = ExerciseAnalysis.timeInZones(samples, maxHeartRate = 200, end = t0.plusSeconds(660))
-        // Die 10 Minuten bis zum zweiten Wert sind eine Lücke; nur die letzte Minute zählt.
+        // The 10 minutes up to the second value are a gap; only the last minute counts.
         assertEquals(Duration.ofSeconds(60), zones[1])
     }
 
@@ -101,7 +101,7 @@ class ExerciseAnalysisTest {
             LocalDate.of(2026, 11, 29) to LocalDate.of(2026, 12, 5),
             ExerciseAnalysis.weekOf(saturday, DayOfWeek.SUNDAY),
         )
-        // Der erste Wochentag selbst beginnt die Woche.
+        // The first day of the week itself starts the week.
         val monday = LocalDate.of(2026, 11, 30)
         assertEquals(monday, ExerciseAnalysis.weekOf(monday, DayOfWeek.MONDAY).first)
     }
@@ -116,11 +116,11 @@ class ExerciseAnalysisTest {
             return ExerciseInterval(begin, begin.plus(Duration.ofMinutes(minutes)), 0, null, "app")
         }
         val sessions = listOf(
-            session("2026-11-29 23:30", 60), // Sonntag vor der Woche, endet am Montag: zählt nicht
-            session("2026-11-30 00:10", 45), // Montag kurz nach Mitternacht (UTC noch Sonntag)
+            session("2026-11-29 23:30", 60), // Sunday before the week, ends on Monday: does not count
+            session("2026-11-30 00:10", 45), // Monday shortly after midnight (still Sunday in UTC)
             session("2026-12-03 18:00", 30),
-            session("2026-12-06 23:50", 20), // Sonntag, letzter Tag der Woche
-            session("2026-12-07 07:00", 40), // nächste Woche
+            session("2026-12-06 23:50", 20), // Sunday, last day of the week
+            session("2026-12-07 07:00", 40), // next week
         )
         val week = ExerciseAnalysis.summarize(sessions, LocalDate.of(2026, 11, 30), LocalDate.of(2026, 12, 6), zone)
         assertEquals(3, week.count)
@@ -138,7 +138,7 @@ class ExerciseAnalysisTest {
     @Test
     fun averageHeartRate_startInclusiveEndExclusive() {
         val samples = listOf(at(0, 100.0), at(30, 120.0), at(60, 140.0), at(90, 200.0))
-        // 0 s und 30 s zählen, 60 s ist das Ende und zählt nicht mehr.
+        // 0 s and 30 s count; 60 s is the end and no longer counts.
         assertEquals(110.0, ExerciseAnalysis.averageHeartRate(samples, t0, t0.plusSeconds(60))!!, 1e-9)
         assertEquals(170.0, ExerciseAnalysis.averageHeartRate(samples, t0.plusSeconds(60), t0.plusSeconds(120))!!, 1e-9)
     }
@@ -158,7 +158,7 @@ class ExerciseAnalysisTest {
             segment(0, 40, ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS, 12),
             segment(40, 100, ExerciseSegment.EXERCISE_SEGMENT_TYPE_REST, 1),
             segment(100, 140, ExerciseSegment.EXERCISE_SEGMENT_TYPE_SQUAT, 10),
-            // OHealth setzt bei Gehen die Wiederholungen pauschal auf 1.
+            // OHealth sets the repetitions for walking to 1 across the board.
             segment(140, 600, ExerciseSegment.EXERCISE_SEGMENT_TYPE_WALKING, 1),
         )
         assertEquals(22, ExerciseAnalysis.totalRepetitions(segments))

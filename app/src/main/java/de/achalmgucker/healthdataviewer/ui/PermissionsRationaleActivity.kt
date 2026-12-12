@@ -25,10 +25,10 @@ import de.achalmgucker.healthdataviewer.R
 import de.achalmgucker.healthdataviewer.ui.theme.HealthDataViewerTheme
 
 /**
- * Datenschutzerklärung und Begründung der Berechtigungen.
+ * Privacy policy and rationale for the permissions.
  *
- * Health Connect verlangt diesen Screen: Er wird über `ACTION_SHOW_PERMISSIONS_RATIONALE`
- * (Android 13) bzw. `VIEW_PERMISSION_USAGE` (Android 14+) aus dem Berechtigungsdialog geöffnet.
+ * Health Connect requires this screen: it is opened from the permission dialog via
+ * `ACTION_SHOW_PERMISSIONS_RATIONALE` (Android 13) or `VIEW_PERMISSION_USAGE` (Android 14+).
  */
 class PermissionsRationaleActivity : ComponentActivity() {
 

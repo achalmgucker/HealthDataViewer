@@ -47,23 +47,28 @@ import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.WheelchairPushesRecord
 import kotlin.reflect.KClass
 
-/** Gruppe eines Datentyps in der Übersicht. */
+/**
+ * Group of a data type in the overview.
+ *
+ * This debug-only tool is developer-facing and never shipped, so its texts are English only and
+ * not string resources.
+ */
 enum class TypeGroup(val label: String) {
-    USED("Bereits in der App"),
-    VITALS("Vitalwerte"),
-    BODY("Körper"),
-    ACTIVITY("Aktivität"),
-    NUTRITION("Ernährung"),
-    OTHER("Sonstiges"),
-    CYCLE("Zyklus"),
+    USED("Already in the app"),
+    VITALS("Vitals"),
+    BODY("Body"),
+    ACTIVITY("Activity"),
+    NUTRITION("Nutrition"),
+    OTHER("Other"),
+    CYCLE("Cycle"),
 }
 
 /**
- * Ein Datentyp für die Prüfung.
+ * A data type to check.
  *
- * @property feature Benötigtes `HealthConnectFeatures.FEATURE_*`, falls der Typ nicht in jeder
- *   Health-Connect-Version vorhanden ist.
- * @property details Zählt Unterstrukturen der Records, z. B. Schlafphasen oder Trainingsabschnitte.
+ * @property feature Required `HealthConnectFeatures.FEATURE_*` if the type is not available in
+ *   every Health Connect version.
+ * @property details Counts substructures of the records, e.g. sleep stages or workout segments.
  */
 class DataType<T : Record>(
     val name: String,
@@ -73,139 +78,139 @@ class DataType<T : Record>(
     val details: ((List<T>) -> List<String>)? = null,
 )
 
-/** Anzahl der Records, die [predicate] erfüllen, als Zeile „label: n von m“. */
+/** Number of records matching [predicate] as a line "label: n of m". */
 private fun <T> List<T>.countLine(label: String, predicate: (T) -> Boolean): String =
-    "$label: ${count(predicate)} von $size"
+    "$label: ${count(predicate)} of $size"
 
 @OptIn(ExperimentalMindfulnessSessionApi::class)
 object DataTypeCatalog {
 
     val all: List<DataType<out Record>> = listOf(
-        // Bereits genutzt: hier interessieren vor allem Unterstrukturen.
-        DataType("Schritte", TypeGroup.USED, StepsRecord::class),
-        DataType("Herzfrequenz", TypeGroup.USED, HeartRateRecord::class) { r ->
-            listOf("Einzelwerte insgesamt: ${r.sumOf { it.samples.size }}")
+        // Already used: substructures are of most interest here.
+        DataType("Steps", TypeGroup.USED, StepsRecord::class),
+        DataType("Heart rate", TypeGroup.USED, HeartRateRecord::class) { r ->
+            listOf("Individual samples in total: ${r.sumOf { it.samples.size }}")
         },
-        DataType("Ruhepuls", TypeGroup.USED, RestingHeartRateRecord::class),
-        DataType("Gewicht", TypeGroup.USED, WeightRecord::class),
-        DataType("Blutdruck", TypeGroup.USED, BloodPressureRecord::class) { r ->
+        DataType("Resting heart rate", TypeGroup.USED, RestingHeartRateRecord::class),
+        DataType("Weight", TypeGroup.USED, WeightRecord::class),
+        DataType("Blood pressure", TypeGroup.USED, BloodPressureRecord::class) { r ->
             listOf(
-                r.countLine("mit Körperhaltung") { it.bodyPosition != BloodPressureRecord.BODY_POSITION_UNKNOWN },
-                r.countLine("mit Messort") {
+                r.countLine("with body position") { it.bodyPosition != BloodPressureRecord.BODY_POSITION_UNKNOWN },
+                r.countLine("with measurement location") {
                     it.measurementLocation != BloodPressureRecord.MEASUREMENT_LOCATION_UNKNOWN
                 },
             )
         },
-        DataType("Sauerstoffsättigung", TypeGroup.USED, OxygenSaturationRecord::class),
-        DataType("Atemfrequenz", TypeGroup.USED, RespiratoryRateRecord::class),
-        DataType("Distanz", TypeGroup.USED, DistanceRecord::class),
-        DataType("Aktive Kalorien", TypeGroup.USED, ActiveCaloriesBurnedRecord::class),
-        DataType("Schlaf", TypeGroup.USED, SleepSessionRecord::class) { r ->
+        DataType("Oxygen saturation", TypeGroup.USED, OxygenSaturationRecord::class),
+        DataType("Respiratory rate", TypeGroup.USED, RespiratoryRateRecord::class),
+        DataType("Distance", TypeGroup.USED, DistanceRecord::class),
+        DataType("Active calories", TypeGroup.USED, ActiveCaloriesBurnedRecord::class),
+        DataType("Sleep", TypeGroup.USED, SleepSessionRecord::class) { r ->
             listOf(
-                r.countLine("mit Schlafphasen") { it.stages.isNotEmpty() },
-                r.countLine("mit Titel oder Notiz") { it.title != null || it.notes != null },
+                r.countLine("with sleep stages") { it.stages.isNotEmpty() },
+                r.countLine("with title or notes") { it.title != null || it.notes != null },
             )
         },
-        DataType("Training", TypeGroup.USED, ExerciseSessionRecord::class) { r ->
+        DataType("Workout", TypeGroup.USED, ExerciseSessionRecord::class) { r ->
             listOf(
-                r.countLine("mit Abschnitten (Sätze/Übungen)") { it.segments.isNotEmpty() },
-                r.countLine("mit Runden") { it.laps.isNotEmpty() },
-                r.countLine("mit Notiz") { it.notes != null },
-                r.countLine("mit GPS-Strecke") { it.exerciseRouteResult is ExerciseRouteResult.Data },
-                r.countLine("mit Trainingsplan") { it.plannedExerciseSessionId != null },
-                "Abschnittsarten (Typ=Anzahl): " + r.flatMap { it.segments }
+                r.countLine("with segments (sets/exercises)") { it.segments.isNotEmpty() },
+                r.countLine("with laps") { it.laps.isNotEmpty() },
+                r.countLine("with notes") { it.notes != null },
+                r.countLine("with GPS route") { it.exerciseRouteResult is ExerciseRouteResult.Data },
+                r.countLine("with training plan") { it.plannedExerciseSessionId != null },
+                "Segment types (type=count): " + r.flatMap { it.segments }
                     .groupingBy { it.segmentType }.eachCount().toSortedMap(),
-                "Wiederholungen je Abschnittsart (Typ: min–max, Ø): " + r.flatMap { it.segments }
+                "Repetitions per segment type (type: min–max, avg): " + r.flatMap { it.segments }
                     .groupBy { it.segmentType }
                     .mapValues { (_, l) ->
-                        "${l.minOf { it.repetitions }}–${l.maxOf { it.repetitions }}, Ø ${l.map { it.repetitions }.average().toInt()}"
+                        "${l.minOf { it.repetitions }}–${l.maxOf { it.repetitions }}, avg ${l.map { it.repetitions }.average().toInt()}"
                     }
                     .toSortedMap(),
-                "Abschnittsdauer je Art (Typ: min–max s): " + r.flatMap { it.segments }
+                "Segment duration per type (type: min–max s): " + r.flatMap { it.segments }
                     .groupBy { it.segmentType }
                     .mapValues { (_, l) ->
                         val secs = l.map { java.time.Duration.between(it.startTime, it.endTime).seconds }
                         "${secs.min()}–${secs.max()}"
                     }
                     .toSortedMap(),
-                "Abschnitte lückenlos aneinander: " + r.count { rec ->
+                "Segments directly adjacent: " + r.count { rec ->
                     rec.segments.size > 1 && rec.segments.sortedBy { it.startTime }.zipWithNext().all { (a, b) -> a.endTime == b.startTime }
-                } + " von " + r.count { it.segments.size > 1 },
-                "Abschnitte mit Wiederholungen: " + r.flatMap { it.segments }.count { it.repetitions > 0 } +
-                    " von " + r.sumOf { it.segments.size },
-                "Abschnitte je Training (Sportart: min–max): " + r.filter { it.segments.isNotEmpty() }
+                } + " of " + r.count { it.segments.size > 1 },
+                "Segments with repetitions: " + r.flatMap { it.segments }.count { it.repetitions > 0 } +
+                    " of " + r.sumOf { it.segments.size },
+                "Segments per workout (exercise type: min–max): " + r.filter { it.segments.isNotEmpty() }
                     .groupBy { it.exerciseType }
                     .mapValues { (_, l) -> "${l.minOf { it.segments.size }}–${l.maxOf { it.segments.size }}" }
                     .toSortedMap(),
-                "Runden mit Länge: " + r.flatMap { it.laps }.count { it.length != null } +
-                    " von " + r.sumOf { it.laps.size },
-                "Runden je Training (Sportart: min–max): " + r.filter { it.laps.isNotEmpty() }
+                "Laps with length: " + r.flatMap { it.laps }.count { it.length != null } +
+                    " of " + r.sumOf { it.laps.size },
+                "Laps per workout (exercise type: min–max): " + r.filter { it.laps.isNotEmpty() }
                     .groupBy { it.exerciseType }
                     .mapValues { (_, l) -> "${l.minOf { it.laps.size }}–${l.maxOf { it.laps.size }}" }
                     .toSortedMap(),
-                "Quellen mit Abschnitten: " + r.filter { it.segments.isNotEmpty() }
+                "Sources with segments: " + r.filter { it.segments.isNotEmpty() }
                     .groupingBy { it.metadata.dataOrigin.packageName }.eachCount(),
-                "Quellen mit Runden: " + r.filter { it.laps.isNotEmpty() }
+                "Sources with laps: " + r.filter { it.laps.isNotEmpty() }
                     .groupingBy { it.metadata.dataOrigin.packageName }.eachCount(),
-                "Beispiele mit Abschnitten (Beginn, Sportart, Anzahl): " + r.filter { it.segments.isNotEmpty() }
+                "Examples with segments (start, exercise type, count): " + r.filter { it.segments.isNotEmpty() }
                     .sortedByDescending { it.startTime }.take(6)
                     .map { "${it.startTime} ${it.exerciseType} ${it.segments.size}" },
-                "Beispiele mit Runden (Beginn, Sportart, Anzahl): " + r.filter { it.laps.isNotEmpty() }
+                "Examples with laps (start, exercise type, count): " + r.filter { it.laps.isNotEmpty() }
                     .sortedByDescending { it.startTime }.take(4)
                     .map { "${it.startTime} ${it.exerciseType} ${it.laps.size}" },
             )
         },
 
-        DataType("Herzfrequenzvariabilität", TypeGroup.VITALS, HeartRateVariabilityRmssdRecord::class),
-        DataType("Körpertemperatur", TypeGroup.VITALS, BodyTemperatureRecord::class),
+        DataType("Heart rate variability", TypeGroup.VITALS, HeartRateVariabilityRmssdRecord::class),
+        DataType("Body temperature", TypeGroup.VITALS, BodyTemperatureRecord::class),
         DataType(
-            "Hauttemperatur", TypeGroup.VITALS, SkinTemperatureRecord::class,
+            "Skin temperature", TypeGroup.VITALS, SkinTemperatureRecord::class,
             feature = HealthConnectFeatures.FEATURE_SKIN_TEMPERATURE,
         ),
-        DataType("Basaltemperatur", TypeGroup.VITALS, BasalBodyTemperatureRecord::class),
-        DataType("Blutzucker", TypeGroup.VITALS, BloodGlucoseRecord::class) { r ->
-            listOf(r.countLine("mit Bezug zur Mahlzeit") { it.relationToMeal != BloodGlucoseRecord.RELATION_TO_MEAL_UNKNOWN })
+        DataType("Basal body temperature", TypeGroup.VITALS, BasalBodyTemperatureRecord::class),
+        DataType("Blood glucose", TypeGroup.VITALS, BloodGlucoseRecord::class) { r ->
+            listOf(r.countLine("with relation to meal") { it.relationToMeal != BloodGlucoseRecord.RELATION_TO_MEAL_UNKNOWN })
         },
-        DataType("VO2max", TypeGroup.VITALS, Vo2MaxRecord::class),
+        DataType("VO2 max", TypeGroup.VITALS, Vo2MaxRecord::class),
 
-        DataType("Größe", TypeGroup.BODY, HeightRecord::class),
-        DataType("Körperfett", TypeGroup.BODY, BodyFatRecord::class),
-        DataType("Magermasse", TypeGroup.BODY, LeanBodyMassRecord::class),
-        DataType("Knochenmasse", TypeGroup.BODY, BoneMassRecord::class),
-        DataType("Körperwasser", TypeGroup.BODY, BodyWaterMassRecord::class),
-        DataType("Grundumsatz", TypeGroup.BODY, BasalMetabolicRateRecord::class),
+        DataType("Height", TypeGroup.BODY, HeightRecord::class),
+        DataType("Body fat", TypeGroup.BODY, BodyFatRecord::class),
+        DataType("Lean body mass", TypeGroup.BODY, LeanBodyMassRecord::class),
+        DataType("Bone mass", TypeGroup.BODY, BoneMassRecord::class),
+        DataType("Body water mass", TypeGroup.BODY, BodyWaterMassRecord::class),
+        DataType("Basal metabolic rate", TypeGroup.BODY, BasalMetabolicRateRecord::class),
 
-        DataType("Gesamtkalorien", TypeGroup.ACTIVITY, TotalCaloriesBurnedRecord::class),
-        DataType("Etagen", TypeGroup.ACTIVITY, FloorsClimbedRecord::class),
-        DataType("Höhenmeter", TypeGroup.ACTIVITY, ElevationGainedRecord::class),
-        DataType("Geschwindigkeit", TypeGroup.ACTIVITY, SpeedRecord::class),
-        DataType("Leistung", TypeGroup.ACTIVITY, PowerRecord::class),
-        DataType("Schrittfrequenz", TypeGroup.ACTIVITY, StepsCadenceRecord::class),
-        DataType("Trittfrequenz (Rad)", TypeGroup.ACTIVITY, CyclingPedalingCadenceRecord::class),
-        DataType("Rollstuhl-Schübe", TypeGroup.ACTIVITY, WheelchairPushesRecord::class),
+        DataType("Total calories", TypeGroup.ACTIVITY, TotalCaloriesBurnedRecord::class),
+        DataType("Floors climbed", TypeGroup.ACTIVITY, FloorsClimbedRecord::class),
+        DataType("Elevation gained", TypeGroup.ACTIVITY, ElevationGainedRecord::class),
+        DataType("Speed", TypeGroup.ACTIVITY, SpeedRecord::class),
+        DataType("Power", TypeGroup.ACTIVITY, PowerRecord::class),
+        DataType("Steps cadence", TypeGroup.ACTIVITY, StepsCadenceRecord::class),
+        DataType("Cycling pedaling cadence", TypeGroup.ACTIVITY, CyclingPedalingCadenceRecord::class),
+        DataType("Wheelchair pushes", TypeGroup.ACTIVITY, WheelchairPushesRecord::class),
         DataType(
-            "Trainingspläne", TypeGroup.ACTIVITY, PlannedExerciseSessionRecord::class,
+            "Training plans", TypeGroup.ACTIVITY, PlannedExerciseSessionRecord::class,
             feature = HealthConnectFeatures.FEATURE_PLANNED_EXERCISE,
         ),
 
-        DataType("Getrunkene Menge", TypeGroup.NUTRITION, HydrationRecord::class),
-        DataType("Mahlzeiten", TypeGroup.NUTRITION, NutritionRecord::class) { r ->
+        DataType("Hydration", TypeGroup.NUTRITION, HydrationRecord::class),
+        DataType("Nutrition", TypeGroup.NUTRITION, NutritionRecord::class) { r ->
             listOf(
-                r.countLine("mit Energie") { it.energy != null },
-                r.countLine("mit Name") { it.name != null },
+                r.countLine("with energy") { it.energy != null },
+                r.countLine("with name") { it.name != null },
             )
         },
 
         DataType(
-            "Achtsamkeit", TypeGroup.OTHER, MindfulnessSessionRecord::class,
+            "Mindfulness", TypeGroup.OTHER, MindfulnessSessionRecord::class,
             feature = HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION,
         ),
-        DataType("Sexuelle Aktivität", TypeGroup.OTHER, SexualActivityRecord::class),
+        DataType("Sexual activity", TypeGroup.OTHER, SexualActivityRecord::class),
 
-        DataType("Menstruation (Stärke)", TypeGroup.CYCLE, MenstruationFlowRecord::class),
-        DataType("Menstruation (Zeitraum)", TypeGroup.CYCLE, MenstruationPeriodRecord::class),
-        DataType("Zwischenblutung", TypeGroup.CYCLE, IntermenstrualBleedingRecord::class),
-        DataType("Ovulationstest", TypeGroup.CYCLE, OvulationTestRecord::class),
-        DataType("Zervixschleim", TypeGroup.CYCLE, CervicalMucusRecord::class),
+        DataType("Menstruation (flow)", TypeGroup.CYCLE, MenstruationFlowRecord::class),
+        DataType("Menstruation (period)", TypeGroup.CYCLE, MenstruationPeriodRecord::class),
+        DataType("Intermenstrual bleeding", TypeGroup.CYCLE, IntermenstrualBleedingRecord::class),
+        DataType("Ovulation test", TypeGroup.CYCLE, OvulationTestRecord::class),
+        DataType("Cervical mucus", TypeGroup.CYCLE, CervicalMucusRecord::class),
     )
 }

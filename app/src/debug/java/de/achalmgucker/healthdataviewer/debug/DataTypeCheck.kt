@@ -11,24 +11,24 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Ergebnis der Prüfung eines Datentyps. */
+/** Result of checking a data type. */
 sealed interface TypeStatus {
-    /** Die installierte Health-Connect-Version kennt den Typ nicht. */
+    /** The installed Health Connect version does not know the type. */
     data object Unsupported : TypeStatus
 
-    /** Die Leseberechtigung fehlt. */
+    /** The read permission is missing. */
     data object NoPermission : TypeStatus
 
     data class Failed(val message: String) : TypeStatus
 
     /**
-     * Zeitraum aus dem ältesten und neuesten Eintrag; Anzahl, Quellen, Geräte und Details aus den
-     * neuesten Einträgen (höchstens [MAX_PAGES] Seiten) sowie dem ältesten Eintrag.
+     * Time span from the oldest and newest record; count, sources, devices and details from the
+     * newest records (at most [MAX_PAGES] pages) plus the oldest record.
      *
-     * @property capped `true`, wenn nach [MAX_PAGES] Seiten abgebrochen wurde ([count] ist dann
-     *   eine Untergrenze).
-     * @property sources Anzahl Records je schreibender App (Paketname).
-     * @property devices Geräte aus den Metadaten, z. B. „OnePlus Watch 2“.
+     * @property capped `true` if reading stopped after [MAX_PAGES] pages ([count] is then a
+     *   lower bound).
+     * @property sources Number of records per writing app (package name).
+     * @property devices Devices from the metadata, e.g. "OnePlus Watch 2".
      */
     data class Found(
         val count: Int,
@@ -43,16 +43,16 @@ sealed interface TypeStatus {
 
 data class TypeResult(val dataType: DataType<out Record>, val status: TypeStatus)
 
-/** Höchstens so viele Seiten (je bis zu 1000 Records) werden pro Datentyp gelesen. */
+/** At most this many pages (up to 1000 records each) are read per data type. */
 private const val MAX_PAGES = 5
 
-/** Prüft, welche Datentypen Health Connect auf diesem Gerät enthält (ausschließlich lesend). */
+/** Checks which data types Health Connect contains on this device (read-only). */
 class DataTypeCheck(private val client: HealthConnectClient) {
 
     fun isSupported(dataType: DataType<*>): Boolean = dataType.feature == null ||
         client.features.getFeatureStatus(dataType.feature) == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
 
-    /** Leseberechtigungen aller Typen, die die installierte Health-Connect-Version kennt. */
+    /** Read permissions of all types known to the installed Health Connect version. */
     fun permissions(): Set<String> = DataTypeCatalog.all
         .filter { isSupported(it) }
         .map { HealthPermission.getReadPermission(it.type) }
@@ -77,7 +77,7 @@ class DataTypeCheck(private val client: HealthConnectClient) {
         val zone = ZoneId.systemDefault()
         fun dateOf(record: Record): LocalDate? = timeOf(record)?.atZone(zone)?.toLocalDate()
 
-        // Ältester und neuester Eintrag einzeln, damit der Zeitraum auch bei sehr vielen Daten stimmt.
+        // Oldest and newest record separately so that the time span is right even with lots of data.
         val oldest = page(dataType, ascending = true, pageSize = 1, pageToken = null).records.firstOrNull()
         val records = mutableListOf<T>()
         var pageToken: String? = null
@@ -123,8 +123,8 @@ class DataTypeCheck(private val client: HealthConnectClient) {
     )
 
     /**
-     * Zeitpunkt bzw. Beginn eines Records. Die gemeinsamen Schnittstellen dafür sind in Health
-     * Connect intern, daher hier über die öffentlichen Getter der einzelnen Record-Klassen.
+     * Time or start of a record. The common interfaces for this are internal to Health Connect,
+     * hence the public getters of the individual record classes are used here.
      */
     private fun timeOf(record: Record): Instant? {
         val getter = record.javaClass.methods.firstOrNull { it.name == "getTime" || it.name == "getStartTime" }

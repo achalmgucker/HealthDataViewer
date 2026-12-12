@@ -53,7 +53,7 @@ import de.achalmgucker.healthdataviewer.ui.components.HealthCalendarDialog
 import de.achalmgucker.healthdataviewer.ui.components.HealthTopBar
 import de.achalmgucker.healthdataviewer.ui.components.MetricCard
 
-/** Hauptbildschirm: Gesundheitsdaten des gewählten Tages. */
+/** Main screen: health data of the selected day. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HealthDataScreen(
@@ -73,10 +73,10 @@ fun HealthDataScreen(
         PermissionController.createRequestPermissionResultContract()
     ) { viewModel.refresh() }
     val requestPermissions = { permissionLauncher.launch(viewModel.requestedPermissions) }
-    // Health-Connect-Dialog zur Freigabe der GPS-Strecke eines einzelnen Trainings.
+    // Health Connect dialog for sharing the GPS route of a single workout.
     val routeLauncher = rememberLauncherForActivityResult(ExerciseRouteRequestContract(), viewModel::onRouteConsentResult)
 
-    // Beim ersten Start ohne jede Berechtigung den Health-Connect-Dialog direkt anzeigen.
+    // On the first start without any permission, show the Health Connect dialog right away.
     LaunchedEffect(state.permissionsChecked, state.grantedMetrics.isEmpty()) {
         if (state.permissionsChecked && state.grantedMetrics.isEmpty() && !autoRequested) {
             autoRequested = true
@@ -88,8 +88,8 @@ fun HealthDataScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            // App-Leiste und Datumszeile bleiben beim Scrollen stehen. Der gemeinsame Hintergrund
-            // wechselt wie bei der TopAppBar die Farbe, sobald Inhalt darunter durchgescrollt wird.
+            // The app bar and the date row stay in place while scrolling. Like the TopAppBar, their
+            // shared background changes color as soon as content scrolls underneath.
             val barColors = TopAppBarDefaults.topAppBarColors()
             val isScrolled = scrollBehavior.state.overlappedFraction > 0.01f
             val background by animateColorAsState(
@@ -174,13 +174,13 @@ fun HealthDataScreen(
     }
 }
 
-/** Mindeststrecke einer waagrechten Wischgeste, damit der Tag gewechselt wird. */
+/** Minimum distance of a horizontal swipe for the day to change. */
 private val SwipeThreshold = 80.dp
 
 /**
- * Tageswechsel per waagrechter Wischgeste: nach rechts zum Vortag, nach links zum Folgetag
- * (nur wenn [canGoForward], also nicht von heute aus). Senkrechtes Scrollen bleibt unberührt,
- * da die Geste erst nach Überschreiten der waagrechten Touch-Slop übernommen wird.
+ * Day change via horizontal swipe: to the right for the previous day, to the left for the next
+ * day (only if [canGoForward], i.e. not from today). Vertical scrolling is unaffected because
+ * the gesture is only taken over once the horizontal touch slop is exceeded.
  */
 private fun Modifier.daySwipe(
     canGoForward: Boolean,
@@ -211,7 +211,7 @@ private fun Modifier.daySwipe(
     }
 }
 
-/** Inhalt der Liste abhängig vom Zustand. */
+/** Content of the list depending on the state. */
 private fun androidx.compose.foundation.lazy.LazyListScope.content(
     state: UiState,
     onRetry: () -> Unit,
@@ -326,7 +326,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.availableContent(
     }
 }
 
-/** Kurzschreibweise für einen String-Ressourcen-Lieferanten. */
+/** Shorthand for a string resource supplier. */
 private fun stringRes(id: Int): @Composable () -> String = { stringResource(id) }
 
 @Composable
@@ -347,7 +347,7 @@ private fun LoadingItem() {
     }
 }
 
-/** Hinweiskarte mit optionalem Titel und bis zu zwei Aktionen. */
+/** Info card with an optional title and up to two actions. */
 @Composable
 private fun InfoCard(
     text: @Composable () -> String,

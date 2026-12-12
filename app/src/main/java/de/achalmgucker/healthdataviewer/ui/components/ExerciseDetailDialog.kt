@@ -73,12 +73,12 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 
-/** Farben der Pulszonen 1–5 (von ruhig bis maximal). */
+/** Colors of heart rate zones 1–5 (from easy to maximum). */
 private val ZONE_COLORS = listOf(
     Color(0xFF90A4AE), Color(0xFF42A5F5), Color(0xFF66BB6A), Color(0xFFFFA726), Color(0xFFEF5350),
 )
 
-/** Vollbild-Detailansicht eines Trainings. */
+/** Full-screen detail view of a workout. */
 @Composable
 fun ExerciseDetailDialog(
     state: ExerciseDetailState,
@@ -225,7 +225,7 @@ private fun DetailSections(details: ExerciseDetails, maxHeartRate: Int?, onSetMa
     }
 }
 
-/** Zeitraum eines Abschnitts bzw. einer Runde ab Trainingsbeginn, Dauer und Ø-Puls. */
+/** Time span of a segment or lap relative to the workout start, its duration and average heart rate. */
 @Composable
 private fun partTimeText(details: ExerciseDetails, start: Instant, end: Instant): String {
     val sessionStart = details.session.start
@@ -249,13 +249,13 @@ private fun PartTimesHint() {
     )
 }
 
-/** Höchstens so viele Abschnitte werden sofort einzeln aufgelistet, sonst erst auf Wunsch. */
+/** Up to this many segments are listed individually right away, otherwise only on request. */
 private const val SEGMENTS_SHOWN_EXPANDED = 8
 
 /**
- * Abschnitte eines Trainings: Zeitleiste über die Trainingsdauer, Zusammenfassung je Art und die
- * einzelnen Abschnitte. OHealth zerlegt z. B. Gehen in viele Bewegungs- und Pausenabschnitte; die
- * Einzelliste ist dann zunächst eingeklappt.
+ * Segments of a workout: timeline over the workout duration, summary per type and the individual
+ * segments. OHealth, for example, splits walking into many activity and pause segments; the
+ * individual list is then collapsed initially.
  */
 @Composable
 private fun SegmentList(details: ExerciseDetails) {
@@ -308,12 +308,12 @@ private fun SegmentList(details: ExerciseDetails) {
     }
 }
 
-/** Name einer Abschnittsart, unbekannte als „Abschnitt (Typ n)“. */
+/** Name of a segment type; unknown types as "Segment (type n)". */
 @Composable
 private fun segmentName(type: Int): String =
     ExerciseTypes.segmentLabelRes(type)?.let { stringResource(it) } ?: stringResource(R.string.segment_unknown, type)
 
-/** Farbe je Abschnittsart: Pausen grau, Bewegungsarten in der Reihenfolge von [types] aus einer festen Palette. */
+/** Color per segment type: pauses grey, activity types from a fixed palette in the order of [types]. */
 @Composable
 private fun segmentColors(types: List<Int>): Map<Int, Color> {
     val palette = listOf(
@@ -327,7 +327,7 @@ private fun segmentColors(types: List<Int>): Map<Int, Color> {
     }
 }
 
-/** Dauer unter einer Stunde als „12:05 Min.“, sonst als „1 Std. 5 Min.“. */
+/** Duration below one hour as "12:05 min", otherwise as "1 h 5 min". */
 @Composable
 private fun compactDuration(duration: Duration): String =
     if (duration < Duration.ofHours(1)) {
@@ -336,7 +336,7 @@ private fun compactDuration(duration: Duration): String =
         durationText(duration)
     }
 
-/** Zeitleiste über die gesamte Trainingsdauer; jeder Abschnitt in der Farbe seiner Art. */
+/** Timeline over the entire workout duration; each segment in the color of its type. */
 @Composable
 private fun SegmentTimeline(details: ExerciseDetails, colors: Map<Int, Color>) {
     val session = details.session
@@ -389,10 +389,10 @@ private fun SegmentRow(number: Int, segment: ExerciseSegmentInfo, details: Exerc
     }
 }
 
-/** Runden eines Trainings mit Länge, Tempo bzw. Geschwindigkeit und Ø-Puls. */
+/** Laps of a workout with length, pace or speed and average heart rate. */
 @Composable
 private fun LapList(details: ExerciseDetails) {
-    // Eine Einheit für alle Runden, damit „1,00 km“ und „998 m“ nicht abwechseln.
+    // One unit for all laps so that "1.00 km" and "998 m" do not alternate.
     val inKm = details.laps.any { (it.lengthMeters ?: 0.0) >= 1000.0 }
     details.laps.forEachIndexed { index, lap -> LapRow(index + 1, lap, details, inKm) }
     PartTimesHint()
@@ -429,11 +429,11 @@ private fun LapRow(number: Int, lap: ExerciseLapInfo, details: ExerciseDetails, 
     }
 }
 
-/** Länge in Kilometern („1,25 km“) oder Metern („400 m“). */
+/** Length in kilometers ("1.25 km") or meters ("400 m"). */
 @Composable
 private fun lengthText(meters: Double, inKm: Boolean): String =
     if (inKm) {
-        "${Formatters.number(meters / 1000.0, 2)} ${stringResource(R.string.unit_km)}"
+        stringResource(R.string.length_km, Formatters.number(meters / 1000.0, 2))
     } else {
         stringResource(R.string.length_m, Formatters.number(meters, 0))
     }
@@ -467,7 +467,7 @@ private fun SummaryRows(details: ExerciseDetails) {
     StatRow(stringResource(R.string.exercise_duration), durationText(duration))
 
     details.distanceKm?.takeIf { it >= 0.01 }?.let { km ->
-        StatRow(stringResource(R.string.metric_distance), "${Formatters.number(km, 2)} ${stringResource(R.string.unit_km)}")
+        StatRow(stringResource(R.string.metric_distance), stringResource(R.string.length_km, Formatters.number(km, 2)))
         if (ExerciseAnalysis.usesPace(details.session.exerciseType)) {
             ExerciseAnalysis.pacePerKm(km, duration)?.let {
                 StatRow(stringResource(R.string.exercise_pace), stringResource(R.string.pace_value, Formatters.minutesSeconds(it)))
@@ -500,7 +500,7 @@ internal fun StatRow(label: String, value: String) {
     }
 }
 
-/** Verlauf von Messwerten während eines Trainings; x-Achse in Minuten seit Beginn. */
+/** Course of measurements during a workout; x-axis in minutes since start. */
 @Composable
 internal fun SessionChart(points: List<DataPoint>, session: ExerciseInterval, color: Color, description: String) {
     val total = session.duration.toMillis().toDouble().coerceAtLeast(1.0)
@@ -571,7 +571,7 @@ private fun ZoneBar(fraction: Float, color: Color) {
     }
 }
 
-/** Eingabe des Maximalpulses; „Entfernen“ löscht den gespeicherten Wert. */
+/** Input of the maximum heart rate; "Remove" deletes the stored value. */
 @Composable
 private fun MaxHeartRateDialog(current: Int?, onDismiss: () -> Unit, onConfirm: (Int?) -> Unit) {
     var text by rememberSaveable { mutableStateOf(current?.toString().orEmpty()) }
@@ -612,7 +612,7 @@ private fun MaxHeartRateDialog(current: Int?, onDismiss: () -> Unit, onConfirm: 
     )
 }
 
-// ---------- Preview mit Beispieldaten ----------
+// ---------- Previews with sample data ----------
 
 @Preview(showBackground = true, widthDp = 380, heightDp = 1100)
 @Composable
@@ -632,7 +632,7 @@ private fun ExerciseDetailPreview() {
                     session, isLoading = false,
                     details = ExerciseDetails(
                         session, heartRate, 7.3, 512.0, 6840, missingMetrics = emptySet(),
-                        // Runden zu je 1 km, die letzte kürzer.
+                        // Laps of 1 km each, the last one shorter.
                         laps = (0 until 8).map { i ->
                             val lapStart = start.plusSeconds(i * 378L)
                             val last = i == 7
@@ -658,7 +658,7 @@ private fun StrengthDetailPreview() {
         start, start.plus(Duration.ofMinutes(14)),
         ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING, title = null, sourcePackage = "com.example.watch",
     )
-    // Abwechselnd ein Satz (45 s) und eine Pause (60 s).
+    // Alternating a set (45 s) and a rest (60 s).
     val plan = listOf(
         androidx.health.connect.client.records.ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS to 12,
         androidx.health.connect.client.records.ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS to 10,

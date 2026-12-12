@@ -11,10 +11,10 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 /**
- * Ein Abschnitt eines Trainings, z. B. ein Satz Bankdrücken oder eine Pause.
+ * A segment of a workout, e.g. a set of bench presses or a pause.
  *
- * @property type `ExerciseSegment.EXERCISE_SEGMENT_TYPE_*`-Konstante.
- * @property repetitions Anzahl der Wiederholungen; 0, wenn die Quell-App keine angibt.
+ * @property type `ExerciseSegment.EXERCISE_SEGMENT_TYPE_*` constant.
+ * @property repetitions Number of repetitions; 0 if the source app does not provide any.
  */
 data class ExerciseSegmentInfo(
     val start: Instant,
@@ -25,10 +25,10 @@ data class ExerciseSegmentInfo(
     val duration: Duration get() = Duration.between(start, end)
 }
 
-/** Abschnitte einer Art innerhalb eines Trainings, siehe [ExerciseAnalysis.segmentSummary]. */
+/** Segments of one type within a workout, see [ExerciseAnalysis.segmentSummary]. */
 data class SegmentTypeSummary(val type: Int, val count: Int, val total: Duration, val repetitions: Int)
 
-/** Eine Runde eines Trainings; [lengthMeters] ist `null`, wenn die Quell-App keine Länge angibt. */
+/** A lap of a workout; [lengthMeters] is `null` if the source app does not provide a length. */
 data class ExerciseLapInfo(
     val start: Instant,
     val end: Instant,
@@ -37,39 +37,39 @@ data class ExerciseLapInfo(
     val duration: Duration get() = Duration.between(start, end)
 }
 
-/** Die für die Detailansicht eines Trainings gelesenen Daten. */
+/** The data read for the detail view of a workout. */
 data class ExerciseDetails(
     val session: ExerciseInterval,
-    /** Pulswerte während des Trainings, zeitlich sortiert. */
+    /** Heart rate samples during the workout, sorted by time. */
     val heartRate: List<DataPoint>,
     val distanceKm: Double?,
     val activeKcal: Double?,
     val steps: Long?,
-    /** Datentypen, die mangels Berechtigung nicht gelesen werden konnten. */
+    /** Data types that could not be read for lack of permission. */
     val missingMetrics: Set<HealthMetric>,
     val route: RouteState = RouteState.NoData,
-    /** Abschnitte (Übungen, Pausen) in zeitlicher Reihenfolge; leer, wenn die Quell-App keine liefert. */
+    /** Segments (exercises, pauses) in chronological order; empty if the source app provides none. */
     val segments: List<ExerciseSegmentInfo> = emptyList(),
-    /** Runden in zeitlicher Reihenfolge; leer, wenn die Quell-App keine liefert. */
+    /** Laps in chronological order; empty if the source app provides none. */
     val laps: List<ExerciseLapInfo> = emptyList(),
 )
 
-/** Reine Auswertungslogik für Trainings (testbar ohne Health Connect). */
+/** Pure analysis logic for workouts (testable without Health Connect). */
 object ExerciseAnalysis {
 
-    /** Untergrenzen der Pulszonen 1–5 als Anteil des Maximalpulses (5-Zonen-Modell). */
+    /** Lower bounds of heart rate zones 1–5 as a fraction of the maximum heart rate (5-zone model). */
     val ZONE_LOWER_BOUNDS = listOf(0.5, 0.6, 0.7, 0.8, 0.9)
 
-    /** Längere Abstände zwischen zwei Pulswerten gelten als Messlücke und zählen zu keiner Zone. */
+    /** Longer gaps between two heart rate samples count as missing data and belong to no zone. */
     val MAX_SAMPLE_GAP: Duration = Duration.ofMinutes(2)
 
-    /** Gültiger Bereich für einen eingegebenen Maximalpuls. */
+    /** Valid range for an entered maximum heart rate. */
     val MAX_HEART_RATE_RANGE = 100..230
 
-    /** Pulszone eines Werts: 0 = unterhalb von Zone 1, sonst 1–5. */
+    /** Heart rate zone of a value: 0 = below zone 1, otherwise 1–5. */
     fun zoneOf(bpm: Double, maxHeartRate: Int): Int = ZONE_LOWER_BOUNDS.count { bpm >= it * maxHeartRate }
 
-    /** Pulsbereich der Zone [zone] (1–5) in bpm, jeweils inklusive. */
+    /** Heart rate range of zone [zone] (1–5) in bpm, both ends inclusive. */
     fun zoneRange(zone: Int, maxHeartRate: Int): IntRange {
         require(zone in 1..5)
         val lower = (ZONE_LOWER_BOUNDS[zone - 1] * maxHeartRate).roundToInt()
@@ -78,10 +78,10 @@ object ExerciseAnalysis {
     }
 
     /**
-     * Zeit in den Pulszonen; Index 0 = unterhalb von Zone 1, Index 1–5 = Zone 1–5.
+     * Time in the heart rate zones; index 0 = below zone 1, index 1–5 = zone 1–5.
      *
-     * Jeder Pulswert gilt bis zum nächsten Wert (der letzte bis [end]). Abstände über [maxGap]
-     * werden als Messlücke nicht gezählt.
+     * Each sample is valid until the next one (the last one until [end]). Gaps longer than
+     * [maxGap] count as missing data and are not counted.
      */
     fun timeInZones(
         samples: List<DataPoint>,
@@ -101,11 +101,11 @@ object ExerciseAnalysis {
         return result
     }
 
-    /** Tempo als Zeit pro Kilometer; `null` bei (fast) keiner Distanz. */
+    /** Pace as time per kilometer; `null` for (almost) no distance. */
     fun pacePerKm(distanceKm: Double, duration: Duration): Duration? =
         if (distanceKm < 0.05) null else Duration.ofSeconds((duration.seconds / distanceKm).roundToLong())
 
-    /** Durchschnittsgeschwindigkeit in km/h; `null` bei (fast) keiner Distanz oder Dauer. */
+    /** Average speed in km/h; `null` for (almost) no distance or duration. */
     fun speedKmh(distanceKm: Double, duration: Duration): Double? =
         if (distanceKm < 0.05 || duration.seconds <= 0) null else distanceKm / (duration.seconds / 3600.0)
 
@@ -116,7 +116,7 @@ object ExerciseAnalysis {
         E.EXERCISE_TYPE_HIKING,
     )
 
-    /** Ob für diese Sportart das Tempo (min/km) statt der Geschwindigkeit (km/h) üblich ist. */
+    /** Whether pace (min/km) rather than speed (km/h) is customary for this exercise type. */
     fun usesPace(exerciseType: Int): Boolean = exerciseType in PACE_TYPES
 
     private val OUTDOOR_TYPES = setOf(
@@ -132,20 +132,20 @@ object ExerciseAnalysis {
     )
 
     /**
-     * Ob bei dieser Sportart üblicherweise eine GPS-Strecke aufgezeichnet wird. Fehlt sie, zeigt
-     * die Detailansicht einen Hinweis, statt den Bereich „Strecke“ stillschweigend wegzulassen.
+     * Whether a GPS route is usually recorded for this exercise type. If it is missing, the
+     * detail view shows a note instead of silently omitting the "Route" section.
      */
     fun expectsRoute(exerciseType: Int): Boolean = exerciseType in OUTDOOR_TYPES
 
-    /** Erster und letzter Tag der Woche, in der [date] liegt. */
+    /** First and last day of the week containing [date]. */
     fun weekOf(date: LocalDate, firstDayOfWeek: DayOfWeek): Pair<LocalDate, LocalDate> {
         val start = date.with(TemporalAdjusters.previousOrSame(firstDayOfWeek))
         return start to start.plusDays(6)
     }
 
     /**
-     * Anzahl und Gesamtdauer der Trainings, die zwischen [from] und [to] (inklusive) beginnen.
-     * Wie in der Tagesansicht zählt ein Training zu dem Tag, an dem es beginnt.
+     * Number and total duration of the workouts starting between [from] and [to] (inclusive).
+     * As in the day view, a workout counts towards the day on which it starts.
      */
     fun summarize(sessions: List<ExerciseInterval>, from: LocalDate, to: LocalDate, zone: ZoneId): ExerciseSummary {
         val inRange = sessions.filter { it.start.atZone(zone).toLocalDate() in from..to }
@@ -158,8 +158,8 @@ object ExerciseAnalysis {
     }
 
     /**
-     * Durchschnittspuls im Zeitraum [start] bis [end] (Beginn inklusive, Ende exklusiv) als
-     * einfacher Mittelwert der Messwerte; `null` ohne Messwerte in diesem Zeitraum.
+     * Average heart rate from [start] to [end] (start inclusive, end exclusive) as the plain
+     * mean of the samples; `null` without samples in this period.
      */
     fun averageHeartRate(samples: List<DataPoint>, start: Instant, end: Instant): Double? =
         samples.filter { !it.time.isBefore(start) && it.time.isBefore(end) }
@@ -167,16 +167,16 @@ object ExerciseAnalysis {
             .takeIf { it.isNotEmpty() }
             ?.average()
 
-    /** Wiederholungen eines Abschnitts; 0 bei Arten, für die sie keine Bedeutung haben (Gehen, Pause …). */
+    /** Repetitions of a segment; 0 for types where they are meaningless (walking, pause …). */
     fun repetitionsOf(segment: ExerciseSegmentInfo): Int =
         if (ExerciseTypes.hasRepetitions(segment.type)) segment.repetitions else 0
 
-    /** Summe der (sinnvollen) Wiederholungen aller Abschnitte, siehe [repetitionsOf]. */
+    /** Sum of the (meaningful) repetitions of all segments, see [repetitionsOf]. */
     fun totalRepetitions(segments: List<ExerciseSegmentInfo>): Int = segments.sumOf { repetitionsOf(it) }
 
     /**
-     * Zusammenfassung der Abschnitte je Art: Anzahl, Gesamtdauer und Wiederholungen. Bewegung
-     * zuerst (nach Gesamtdauer absteigend), Pausen und Erholung am Ende.
+     * Summary of the segments per type: count, total duration and repetitions. Activity first
+     * (by total duration, descending), pauses and rest at the end.
      */
     fun segmentSummary(segments: List<ExerciseSegmentInfo>): List<SegmentTypeSummary> =
         segments.groupBy { it.type }
@@ -191,8 +191,8 @@ object ExerciseAnalysis {
             .sortedWith(compareBy<SegmentTypeSummary> { ExerciseTypes.isRestingSegment(it.type) }.thenByDescending { it.total })
 
     /**
-     * Beschriftung der x-Achse in Minuten seit Beginn: 0 und Vielfache einer runden
-     * Schrittweite, höchstens [maxLabels] Werte.
+     * x-axis labels in minutes since start: 0 and multiples of a round step, at most
+     * [maxLabels] values.
      */
     fun axisMinutes(total: Duration, maxLabels: Int = 6): List<Long> {
         val minutes = total.toMinutes()

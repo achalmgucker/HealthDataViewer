@@ -29,7 +29,7 @@ import de.achalmgucker.healthdataviewer.R
 import de.achalmgucker.healthdataviewer.util.Formatters
 import java.time.LocalDate
 
-/** Kopfzeile mit App-Namen sowie Aktualisieren und Datenschutzhinweis. */
+/** Top bar with the app name plus refresh and privacy actions. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HealthTopBar(
@@ -54,7 +54,7 @@ fun HealthTopBar(
 }
 
 /**
- * Zeile mit dem gewählten Datum (antippen öffnet die Datumsauswahl) und Pfeilen zum Blättern.
+ * Row with the selected date (tapping it opens the date picker) and arrows for paging.
  */
 @Composable
 fun DateSelectorRow(

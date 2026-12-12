@@ -50,8 +50,8 @@ private val START_COLOR = Color(0xFF43A047)
 private val END_COLOR = Color(0xFFE53935)
 
 /**
- * Bereich „Strecke“ der Detailansicht. Wird angezeigt, wenn eine Strecke vorliegt, Health
- * Connect eine Zustimmung verlangt oder bei einer Outdoor-Sportart die Strecke fehlt.
+ * "Route" section of the detail view. Shown if a route is available, Health Connect requires
+ * consent, or the route is missing for an outdoor exercise type.
  */
 @Composable
 fun RouteSection(
@@ -90,7 +90,7 @@ private fun RouteContent(session: ExerciseInterval, points: List<RoutePoint>) {
     val altitudes = remember(points) { points.mapNotNull { p -> p.altitude?.let { DataPoint(p.time, it) } } }
 
     RouteDrawing(points)
-    StatRow(stringResource(R.string.route_gps_distance), "${Formatters.number(distanceKm, 2)} ${stringResource(R.string.unit_km)}")
+    StatRow(stringResource(R.string.route_gps_distance), stringResource(R.string.length_km, Formatters.number(distanceKm, 2)))
     if (altitudes.size >= 2) {
         val ascent = remember(altitudes) { RouteGeometry.ascentMeters(altitudes.map { it.value }) }
         StatRow(stringResource(R.string.route_ascent), stringResource(R.string.meters_value, Formatters.number(ascent, 0)))
@@ -108,7 +108,7 @@ private fun RouteContent(session: ExerciseInterval, points: List<RoutePoint>) {
     RouteExportButtons(session, points)
 }
 
-/** Zeichnet die Strecke ohne Kartenhintergrund, mit Start, Ziel, Maßstab und Nordpfeil. */
+/** Draws the route without a map background, with start, finish, scale bar and north arrow. */
 @Composable
 private fun RouteDrawing(points: List<RoutePoint>) {
     val projected = remember(points) { RouteGeometry.project(points) }
@@ -118,6 +118,9 @@ private fun RouteDrawing(points: List<RoutePoint>) {
     val scaleColor = MaterialTheme.colorScheme.onSurfaceVariant
     val description = stringResource(R.string.route_drawing_description)
     val north = stringResource(R.string.route_north)
+    // Resolved here because string resources cannot be read inside the draw scope.
+    val kmPattern = stringResource(R.string.length_km)
+    val mPattern = stringResource(R.string.length_m)
 
     Canvas(
         Modifier
@@ -133,13 +136,13 @@ private fun RouteDrawing(points: List<RoutePoint>) {
         val maxY = projected.maxOf { it.second }
         val width = size.width - 2 * pad
         val height = size.height - 2 * pad - scaleArea
-        // Gleicher Maßstab in beiden Richtungen, damit die Form der Strecke erhalten bleibt.
+        // Same scale in both directions so that the shape of the route is preserved.
         val metersPerPx = maxOf((maxX - minX) / width, (maxY - minY) / height, 0.01)
         val offsetX = pad + (width - (maxX - minX) / metersPerPx).toFloat() / 2
         val offsetY = pad + (height - (maxY - minY) / metersPerPx).toFloat() / 2
         fun toOffset(p: Pair<Double, Double>) = Offset(
             offsetX + ((p.first - minX) / metersPerPx).toFloat(),
-            // y nach oben = Norden
+            // y upwards = north
             offsetY + ((maxY - p.second) / metersPerPx).toFloat(),
         )
 
@@ -156,7 +159,7 @@ private fun RouteDrawing(points: List<RoutePoint>) {
         drawRect(END_COLOR, topLeft = Offset(end.x - r, end.y - r), size = Size(2 * r, 2 * r))
         drawCircle(START_COLOR, radius = r, center = start)
 
-        // Maßstab unten links.
+        // Scale bar at the bottom left.
         val scaleMeters = RouteGeometry.niceScaleLength(size.width / 3 * metersPerPx)
         if (scaleMeters > 0) {
             val barPx = (scaleMeters / metersPerPx).toFloat()
@@ -167,14 +170,14 @@ private fun RouteDrawing(points: List<RoutePoint>) {
             drawLine(scaleColor, Offset(pad, y - tick), Offset(pad, y), strokeWidth = stroke)
             drawLine(scaleColor, Offset(pad + barPx, y - tick), Offset(pad + barPx, y), strokeWidth = stroke)
             val label = if (scaleMeters >= 1000) {
-                "${Formatters.number(scaleMeters / 1000, 0)} km"
+                kmPattern.format(Formatters.number(scaleMeters / 1000, 0))
             } else {
-                "${Formatters.number(scaleMeters, 0)} m"
+                mPattern.format(Formatters.number(scaleMeters, 0))
             }
             val layout = textMeasurer.measure(label, labelStyle)
             drawText(layout, topLeft = Offset(pad + barPx + 6.dp.toPx(), y - layout.size.height / 2f - tick / 2))
         }
-        // Nordpfeil oben rechts.
+        // North arrow at the top right.
         val northLayout = textMeasurer.measure(north, labelStyle)
         drawText(northLayout, topLeft = Offset(size.width - northLayout.size.width - 4.dp.toPx(), 0f))
     }
@@ -187,11 +190,15 @@ private fun RouteExportButtons(session: ExerciseInterval, points: List<RoutePoin
     val name = exerciseName(session)
     val openTitle = stringResource(R.string.route_open_in)
     val shareTitle = stringResource(R.string.route_share)
+    val fileName = stringResource(
+        R.string.route_file_name,
+        FILE_TIME.format(session.start.atZone(ZoneId.systemDefault())),
+    )
 
     fun export(action: (Context, Uri) -> Unit) {
         scope.launch {
             val uri = withContext(Dispatchers.IO) {
-                RouteSharing.writeGpx(context, gpxFileName(session), GpxWriter.write(name, points))
+                RouteSharing.writeGpx(context, fileName, GpxWriter.write(name, points))
             }
             action(context, uri)
         }
@@ -203,8 +210,5 @@ private fun RouteExportButtons(session: ExerciseInterval, points: List<RoutePoin
     }
 }
 
+/** Local start time in GPX file names, e.g. "Workout_2026-12-05_0712.gpx". */
 private val FILE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm")
-
-/** Dateiname wie „Training_2026-12-05_0712.gpx“ (Ortszeit des Starts). */
-private fun gpxFileName(session: ExerciseInterval): String =
-    "Training_${FILE_TIME.format(session.start.atZone(ZoneId.systemDefault()))}.gpx"

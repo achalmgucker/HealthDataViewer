@@ -25,7 +25,7 @@ class GapSplitterTest {
 
     @Test
     fun longGap_splitsIntoTwoSegments() {
-        // Wie die Testdaten auf dem Gerät: Gruppe um 2 Uhr und Gruppe um 12 Uhr.
+        // Like the test data on the device: a group around 2 am and a group around noon.
         val night = (0L..10L).map { at(105 + it * 3) }
         val noon = (0L..18L).map { at(705 + it * 4) }
         val segments = GapSplitter.split(night + noon)
@@ -36,7 +36,7 @@ class GapSplitterTest {
 
     @Test
     fun gapEqualToLimit_isNotSplit() {
-        // Stündliche Werte (Schritte usw.) dürfen nicht zerfallen.
+        // Hourly values (steps etc.) must not fall apart.
         val hourly = (0L..23L).map { at(it * 60 + 30) }
         assertEquals(1, GapSplitter.split(hourly).size)
     }

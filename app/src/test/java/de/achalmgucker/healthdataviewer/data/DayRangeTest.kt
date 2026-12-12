@@ -53,7 +53,7 @@ class DayRangeTest {
 
     @Test
     fun instantAtLocalHour_respectsDstShift() {
-        // Am 29.03.2026 fehlt die Stunde 02:00–03:00; 12:00 Uhr liegt daher nach 11 h, nicht 12 h.
+        // On 2026-03-29 the hour 02:00–03:00 is skipped, so 12:00 is 11 h after midnight, not 12 h.
         val day = DayRange.of(LocalDate.of(2026, 3, 29), berlin)
         assertEquals(Duration.ofHours(11), Duration.between(day.start, day.instantAtLocalHour(12)))
         assertEquals(day.end, day.instantAtLocalHour(24))
