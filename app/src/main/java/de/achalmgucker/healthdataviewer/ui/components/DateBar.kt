@@ -12,6 +12,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarColors
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,8 +36,10 @@ fun HealthTopBar(
     onRefresh: () -> Unit,
     onShowPrivacy: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
 ) {
     TopAppBar(
+        colors = colors,
         title = { Text(stringResource(R.string.app_name)) },
         actions = {
             IconButton(onClick = onRefresh) {

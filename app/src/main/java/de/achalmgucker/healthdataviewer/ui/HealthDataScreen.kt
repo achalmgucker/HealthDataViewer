@@ -1,6 +1,9 @@
 package de.achalmgucker.healthdataviewer.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -25,10 +28,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -80,7 +87,41 @@ fun HealthDataScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = { HealthTopBar(onRefresh = viewModel::refresh, onShowPrivacy = onShowPrivacy, scrollBehavior = scrollBehavior) },
+        topBar = {
+            // App-Leiste und Datumszeile bleiben beim Scrollen stehen. Der gemeinsame Hintergrund
+            // wechselt wie bei der TopAppBar die Farbe, sobald Inhalt darunter durchgescrollt wird.
+            val barColors = TopAppBarDefaults.topAppBarColors()
+            val isScrolled = scrollBehavior.state.overlappedFraction > 0.01f
+            val background by animateColorAsState(
+                targetValue = if (isScrolled) barColors.scrolledContainerColor else barColors.containerColor,
+                label = "topBarBackground",
+            )
+            Column(Modifier.background(background)) {
+                HealthTopBar(
+                    onRefresh = viewModel::refresh,
+                    onShowPrivacy = onShowPrivacy,
+                    scrollBehavior = scrollBehavior,
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                    ),
+                )
+                DateSelectorRow(
+                    date = state.date,
+                    isToday = state.isToday,
+                    onPreviousDay = viewModel::previousDay,
+                    onNextDay = viewModel::nextDay,
+                    onOpenDatePicker = { showDatePicker = true },
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 16.dp, bottom = 4.dp)
+                        .daySwipe(
+                            canGoForward = !state.isToday,
+                            onPreviousDay = viewModel::previousDay,
+                            onNextDay = viewModel::nextDay,
+                        ),
+                )
+            }
+        },
     ) { padding ->
         PullToRefreshBox(
             isRefreshing = state.isLoading && state.data.isNotEmpty(),
@@ -92,17 +133,14 @@ fun HealthDataScreen(
             LazyColumn(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                item {
-                    DateSelectorRow(
-                        date = state.date,
-                        isToday = state.isToday,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .daySwipe(
+                        canGoForward = !state.isToday,
                         onPreviousDay = viewModel::previousDay,
                         onNextDay = viewModel::nextDay,
-                        onOpenDatePicker = { showDatePicker = true },
-                    )
-                }
+                    ),
+            ) {
                 content(
                     state = state,
                     onRetry = viewModel::refresh,
@@ -132,6 +170,43 @@ fun HealthDataScreen(
             onMonthVisible = viewModel::loadMonth,
             onDismiss = { showDatePicker = false },
             onDateSelected = viewModel::selectDate,
+        )
+    }
+}
+
+/** Mindeststrecke einer waagrechten Wischgeste, damit der Tag gewechselt wird. */
+private val SwipeThreshold = 80.dp
+
+/**
+ * Tageswechsel per waagrechter Wischgeste: nach rechts zum Vortag, nach links zum Folgetag
+ * (nur wenn [canGoForward], also nicht von heute aus). Senkrechtes Scrollen bleibt unberührt,
+ * da die Geste erst nach Überschreiten der waagrechten Touch-Slop übernommen wird.
+ */
+private fun Modifier.daySwipe(
+    canGoForward: Boolean,
+    onPreviousDay: () -> Unit,
+    onNextDay: () -> Unit,
+): Modifier = composed {
+    val currentCanGoForward by rememberUpdatedState(canGoForward)
+    val currentOnPreviousDay by rememberUpdatedState(onPreviousDay)
+    val currentOnNextDay by rememberUpdatedState(onNextDay)
+    pointerInput(Unit) {
+        val threshold = SwipeThreshold.toPx()
+        var totalDrag = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { totalDrag = 0f },
+            onDragCancel = { totalDrag = 0f },
+            onHorizontalDrag = { change, dragAmount ->
+                totalDrag += dragAmount
+                change.consume()
+            },
+            onDragEnd = {
+                when {
+                    totalDrag > threshold -> currentOnPreviousDay()
+                    totalDrag < -threshold && currentCanGoForward -> currentOnNextDay()
+                }
+                totalDrag = 0f
+            },
         )
     }
 }
