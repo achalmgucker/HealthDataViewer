@@ -1,95 +1,105 @@
 # HealthDataViewer
 
-Android-App, die die Gesundheitsdaten eines gewählten Tages aus **Health Connect** anzeigt – ausschließlich lesend.
+Android app that shows the health data of a selected day from **Health Connect**, read-only.
 
-- Pro Datentyp eine Karte. Bei genau einem Messwert wird dieser mit Uhrzeit angezeigt. Bei mehreren Messwerten erscheinen Min/Ø/Max und ein y/t-Diagramm (x-Achse 0–24 Uhr).
-- Tagesauswahl über einen Material-3-Datumsdialog sowie Pfeile für vorherigen/nächsten Tag. Zukünftige Tage sind gesperrt.
-- Unterstützte Datentypen: Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Atemfrequenz, Distanz, aktive Kalorien, Schlaf, Training.
-- Schritte, Distanz und Kalorien zeigen die Tagessumme und den Verlauf pro Stunde.
-- Schlaf wird dem Tag zugeordnet, an dem die Schlafsitzung endet. Liefert die Quell-App Schlafphasen, zeigt die Karte ein Hypnogramm (Wach, REM, Leicht, Tief) mit Dauer und Anteil jeder Phase. Darunter steht die Atemfrequenz während des Schlafs (Ø, Bereich und Verlauf auf derselben Zeitachse).
-- Trainingseinheiten werden dem Tag zugeordnet, an dem sie beginnen. Pro Training werden Sportart, Uhrzeit, Dauer und der Name der Quell-App (z. B. „OHealth“) angezeigt.
-- Ein Tipp auf ein Training öffnet die Detailansicht: Dauer, Distanz, Tempo (Laufen, Gehen, Wandern) bzw. Geschwindigkeit, aktive Kalorien, Schritte, Puls (Ø/Max), Pulsverlauf und Zeit in den Pulszonen 1–5. Für die Pulszonen gibt man einmal den Maximalpuls ein; er wird nur auf dem Gerät gespeichert.
-- Liefert die Quell-App Abschnitte, zeigt die Detailansicht eine Zeitleiste (Bewegung farbig, Pausen grau), Anzahl und Dauer je Abschnittsart sowie auf Wunsch jeden Abschnitt mit Zeitraum und Ø-Puls. Wiederholungen erscheinen nur bei Kraftübungen; OHealth setzt sie bei Gehen, Radfahren und Pausen pauschal auf 1.
-- Liefert die Quell-App Runden, stehen sie mit Länge, Tempo bzw. Geschwindigkeit und Ø-Puls in der Detailansicht.
-- Der Kalender (Tipp auf das Datum) markiert alle Tage mit mindestens einem Training. Ein Training zählt zu dem Tag, an dem es beginnt.
-- Unter den Trainings des Tages stehen Trainingszeit und Anzahl der Trainings für die Woche und den Monat des gewählten Tages. Die Woche beginnt am Wochentag der Spracheinstellung (wie im Kalender).
-- GPS-Strecke in der Detailansicht: Linie ohne Kartenhintergrund mit Start, Ziel, Maßstab und Nordpfeil, dazu GPS-Distanz, Anstieg, Höhenbereich und Höhenprofil. Health Connect gibt Strecken erst nach Zustimmung frei (pro Training oder dauerhaft). Über „In Karten-App öffnen“ und „Als GPX teilen“ lässt sich die Strecke als GPX-Datei an andere Apps übergeben; die App selbst bleibt ohne Internetzugriff.
+- One card per data type. With exactly one value, the card shows it with its time. With several values, it shows min/avg/max and a y/t chart (x-axis 0–24 h).
+- Pick the day with a Material 3 date dialog, the previous/next arrows or a swipe (right: previous day, left: next day). Future days are blocked. The date row stays in place while scrolling.
+- User interface in English (default) and German. The language follows the system or the per-app language setting (Android 13+).
+- Supported data types: steps, heart rate, resting heart rate, weight, blood pressure, oxygen saturation, respiratory rate, distance, active calories, sleep, workouts.
+- Steps, distance and calories show the daily total and the hourly breakdown.
+- Sleep belongs to the day on which the sleep session ends. If the source app provides sleep stages, the card shows a hypnogram (awake, REM, light, deep) with duration and share of each stage. Below it is the respiratory rate during sleep (avg, range and curve on the same time axis).
+- Workouts belong to the day on which they start. Each workout shows the exercise type, time, duration and the name of the source app (e.g. “OHealth”).
+- Tapping a workout opens the detail view: duration, distance, pace (running, walking, hiking) or speed, active calories, steps, heart rate (avg/max), heart rate curve and time in heart rate zones 1–5. For the zones you enter your maximum heart rate once; it is stored on the device only.
+- If the source app provides segments, the detail view shows a timeline (activity in color, breaks in gray), count and duration per segment type and, on request, every segment with its time span and average heart rate. Repetitions appear only for strength exercises; OHealth sets them to 1 for walking, cycling and breaks.
+- If the source app provides laps, the detail view lists them with length, pace or speed and average heart rate.
+- The calendar (tap the date) marks all days with at least one workout. A workout counts for the day on which it starts.
+- Below the day's workouts, the app shows workout time and number of workouts for the week and month of the selected day. The week starts on the first day of the week of the language setting (as in the calendar).
+- GPS route in the detail view: a line without map background, with start, finish, scale and north arrow, plus GPS distance, ascent, altitude range and elevation profile. Health Connect releases routes only after consent (per workout or permanently). “Open in map app” and “Share as GPX” pass the route to other apps as a GPX file; the app itself has no internet access.
 
-## Voraussetzungen
+## Requirements
 
-- Android 13 (API 33) oder höher.
-- Android 14+: Health Connect ist Teil des Systems.
-- Android 13: Die App **Health Connect** aus dem Play Store muss installiert sein. Fehlt sie, bietet die App einen Link zum Play Store an.
-- Für Tage, die mehr als 30 Tage vor der ersten Freigabe liegen, wird die Berechtigung „Vergangene Daten lesen“ (`READ_HEALTH_DATA_HISTORY`) benötigt, sofern die Health-Connect-Version sie unterstützt.
+- Android 13 (API 33) or later.
+- Android 14+: Health Connect is part of the system.
+- Android 13: the **Health Connect** app from the Play Store must be installed. If it is missing, the app offers a link to the Play Store.
+- Days more than 30 days before the first grant need the “Access past data” permission (`READ_HEALTH_DATA_HISTORY`), if the Health Connect version supports it.
 
-## Projekt
+## Project
 
 | | |
 |---|---|
 | Package | `de.achalmgucker.healthdataviewer` |
-| Sprache / UI | Kotlin, Jetpack Compose, Material 3 (Dynamic Color, Dark Mode) |
-| Architektur | MVVM (`HealthViewModel` + `StateFlow`), `HealthConnectRepository` |
-| Build | Gradle 9.9.1 (Kotlin DSL, Version Catalog), AGP 9.5.1, Kotlin 2.4.21 |
+| Language / UI | Kotlin, Jetpack Compose, Material 3 (dynamic color, dark mode) |
+| Architecture | MVVM (`HealthViewModel` + `StateFlow`), `HealthConnectRepository` |
+| Build | Gradle 9.9.1 (Kotlin DSL, version catalog), AGP 9.5.1, Kotlin 2.4.21 |
 | SDK | minSdk 33, target/compileSdk 37 |
 | Health Connect | `androidx.health.connect:connect-client` 1.1.0 |
 
-Paketstruktur unter `app/src/main/java/de/achalmgucker/healthdataviewer/`:
+Package structure under `app/src/main/java/de/achalmgucker/healthdataviewer/`:
 
-- `data/` – `HealthMetric` (zentrale Liste der Datentypen), Lesefunktionen (`MetricReaders`), Repository, Datenmodelle, `DayRange` (Tagesgrenzen in lokaler Zeitzone, sommerzeitfest)
-- `ui/` – Activities, ViewModel, Hauptbildschirm
-- `ui/components/` – Karten, selbst gezeichnetes Liniendiagramm (Compose `Canvas`), Datumsleiste und Datumsdialog
-- `ui/theme/` – Theme
-- `util/` – Achsenskalierung, Formatierung, App-Namen der Datenquellen
+- `data/` – `HealthMetric` (central list of data types), read functions (`MetricReaders`), repository, data models, `DayRange` (day boundaries in the local time zone, safe across DST changes)
+- `ui/` – activities, view model, main screen
+- `ui/components/` – cards, custom line chart (Compose `Canvas`), date bar and date dialog
+- `ui/theme/` – theme
+- `util/` – axis scaling, formatting, app names of data sources
 
-### Weiteren Datentyp ergänzen
+### Adding a data type
 
-1. In `data/HealthMetric.kt` einen Eintrag mit Anzeigename, Einheit, Record-Klasse, Nachkommastellen und Lesefunktion anlegen (meist reicht `MetricReaders.instantSamples(...)` oder `MetricReaders.cumulative(...)`).
-2. Die passende Berechtigung `android.permission.health.READ_…` im `AndroidManifest.xml` deklarieren.
-3. Anzeigename und Einheit in `res/values/strings.xml` ergänzen.
+1. Add an entry to `data/HealthMetric.kt` with display name, unit, record class, decimal places and read function (usually `MetricReaders.instantSamples(...)` or `MetricReaders.cumulative(...)` is enough).
+2. Declare the matching permission `android.permission.health.READ_…` in `AndroidManifest.xml`.
+3. Add display name and unit to `res/values/strings.xml` (English) and `res/values-de/strings.xml` (German).
 
-## Bauen und testen
+Further conventions (language of comments, commit messages and documentation, string resources) are in `CLAUDE.md`.
+
+## Building and testing
 
 ```bash
 ./gradlew assembleDebug          # APK: app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest      # JVM-Unit-Tests (Tagesgrenzen, Statistik, Achsenskalierung …)
-./gradlew installDebug           # auf verbundenes Gerät/Emulator installieren
+./gradlew testDebugUnitTest      # JVM unit tests (day boundaries, statistics, axis scaling …)
+./gradlew installDebug           # install on a connected device/emulator
 ```
 
-Alternativ das Projekt in Android Studio öffnen und *Run* ausführen. Gradle benötigt ein JDK 17 oder neuer; das in Android Studio enthaltene JBR genügt.
+Alternatively, open the project in Android Studio and click *Run*. The Gradle daemon needs a full JDK 25 (with `jlink`); the JBR bundled with Android Studio works. `CLAUDE.md` explains how to select the JDK.
 
-## Testdaten im Emulator
+## Test data in the emulator
 
-Ein frischer Emulator hat keine Gesundheitsdaten. Möglichkeiten:
+A fresh emulator has no health data. Options:
 
-- **Health Connect Toolbox** (Google-Testwerkzeug für Entwickler): Damit lassen sich Datensätze aller Typen manuell anlegen.
-- Eine beliebige App, die nach Health Connect schreibt (z. B. eine Fitness-App), installieren und Daten eintragen.
-- In den Health-Connect-Einstellungen unter *App-Berechtigungen* lässt sich prüfen, welche Berechtigungen HealthDataViewer hat.
+- **Health Connect Toolbox** (Google's developer test tool): create records of any type manually.
+- Install any app that writes to Health Connect (e.g. a fitness app) and enter data.
+- In the Health Connect settings under *App permissions* you can check which permissions HealthDataViewer has.
 
-Für Herzfrequenz mehrere Samples bzw. mehrere Gewichts- oder Blutdruckmessungen am selben Tag anlegen, damit das Diagramm erscheint.
+Create several heart rate samples, or several weight or blood pressure measurements on the same day, to make the chart appear.
 
-## Versionen
+## Versions
+
+### 1.3
+
+- Change the day with a swipe; no swiping into the future from today
+- The date row with the date dialog stays visible while scrolling
+- Multilingual: English as default language, German as translation; per-app language setting on Android 13+
+- Source code comments, log and exception messages in English
 
 ### 1.2
 
-- Schlafphasen als Hypnogramm (Wach, REM, Leicht, Tief) mit Dauer und Anteil je Phase; die Anteile ergeben zusammen genau 100 %
-- Atemfrequenz als eigener Datentyp und als Verlauf während des Schlafs (neue Berechtigung „Atemfrequenz lesen“)
-- Trainingsdetails: Abschnitte als Zeitleiste mit Zusammenfassung je Art und aufklappbarer Einzelliste; Runden mit Länge, Tempo bzw. Geschwindigkeit und Ø-Puls
-- Nur Debug-Version: Startsymbol „HDV Datentypen“ prüft, welche Health-Connect-Datentypen auf dem Gerät Daten haben
+- Sleep stages as a hypnogram (awake, REM, light, deep) with duration and share per stage; the shares add up to exactly 100 %
+- Respiratory rate as a separate data type and as a curve during sleep (new permission “Read respiratory rate”)
+- Workout details: segments as a timeline with a summary per type and an expandable list; laps with length, pace or speed and average heart rate
+- Debug build only: launcher entry “HDV data types” checks which Health Connect data types have data on the device
 
 ### 1.1
 
-- Trainingseinheiten aus Health Connect: Karte mit Sportart, Uhrzeit, Dauer und Quell-App
-- Detailansicht pro Training: Distanz, Tempo bzw. Geschwindigkeit, Kalorien, Schritte, Pulsverlauf und Pulszonen (mit selbst eingegebenem Maximalpuls)
-- Wochen- und Monatssummen der Trainingszeit
-- GPS-Strecke ohne Kartenhintergrund mit Höhenprofil; Export als GPX an andere Apps
-- Hinweis, wenn bei einem Outdoor-Training die Quell-App keine Strecke übergeben hat
-- Kalender markiert Tage mit Training
+- Workouts from Health Connect: card with exercise type, time, duration and source app
+- Detail view per workout: distance, pace or speed, calories, steps, heart rate curve and heart rate zones (based on a user-entered maximum heart rate)
+- Weekly and monthly totals of workout time
+- GPS route without map background, with elevation profile; export as GPX to other apps
+- Notice when the source app did not provide a route for an outdoor workout
+- Calendar marks days with workouts
 
 ### 1.0
 
-- Tagesansicht für Schritte, Herzfrequenz, Ruhepuls, Gewicht, Blutdruck, Sauerstoffsättigung, Distanz, aktive Kalorien und Schlaf
-- Kalender zur Datumsauswahl
+- Day view for steps, heart rate, resting heart rate, weight, blood pressure, oxygen saturation, distance, active calories and sleep
+- Calendar for picking the date
 
-## Datenschutz
+## Privacy
 
-Die App liest nur, schreibt nichts, speichert keine Gesundheitsdaten und hat keine Internetberechtigung. Die von Health Connect geforderte Datenschutzerklärung (`PermissionsRationaleActivity`) ist über den Berechtigungsdialog sowie über das Info-Symbol in der App erreichbar.
+The app only reads data. It writes nothing, stores no health data and has no internet permission. The privacy policy required by Health Connect (`PermissionsRationaleActivity`) can be opened from the permission dialog and from the info icon in the app.

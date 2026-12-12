@@ -2,6 +2,7 @@
 
 **Datum:** 15.11.2026
 **Fortsetzung:** 06.12.2026 (Abschnitte 15–19, Testgerät moto g42 über ADB per WLAN)
+**Fortsetzung:** 12.12.2026 (Abschnitte 20–23, Testgerät moto g42 über ADB)
 **Projektverzeichnis:** `C:\Users\wolli\AndroidStudioProjects\HealthDataViewer`
 **Beteiligte:** Entwickler (Auftraggeber) und Claude Code (Modell Claude Opus 5.5) in der VS-Code-Erweiterung
 **Testgerät:** Motorola moto g84 5G, Android 17, per USB verbunden
@@ -667,12 +668,102 @@ Ergebnis: Commit „Version 1.2“ mit dem annotierten Tag `v1.2`.
 
 ---
 
+## 20. Tageswechsel per Wischgeste
+
+### Angabe des Entwicklers
+
+> Die Hauptanzeige der Health Daten (vermutlich in 'HealthDataScreen.kt') soll um eine Wischgeste ergänzt werden. Ein Wischen von links nach rechts soll zum vorhergehenden Tag wechseln. Ein Wischen von rechts nach links soll zum nachfolgenden Tag wechseln mit der Ausnahme, dass von "heute" nicht zum nachfolgenden Tag gewechselt werden kann.
+
+### Umsetzung
+
+- Modifier `daySwipe` mit `detectHorizontalDragGestures`; ein Tageswechsel erfolgt ab 80 dp horizontaler Strecke, höchstens einmal pro Geste. Vom heutigen Tag aus wird nicht in die Zukunft gewechselt.
+- Vertikales Scrollen der Liste bleibt unbeeinflusst.
+
+### JDK für Gradle
+
+- Gradle wählte automatisch die Java-Laufzeit der VS-Code-Java-Erweiterung, der `jlink` fehlt. Abhilfe: `JAVA_HOME` auf das JBR in `Android Studio1` setzen und Gradle mit `-Dorg.gradle.java.installations.auto-detect=false` und `-Dorg.gradle.java.installations.paths=…` auf dieses JDK festlegen.
+
+### Prüfung auf dem moto g42
+
+- Wischen in beide Richtungen per `adb shell input swipe`; am heutigen Tag kein Wechsel in die Zukunft: in Ordnung.
+
+## 21. Fest stehende Datumszeile
+
+### Angabe des Entwicklers
+
+> Da man beim Wechsel des Tages über das Wischen aber nicht mehr immer den Button zum DatePicker im Blickfeld hat, verliert man eventuell den Überblick. Ist es möglich, den Bereich mit dem Button zum DatePicker zum nicht-scrollenden Bereich zu verlegen, sodass er auch beim Scrollen immer sichtbar bleibt?
+
+### Umsetzung
+
+- Die Datumszeile steht jetzt in der `topBar` des `Scaffold` unter der App-Leiste. Beide teilen einen gemeinsamen Hintergrund, der sich beim Scrollen wie die App-Leiste einfärbt.
+- Die Wischgeste funktioniert auch auf der Datumszeile.
+
+### Angabe des Entwicklers
+
+> Ich habe es getestet, es funktioniert sehr gut. Committe die Änderungen.
+
+Ergebnis: Commit „Tageswechsel per Wischgeste und fest stehende Datumszeile“.
+
+## 22. Mehrsprachigkeit
+
+### Angabe des Entwicklers
+
+> Im nächsten Schritt wird die Applikation für mehrsprachigen Gebrauch erweitert. Die Standardsprache (neutrale Sprache) ist nun Englisch, die deutschen Texte werden in eine entsprechende zusätzliche strings-Ressource verlegt. […] Kommentare direkt im Programmcode sollen auf Englisch übersetzt werden. Und für die Zukunft soll gelten: Unsere Chats werden weiterhin in Deutsch geführt. Commit-Messages in Git werden künftig in Englisch formuliert. Kommentare im Quellcode werden auf Englisch eingefügt. Es werden immer englische und deutsche Texte in den Ressourcen der Applikation geführt. Mache diese Vorgaben persistent […].
+
+### Umsetzung
+
+- `values/strings.xml` englisch, neu `values-de/strings.xml` mit denselben 249 Einträgen (per Skript auf gleiche Namen und Formatargumente geprüft).
+- Im Code zusammengesetzte Texte als Ressourcen: Sportart mit Titel (`%1$s – %2$s`), Längen in km und der Dateiname des GPX-Exports.
+- `generateLocaleConfig` und `res/resources.properties` (`unqualifiedResLocale=en`) aktivieren die Spracheinstellung pro App unter Android 13+.
+- Kommentare, Log- und Fehlermeldungen in allen Quelltexten, Tests, XML- und Gradle-Dateien auf Englisch übersetzt.
+- Die Debug-Prüfung der Datentypen bleibt als Werkzeug für Entwickler bewusst nur englisch, ohne Ressourcen.
+- Die Vorgaben stehen in der neuen Datei `CLAUDE.md` im Projektverzeichnis. Claude Code liest sie bei jeder Sitzung, und sie liegt mit im Repository.
+
+### Prüfung auf dem moto g42
+
+- Systemsprache Deutsch: Oberfläche unverändert deutsch.
+- App-Sprache `en-US` (`cmd locale set-app-locales`): Tagesliste, Kalender (Woche ab Sonntag), Datenschutzseite und Trainingsdetails englisch. Datum, Uhrzeit und Zahlen erscheinen im US-Format. Danach App-Sprache zurückgesetzt.
+- `lintDebug`: keine Befunde zu Übersetzungen oder Formatargumenten.
+
+### Angabe des Entwicklers
+
+> Committe die Änderungen.
+
+Ergebnis: Commit „Add English as default language with German translation“ (erste englische Commit-Message).
+
+## 23. Version 1.3
+
+### Angabe des Entwicklers
+
+> Erhöhe die Version auf 1.3
+
+### Umsetzung
+
+- `versionCode` 3 → 4, `versionName` „1.2“ → „1.3“.
+- README (zunächst noch deutsch): Abschnitt „1.3“, Wischgeste, Sprachen, zweite Strings-Datei beim Ergänzen eines Datentyps, JDK 25 für den Gradle-Daemon.
+- Dieses Protokoll um die Abschnitte 20–23 ergänzt.
+- Auf dem moto g42 installiert; Android meldet `versionName=1.3`, `versionCode=4`.
+
+### Angabe des Entwicklers
+
+> Bitte übersetze die README.md nach Englisch und führe sie künftig auf Englisch.
+
+### Umsetzung
+
+- README vollständig ins Englische übersetzt. Die Begriffe entsprechen der englischen Oberfläche („Access past data“, „Open in map app“, „Share as GPX“, „HDV data types“).
+- `CLAUDE.md`: Die README wird englisch geführt, dieses Protokoll weiterhin deutsch.
+
+---
+
 ## Stand am Ende der Sitzung
 
 ### Git-Verlauf (Branch `master`)
 
 ```
-(dieser Commit, Tag v1.2) Version 1.2
+(dieser Commit) Version 1.3
+f622f77 Add English as default language with German translation
+48e527e Tageswechsel per Wischgeste und fest stehende Datumszeile
+49c0407 Version 1.2 (Tag v1.2)
 1e7e73f Trainingsdetails mit Abschnitten und Runden
 3001bfe Atemfrequenz als Datentyp und während des Schlafs
 74392fb Debug-Prüfung der verfügbaren Health-Connect-Datentypen
@@ -701,6 +792,7 @@ e9e5133 Initieler Prompt
 | Gerätetest Training (OnePlus Watch 4 über OHealth) | Trainingsliste, Sportart, Quelle, Detailansicht mit Pulsverlauf und Pulszonen, Wochen- und Monatssummen, GPS-Strecke mit Freigabe und Export, Kalender mit Trainingstagen: in Ordnung |
 | Gerätetest moto g42 (Android 16, ADB über WLAN) | Diagnose fehlende Radstrecke; Hinweis bei Outdoor-Training ohne Strecke: in Ordnung |
 | Gerätetest moto g42, Version 1.2 | Hypnogramm, Atemfrequenz im Schlaf, Datentyp-Prüfung, Abschnitte und Runden: in Ordnung |
+| Gerätetest moto g42, Version 1.3 | Wischgeste, fest stehende Datumszeile, Oberfläche auf Deutsch und Englisch: in Ordnung |
 
 ### Offene Punkte und Empfehlungen
 
@@ -717,3 +809,4 @@ e9e5133 Initieler Prompt
 11. **Hypnogramm mit Atemfrequenz:** Eine Nacht mit Phasen und Atemfrequenz gab es in den Daten nicht; die bündigen Zeitachsen sind nur in der Vorschau geprüft.
 12. **Wiederholungen bei Kraftübungen:** Mit echten Daten noch nicht gesehen (OHealth liefert nur Platzhalter), nur in der Vorschau geprüft.
 13. **Weitere Erweiterungen laut Datentyp-Prüfung:** VO2max als Verlauf, Etagen und Höhenmeter im Training, Verläufe über Wochen und Monate.
+14. **Englische Begriffe prüfen:** Ob „Access past data“ der Bezeichnung in der englischen Health-Connect-Oberfläche entspricht.

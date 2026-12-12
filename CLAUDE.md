@@ -9,6 +9,9 @@ Android app (Kotlin, Jetpack Compose, Material 3) that displays Health Connect d
 - **Source code comments** (Kotlin, Java, XML, Gradle): English. This includes KDoc,
   log messages and exception messages.
 - **User-visible texts:** never hard-coded in Kotlin/Java. Always use string resources.
+- **`README.md`:** English. Update it with every user-visible change (feature list, the
+  "Versions" section for the upcoming release).
+- **`Sitzungsprotokoll.md`** (session log): German, quoting the developer's requests verbatim.
 
 ## String resources
 
